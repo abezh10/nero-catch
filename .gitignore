@@ -26,3 +26,6 @@ gallery/_build/*.log
 # secrets (Hugging Face token etc.) - never commit or upload
 .env
 .env.*
+
+# hf download --local-dir metadata
+.cache/
