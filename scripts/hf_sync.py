@@ -12,7 +12,11 @@ from huggingface_hub import HfApi
 
 ROOT = Path(__file__).resolve().parents[1]
 GITHUB = "https://github.com/abezh10/nero-catch"
-IGNORE = [".env", ".env.*", "**/.env", ".git/*", ".git", "**/.git/*","**/__pycache__/*", "*.pyc", ".cache/*", "README.md"]
+IGNORE = [".env", ".env.*", "**/.env", ".git/*", ".git", "**/.git/*", "**/__pycache__/*", "*.pyc", ".cache/*", "README.md",
+          ".gitignore"]
+# The Hub applies the repo's .gitignore server-side and silently drops matching files. The GitHub .gitignore excludes
+# checkpoints/videos/third_party on purpose, so the mirror gets its own that only keeps secrets out.
+HF_GITIGNORE = b"# Hugging Face mirror: complete copy, only secrets are excluded\n.env\n.env.*\n__pycache__/\n*.pyc\n"
 
 
 def token():
@@ -47,6 +51,7 @@ def main():
     api = HfApi(token=token())
     url = api.create_repo(a.repo, private=not a.public, exist_ok=True)
     print("repo:", url, flush=True)
+    api.upload_file(repo_id=a.repo, path_or_fileobj=HF_GITIGNORE, path_in_repo=".gitignore", commit_message="Mirror .gitignore")
     api.upload_folder(repo_id=a.repo, folder_path=str(ROOT), ignore_patterns=IGNORE, commit_message=a.message)
     api.upload_file(repo_id=a.repo, path_or_fileobj=card(a.repo), path_in_repo="README.md", commit_message="Model card")
     files = api.list_repo_files(a.repo)
