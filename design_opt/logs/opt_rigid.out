@@ -1,0 +1,25 @@
+[rigid] gen  0  best-in-gen 0.311  overall 0.311  sigma 0.229  82s
+[rigid] gen  1  best-in-gen 0.363  overall 0.363  sigma 0.225  90s
+[rigid] gen  2  best-in-gen 0.197  overall 0.363  sigma 0.221  94s
+[rigid] gen  3  best-in-gen 0.337  overall 0.363  sigma 0.205  87s
+[rigid] gen  4  best-in-gen 0.331  overall 0.363  sigma 0.203  84s
+[rigid] gen  5  best-in-gen 0.334  overall 0.363  sigma 0.191  84s
+[rigid] gen  6  best-in-gen 0.503  overall 0.503  sigma 0.194  85s
+[rigid] gen  7  best-in-gen 0.446  overall 0.503  sigma 0.200  86s
+[rigid] gen  8  best-in-gen 0.449  overall 0.503  sigma 0.205  84s
+[rigid] gen  9  best-in-gen 0.483  overall 0.503  sigma 0.212  89s
+[rigid] gen 10  best-in-gen 0.474  overall 0.503  sigma 0.218  87s
+[rigid] gen 11  best-in-gen 0.562  overall 0.562  sigma 0.223  86s
+[rigid] gen 12  best-in-gen 0.512  overall 0.562  sigma 0.228  87s
+[rigid] gen 13  best-in-gen 0.535  overall 0.562  sigma 0.233  85s
+[rigid] gen 14  best-in-gen 0.497  overall 0.562  sigma 0.235  87s
+[rigid] gen 15  best-in-gen 0.463  overall 0.562  sigma 0.242  88s
+[rigid] gen 16  best-in-gen 0.417  overall 0.562  sigma 0.228  89s
+[rigid] gen 17  best-in-gen 0.384  overall 0.562  sigma 0.209  87s
+[rigid] gen 18  best-in-gen 0.499  overall 0.562  sigma 0.194  88s
+[rigid] gen 19  best-in-gen 0.558  overall 0.562  sigma 0.194  89s
+[rigid] gen 20  best-in-gen 0.613  overall 0.613  sigma 0.187  85s
+[rigid] gen 21  best-in-gen 0.534  overall 0.613  sigma 0.184  87s
+[rigid] gen 22  best-in-gen 0.551  overall 0.613  sigma 0.188  87s
+[rigid] gen 23  best-in-gen 0.566  overall 0.613  sigma 0.184  88s
+BEST {"u": [0.14322841448589932, 1.0, 1.0, 1.0, 0.9961471395339899, 0.6477356913837264, 0.08679493334853698, 0.0, 0.0, 0.2203607390355275, 0.9800035290376481], "p": {"z_rim": 72.89055730373094, "r_mouth": 75.0, "r_floor": 34.0, "belly_h": 0.9, "belly_r": 89.71103546504925, "lip": 11.659242444907076, "hood_h": 11.283341335309808, "hood_wrap": 60.0, "hood_lean": -50.0, "hood_bulge": -2.3711408771577993, "roof": 20.0, "cap": false}, "f": 0.6125222222222222, "s": 0.6222222222222222, "mass_g": 119.4, "rest_mm": 53.5999999999998, "res": {"0/-15": 21, "0/0": 16, "0/15": 6, "15/-15": 19, "15/0": 13, "15/15": 4, "30/-15": 14, "30/0": 5, "30/15": 2}, "gen": 20}

@@ -1,0 +1,6 @@
+source ~/venvs/catch/bin/activate; cd /mnt/c/Users/abzhong/nero-catch
+export JAX_PLATFORMS=cpu CUDA_VISIBLE_DEVICES=
+python -u design_opt/hood_opt.py --run hoodA --start noroof --seed 0 --workers 6 --gens 35 > design_opt/logs/hood_hoodA.out 2>&1 &
+python -u design_opt/hood_opt.py --run hoodB --start default --seed 1 --workers 6 --gens 35 > design_opt/logs/hood_hoodB.out 2>&1 &
+wait
+echo "HOOD OPT DONE" >> design_opt/logs/hood_hoodA.out

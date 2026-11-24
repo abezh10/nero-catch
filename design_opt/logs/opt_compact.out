@@ -1,0 +1,15 @@
+[compact] gen  0  best-in-gen 0.322  overall 0.322  sigma 0.225  88s
+[compact] gen  1  best-in-gen 0.332  overall 0.332  sigma 0.213  83s
+[compact] gen  2  best-in-gen 0.258  overall 0.332  sigma 0.209  87s
+[compact] gen  3  best-in-gen 0.405  overall 0.405  sigma 0.210  89s
+[compact] gen  4  best-in-gen 0.339  overall 0.405  sigma 0.211  88s
+[compact] gen  5  best-in-gen 0.461  overall 0.461  sigma 0.209  87s
+[compact] gen  6  best-in-gen 0.311  overall 0.461  sigma 0.203  87s
+[compact] gen  7  best-in-gen 0.399  overall 0.461  sigma 0.191  89s
+[compact] gen  8  best-in-gen 0.419  overall 0.461  sigma 0.176  81s
+[compact] gen  9  best-in-gen 0.415  overall 0.461  sigma 0.160  79s
+[compact] gen 10  best-in-gen 0.407  overall 0.461  sigma 0.152  83s
+[compact] gen 11  best-in-gen 0.473  overall 0.473  sigma 0.146  80s
+[compact] gen 12  best-in-gen 0.373  overall 0.473  sigma 0.136  81s
+[compact] gen 13  best-in-gen 0.443  overall 0.473  sigma 0.138  84s
+BEST {"u": [0.8610922316433973, 0.5518555918802703, 0.6583188904336125, 0.18766428107083605, 0.7573356922881642, 0.8822912062335073, 0.419711705666088, 1.0, 0.8768830509443146, 0.48435328350558415, 0.0], "p": {"z_rim": 103.05461158216987, "r_mouth": 46.48525624572514, "r_floor": 25.116291151273924, "belly_h": 0.29074821080312707, "belly_r": 71.80017692161232, "lip": 6.4852562457251395, "hood_h": 54.56252173659144, "hood_wrap": 300.0, "hood_lean": 28.919474584988322, "hood_bulge": 18.74826268044673, "roof": 0.0, "cap": false}, "f": 0.47335, "s": 0.5, "mass_g": 153.3, "rest_mm": 53.5999999999998, "res": {"0/-15": 2, "0/0": 5, "0/15": 9, "15/-15": 10, "15/0": 14, "15/15": 16, "30/-15": 7, "30/0": 8, "30/15": 15}, "gen": 11}

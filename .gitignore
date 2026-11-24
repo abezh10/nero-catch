@@ -1,0 +1,24 @@
+# AgileX URDF + meshes: git clone https://github.com/agilexrobotics/agx_arm_urdf third_party/agx_arm_urdf
+third_party/
+__pycache__/
+*.pyc
+*.bak*
+
+# videos: only the curated gallery copies are committed
+*.mp4
+!gallery/media/*.mp4
+
+# training runs: keep launch scripts and, per run, config + metrics + log + best policy (skip intermediate checkpoints)
+runs/*
+!runs/*.sh
+!runs/*.ps1
+!runs/rl/
+runs/rl/*/*
+!runs/rl/*/config.json
+!runs/rl/*/metrics.csv
+!runs/rl/*/train.log
+!runs/rl/*/params_best.pkl
+
+# generated / scratch
+design_opt/gen/
+gallery/_build/*.log

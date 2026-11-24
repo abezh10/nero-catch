@@ -1,0 +1,76 @@
+"""Render every catcher design STL (MuJoCo offscreen, EGL) to gallery/designs/render_<name>.png + a contact sheet.
+    MUJOCO_GL=egl python gallery/_build/render_designs.py [extra_name=path.stl ...]
+"""
+import os
+os.environ.setdefault("MUJOCO_GL", "egl")
+os.environ["GALLIUM_DRIVER"] = "llvmpipe"; os.environ["LIBGL_ALWAYS_SOFTWARE"] = "1"  # d3d12 (Intel iGPU) BSODs Windows
+import sys
+from pathlib import Path
+
+import mujoco
+import numpy as np
+import trimesh
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "gallery" / "designs"
+DESIGNS = [
+    ("v1 cup", "assets/catcher/Nero_Catcher_Cup.stl", (0.55, 0.60, 0.68)),
+    ("v2 / v2t hooded", "assets/catcher/catcher_v2.stl", (0.16, 0.47, 0.84)),
+    ("v2 widened 130%", "assets/catcher/catcher_v2_w130.stl", (0.16, 0.47, 0.84)),
+    ("v2 widened 150%", "assets/catcher/catcher_v2_w150.stl", (0.16, 0.47, 0.84)),
+    ("v3 (printed, roof)", "assets/catcher/catcher_v3.stl", (0.92, 0.41, 0.20)),
+    ("rigid_1 (optimized)", "design_opt/stl/catcher_rigid_1.stl", (0.11, 0.69, 0.48)),
+    ("rigid_3 (optimized)", "design_opt/stl/catcher_rigid_3.stl", (0.11, 0.69, 0.48)),
+    ("compact_1 (optimized)", "design_opt/stl/catcher_compact_1.stl", (0.11, 0.69, 0.48)),
+    ("liner30_1 (optimized, foam)", "design_opt/stl/catcher_liner30_1.stl", (0.38, 0.31, 0.84)),
+]
+W = H = 560
+
+
+def slug(s):
+    return "".join(c if c.isalnum() else "_" for c in s.split(" (")[0]).strip("_").lower()
+
+
+def render(label, path, rgb):
+    mesh = trimesh.load(path)
+    if mesh.extents.max() > 2:          # mm -> m
+        mesh.apply_scale(0.001)
+    c = mesh.bounds.mean(0); size = float(mesh.extents.max())
+    xml = f"""<mujoco><compiler meshdir="{Path(path).parent.as_posix()}"/>
+<visual><global offwidth="{W}" offheight="{H}"/><headlight ambient="0.35 0.35 0.35" diffuse="0.55 0.55 0.55"/>
+ <quality shadowsize="4096"/></visual>
+<asset><texture name="sky" type="skybox" builtin="flat" rgb1=".988 .988 .984" rgb2=".988 .988 .984" width="16" height="16"/>
+ <mesh name="m" file="{Path(path).name}" scale="{0.001 if trimesh.load(path).extents.max() > 2 else 1} {0.001 if trimesh.load(path).extents.max() > 2 else 1} {0.001 if trimesh.load(path).extents.max() > 2 else 1}"/></asset>
+<worldbody><light pos="-0.6 -0.8 1.2" dir="0.4 0.6 -1" diffuse="0.6 0.6 0.6" castshadow="false"/>
+ <geom type="mesh" mesh="m" rgba="{rgb[0]} {rgb[1]} {rgb[2]} 1"/>
+</worldbody></mujoco>"""
+    m = mujoco.MjModel.from_xml_string(xml); d = mujoco.MjData(m); mujoco.mj_forward(m, d)
+    r = mujoco.Renderer(m, H, W)
+    cam = mujoco.MjvCamera(); cam.lookat[:] = c; cam.distance = 2.3 * size; cam.azimuth = 30; cam.elevation = -32
+    r.update_scene(d, camera=cam)
+    img = Image.fromarray(r.render())
+    dr = ImageDraw.Draw(img)
+    try:
+        font = ImageFont.truetype("DejaVuSans.ttf", 22)
+    except OSError:
+        font = ImageFont.load_default()
+    dr.text((16, 14), label, fill=(11, 11, 11), font=font)
+    dr.text((16, H - 34), f"{mesh.extents[0]*1000:.0f} x {mesh.extents[1]*1000:.0f} x {mesh.extents[2]*1000:.0f} mm",
+            fill=(82, 81, 78), font=font)
+    out = OUT / f"render_{slug(label)}.png"; img.save(out)
+    r.close()
+    return out
+
+
+if __name__ == "__main__":
+    items = list(DESIGNS)
+    for a in sys.argv[1:]:
+        name, p = a.split("=", 1); items.append((name, p, (0.84, 0.32, 0.51)))
+    outs = [render(l, str(ROOT / p) if not Path(p).is_absolute() else p, c) for l, p, c in items]
+    cols = 3; rows = (len(outs) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * W, rows * H), (252, 252, 251))
+    for i, o in enumerate(outs):
+        sheet.paste(Image.open(o), ((i % cols) * W, (i // cols) * H))
+    sheet.save(OUT / "all_designs.png")
+    print("rendered", [o.name for o in outs])

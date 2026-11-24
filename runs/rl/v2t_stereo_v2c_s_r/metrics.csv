@@ -1,0 +1,2 @@
+eval/avg_episode_length,eval/episode_caught,eval/episode_caught_std,eval/episode_hold_r,eval/episode_hold_r_std,eval/episode_intercept_r,eval/episode_intercept_r_std,eval/episode_reached,eval/episode_reached_std,eval/episode_reward,eval/episode_reward_std,eval/sps,eval/std_episode_length,step,wall_min
+189.8994140625,0.24169921875,0.4292519986629486,54.099609375,96.0346908569336,9.794076919555664,7.662363052368164,0.3974609375,0.48937278985977173,81.46859741210938,121.04931640625,2300.1310180629084,47.4088020324707,0,6.75

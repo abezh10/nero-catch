@@ -1,0 +1,9 @@
+{
+  "catcher": "v2t",
+  "envs": 4096,
+  "steps": 100000000,
+  "evals": 20,
+  "eval_envs": 2048,
+  "name": "v2t_gpu",
+  "seed": 0
+}

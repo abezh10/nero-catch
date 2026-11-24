@@ -1,0 +1,4 @@
+v3           stiff liner=None err 0.0 cm: best 0.00 at tilt -15 aim -20; top-3 mean 0.00; grid mean 0.00
+v3           stiff liner=None err 1.5 cm: best 0.00 at tilt -15 aim -20; top-3 mean 0.00; grid mean 0.00
+v3           stiff liner=None err 3.0 cm: best 0.00 at tilt -15 aim -20; top-3 mean 0.00; grid mean 0.00
+[220s]

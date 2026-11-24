@@ -1,0 +1,23 @@
+[v2t_cam] starting from runs/rl/v2t_gpu/params_000112066560.pkl
+[v2t_cam] PPO on v2t: 4096 envs, 200,000,000 steps, devices [CudaDevice(id=0)]
+W1121 12:54:43.726869     723 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+W1121 12:54:43.853208     723 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+[v2t_cam]     1.8 min  step            0  EVAL catch   1.6%  reach  10.9%
+[v2t_cam]     5.2 min  step    2,621,440  train catch   1.0%  reach  12.0%
+[v2t_cam]     8.2 min  step    5,242,880  train catch   0.0%  reach  10.0%
+[v2t_cam]    11.0 min  step    6,553,600  EVAL catch   2.8%  reach  12.2%
+[v2t_cam]    13.1 min  step    7,864,320  train catch   1.0%  reach   8.0%
+[v2t_cam]    16.1 min  step   10,485,760  train catch   1.0%  reach  11.0%
+[v2t_cam]    19.1 min  step   13,107,200  train catch   1.0%  reach  15.0%
+[v2t_cam]    19.5 min  step   13,107,200  EVAL catch   2.6%  reach  12.3%
+[v2t_cam]    22.6 min  step   15,728,640  train catch   0.0%  reach  12.0%
+[v2t_cam]    25.7 min  step   18,350,080  train catch   0.0%  reach  13.0%
+[v2t_cam]    27.7 min  step   19,660,800  EVAL catch   2.2%  reach  14.3%
+[v2t_cam]    29.2 min  step   20,971,520  train catch   0.0%  reach  12.0%
+[v2t_cam]    32.2 min  step   23,592,960  train catch   1.0%  reach  20.0%
+[v2t_cam]    35.3 min  step   26,214,400  train catch   1.0%  reach  14.0%
+[v2t_cam]    35.7 min  step   26,214,400  EVAL catch   3.5%  reach  16.8%
+[v2t_cam]    38.8 min  step   28,835,840  train catch   1.0%  reach  21.0%
+[v2t_cam]    41.9 min  step   31,457,280  train catch   0.0%  reach  14.0%
+[v2t_cam]    44.0 min  step   32,768,000  EVAL catch   3.9%  reach  17.7%
+EXIT 143

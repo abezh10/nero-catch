@@ -1,0 +1,9 @@
+[hoodA] gen  0  best-in-gen 0.272  overall 0.272 (catch 0.289, 147 g)  invalid 1/12  sigma 0.232  174s
+[hoodA] gen  1  best-in-gen 0.156  overall 0.272 (catch 0.289, 147 g)  invalid 0/12  sigma 0.219  191s
+[hoodA] gen  2  best-in-gen 0.256  overall 0.272 (catch 0.289, 147 g)  invalid 0/12  sigma 0.207  191s
+[hoodA] gen  3  best-in-gen 0.267  overall 0.272 (catch 0.289, 147 g)  invalid 0/12  sigma 0.200  198s
+[hoodA] gen  4  best-in-gen 0.333  overall 0.333 (catch 0.333, 123 g)  invalid 0/12  sigma 0.201  241s
+[hoodA] gen  5  best-in-gen 0.330  overall 0.333 (catch 0.333, 123 g)  invalid 0/12  sigma 0.205  193s
+[hoodA] resumed after 6 generations, best so far 0.333, sigma 0.205
+[hoodA] gen  6  best-in-gen 0.415  overall 0.415 (catch 0.422, 137 g)  invalid 0/12  sigma 0.209  216s
+[hoodA] gen  7  best-in-gen 0.401  overall 0.415 (catch 0.422, 137 g)  invalid 0/12  sigma 0.210  208s

@@ -1,0 +1,24 @@
+[v2t_stereo] starting from runs/rl/v2t_gpu/params_000112066560.pkl
+[v2t_stereo] PPO on v2t: 4096 envs, 200,000,000 steps, devices [CudaDevice(id=0)]
+W1121 15:58:25.789818     500 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+[v2t_stereo]     3.4 min  step            0  EVAL catch   4.4%  reach  16.0%
+[v2t_stereo]     7.9 min  step    2,621,440  train catch   1.0%  reach  35.0%
+[v2t_stereo]    11.1 min  step    5,242,880  train catch  14.0%  reach  48.0%
+[v2t_stereo]    15.2 min  step    6,553,600  EVAL catch   6.9%  reach  21.4%
+[v2t_stereo]    18.4 min  step    7,864,320  train catch   5.0%  reach  39.0%
+[v2t_stereo]    21.6 min  step   10,485,760  train catch   4.0%  reach  30.0%
+[v2t_stereo]    24.8 min  step   13,107,200  train catch  10.0%  reach  34.0%
+[v2t_stereo]    25.2 min  step   13,107,200  EVAL catch   4.4%  reach  12.9%
+[v2t_stereo]    28.4 min  step   15,728,640  train catch   7.0%  reach  24.0%
+[v2t_stereo]    31.5 min  step   18,350,080  train catch   7.0%  reach  26.0%
+[v2t_stereo]    33.5 min  step   19,660,800  EVAL catch   4.0%  reach  10.0%
+[v2t_stereo]    35.1 min  step   20,971,520  train catch   4.0%  reach  32.0%
+[v2t_stereo]    38.3 min  step   23,592,960  train catch   3.0%  reach  21.0%
+[v2t_stereo]    41.4 min  step   26,214,400  train catch   5.0%  reach  15.0%
+[v2t_stereo]    41.8 min  step   26,214,400  EVAL catch   3.9%  reach  10.4%
+[v2t_stereo]    45.0 min  step   28,835,840  train catch   5.0%  reach  23.0%
+[v2t_stereo]    48.1 min  step   31,457,280  train catch   3.0%  reach  24.0%
+[v2t_stereo]    50.0 min  step   32,768,000  EVAL catch   3.0%  reach  11.3%
+[v2t_stereo]    51.6 min  step   34,078,720  train catch   3.0%  reach  20.0%
+[v2t_stereo]    54.8 min  step   36,700,160  train catch   3.0%  reach  35.0%
+EXIT 143

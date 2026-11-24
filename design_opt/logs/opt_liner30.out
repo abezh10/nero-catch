@@ -1,0 +1,21 @@
+[liner30] gen  0  best-in-gen 0.502  overall 0.502  sigma 0.235  140s
+[liner30] gen  1  best-in-gen 0.646  overall 0.646  sigma 0.236  163s
+[liner30] gen  2  best-in-gen 0.740  overall 0.740  sigma 0.246  138s
+[liner30] gen  3  best-in-gen 0.840  overall 0.840  sigma 0.236  143s
+[liner30] gen  4  best-in-gen 0.810  overall 0.840  sigma 0.230  147s
+[liner30] gen  5  best-in-gen 0.816  overall 0.840  sigma 0.222  154s
+[liner30] gen  6  best-in-gen 0.850  overall 0.850  sigma 0.223  152s
+[liner30] gen  7  best-in-gen 0.808  overall 0.850  sigma 0.215  156s
+[liner30] gen  8  best-in-gen 0.834  overall 0.850  sigma 0.208  155s
+[liner30] gen  9  best-in-gen 0.825  overall 0.850  sigma 0.192  152s
+[liner30] gen 10  best-in-gen 0.848  overall 0.850  sigma 0.185  149s
+[liner30] gen 11  best-in-gen 0.865  overall 0.865  sigma 0.186  148s
+[liner30] gen 12  best-in-gen 0.857  overall 0.865  sigma 0.175  148s
+[liner30] gen 13  best-in-gen 0.861  overall 0.865  sigma 0.167  150s
+[liner30] gen 14  best-in-gen 0.849  overall 0.865  sigma 0.162  146s
+[liner30] gen 15  best-in-gen 0.849  overall 0.865  sigma 0.150  148s
+[liner30] gen 16  best-in-gen 0.849  overall 0.865  sigma 0.137  149s
+[liner30] gen 17  best-in-gen 0.854  overall 0.865  sigma 0.130  152s
+[liner30] gen 18  best-in-gen 0.846  overall 0.865  sigma 0.125  152s
+[liner30] gen 19  best-in-gen 0.841  overall 0.865  sigma 0.118  148s
+BEST {"u": [0.830829617860018, 0.9554982323314855, 1.0, 0.560184102343648, 0.10382889516399195, 0.21534863054750264, 0.0, 0.15134839666625588, 0.9877670836600517, 0.20009329998306996, 0.28167494554163075], "p": {"z_rim": 134.77466560740163, "r_mouth": 73.26443106092793, "r_floor": 34.0, "belly_h": 0.570138076757736, "belly_r": 22.787167137299395, "lip": 3.8762753498550477, "hood_h": 0.0, "hood_wrap": 96.32361519990141, "hood_lean": 38.89903752940465, "hood_bulge": -3.9925360013544022, "roof": 0.0, "cap": false}, "f": 0.8649277777777777, "s": 0.8777777777777778, "mass_g": 125.7, "rest_mm": 65.19999999999973, "res": {"0/-15": 7, "0/0": 15, "0/15": 14, "15/-15": 21, "15/0": 25, "15/15": 25, "30/-15": 26, "30/0": 27, "30/15": 26}, "gen": 11}

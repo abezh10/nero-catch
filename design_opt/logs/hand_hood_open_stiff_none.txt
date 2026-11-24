@@ -1,0 +1,10 @@
+hood_open      contact=stiff liner=None score(top3)=0.089  {'rest_mm': np.float64(53.5999999999998), 'rim_mm': 90.0, 'n_geoms': 179, 'mass_g': (np.float64(67.88843371301449), np.float64(87.73274510604948)), 'vol_cm3': np.float64(104.44374417386844)}  [28s]
+   tilt   0 aim -15:  0/30 (reach 26)
+   tilt   0 aim  +0:  2/30 (reach 24)
+   tilt   0 aim +15:  1/30 (reach 24)
+   tilt  15 aim -15:  4/30 (reach 27)
+   tilt  15 aim  +0:  0/30 (reach 27)
+   tilt  15 aim +15:  2/30 (reach 27)
+   tilt  30 aim -15:  0/30 (reach 26)
+   tilt  30 aim  +0:  1/30 (reach 26)
+   tilt  30 aim +15:  0/30 (reach 27)

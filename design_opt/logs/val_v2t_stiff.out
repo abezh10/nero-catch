@@ -1,0 +1,4 @@
+v2t          stiff liner=None err 0.0 cm: best 0.45 at tilt -15 aim 20; top-3 mean 0.40; grid mean 0.15
+v2t          stiff liner=None err 1.5 cm: best 0.32 at tilt -15 aim 20; top-3 mean 0.29; grid mean 0.13
+v2t          stiff liner=None err 3.0 cm: best 0.18 at tilt -15 aim 0; top-3 mean 0.18; grid mean 0.09
+[257s]

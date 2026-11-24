@@ -1,0 +1,10 @@
+open_deep      contact=stiff liner=None score(top3)=0.022  {'rest_mm': np.float64(54.79999999999979), 'rim_mm': 110.0, 'n_geoms': 124, 'mass_g': (np.float64(53.7167870751923), np.float64(69.41861714332543)), 'vol_cm3': np.float64(82.64121088491123)}  [25s]
+   tilt   0 aim -15:  0/30 (reach 27)
+   tilt   0 aim  +0:  0/30 (reach 24)
+   tilt   0 aim +15:  0/30 (reach 24)
+   tilt  15 aim -15:  1/30 (reach 27)
+   tilt  15 aim  +0:  0/30 (reach 27)
+   tilt  15 aim +15:  0/30 (reach 27)
+   tilt  30 aim -15:  0/30 (reach 26)
+   tilt  30 aim  +0:  0/30 (reach 26)
+   tilt  30 aim +15:  1/30 (reach 27)

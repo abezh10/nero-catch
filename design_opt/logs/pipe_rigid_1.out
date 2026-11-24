@@ -1,0 +1,4 @@
+rigid_1: k-means tiles 200, build_model rest 45.8 mm (analytic, used: 53.6), rim 75.5 mm -> /mnt/c/Users/abzhong/nero-catch/design_opt/gen/scene_rigid_1_kmeans.xml
+rigid_1_kmeans stiff liner=None err 0.0 cm: best 0.80 at tilt 15 aim -20; top-3 mean 0.64; grid mean 0.20
+rigid_1_kmeans stiff liner=None err 1.5 cm: best 0.45 at tilt 15 aim -20; top-3 mean 0.40; grid mean 0.18
+[152s]

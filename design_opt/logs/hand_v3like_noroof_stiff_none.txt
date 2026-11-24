@@ -1,0 +1,10 @@
+v3like_noroof  contact=stiff liner=None score(top3)=0.167  {'rest_mm': np.float64(68.39999999999971), 'rim_mm': 108.0, 'n_geoms': 172, 'mass_g': (np.float64(66.6812689955931), np.float64(86.17271685584339)), 'vol_cm3': np.float64(102.58656768552785)}  [26s]
+   tilt   0 aim -15:  0/30 (reach 27)
+   tilt   0 aim  +0:  1/30 (reach 28)
+   tilt   0 aim +15:  4/30 (reach 25)
+   tilt  15 aim -15:  1/30 (reach 27)
+   tilt  15 aim  +0:  3/30 (reach 26)
+   tilt  15 aim +15:  7/30 (reach 27)
+   tilt  30 aim -15:  4/30 (reach 26)
+   tilt  30 aim  +0:  1/30 (reach 27)
+   tilt  30 aim +15:  1/30 (reach 27)

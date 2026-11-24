@@ -1,0 +1,468 @@
+"""Webcam-based catching env (MJX): the policy only sees the ball through a simulated 1080p30 webcam and
+a tracking filter, plus heavier domain randomization. Same 48-dim observation layout as CatchMJX, so a
+policy trained there can be fine-tuned here.
+
+Camera pipeline per frame (30 fps, generic 1080p USB webcam):
+  true ball (at mid-exposure + rolling-shutter row time) -> pinhole projection with the TRUE camera
+  -> detector output (u, v, apparent radius) with pixel noise, blur-dependent noise, radius bias,
+     dropouts, outliers, occlusion near the catcher, out-of-frame
+  -> arrives after the USB/processing latency
+  -> EKF (ballistic + nominal drag) using the CALIBRATED camera (small pose/focal/latency errors),
+     gated against outliers, re-initialised if it loses track
+  -> policy observation: filter estimate predicted forward to the current time.
+Depth comes from the ball's apparent size plus the known gravity curvature over several frames.
+
+Domain randomization per throw: catcher + mounting hardware 120-130 g (catcher alone 112 g), ball mass/size/bounciness, joint servo gains and
+damping, joint speed limit, 0-2 control steps of command latency, joint sensor noise, drag coefficient,
+spin/wind side force.
+"""
+from __future__ import annotations
+
+import jax
+import jax.numpy as jp
+import numpy as np
+from brax.envs import base
+from mujoco import mjx
+
+from catch.mjx_env import G, Q_READY, RHO, CatchMJX
+
+W_PX, H_PX, FPS = 1920.0, 1080.0, 30.0
+H = 20                                       # true-state history (control steps) for delayed frames
+CAM_POS = (-1.2, -0.6, 1.2)                  # nominal mount: behind-right of the arm base, 1.2 m high
+CAM_AZ, CAM_EL = np.deg2rad(16.0), np.deg2rad(1.0)    # looking toward the thrower
+CAM_ROLL = np.pi / 2                          # webcam on its side (portrait): 70 deg vertical view
+HFOV = np.deg2rad(70.0)
+BALL_R = 0.0335                              # radius the tracker assumes
+V_MEAN = jp.array([-3.2, 0.0, 5.27])         # average release velocity (prior before the ball is seen)
+P_MEAN = jp.array([4.0, 0.0, 0.95])
+CD_NOM = 0.55
+SIGMA_A = 0.8                                # tracker process noise (m/s^2): unmodelled drag/spin
+SIG_PX_F, SIG_R_F = 3.0, 1.2                 # tracker's assumed detector noise (px), incl. residual calibration error
+SIG_T = 0.003                                # tracker's assumed timestamp uncertainty (s) after an LED latency test
+CAM_KEYS = ("c_cpos", "c_cR", "c_cf", "c_bpos", "c_bR", "c_bf", "c_lat", "c_lat_b", "c_exp", "c_ro", "c_ro_b",
+            "c_phase", "c_sig_c", "c_sig_r", "c_rbias", "c_pdrop", "c_pout")   # per-camera parameters
+
+
+def look_rot(az, el, roll):
+    """Camera-to-world rotation; camera axes x right, y down, z forward (OpenCV)."""
+    f = jp.array([jp.cos(el) * jp.cos(az), jp.cos(el) * jp.sin(az), jp.sin(el)])
+    r = jp.cross(f, jp.array([0.0, 0.0, 1.0])); r = r / jp.linalg.norm(r)
+    d = jp.cross(f, r)
+    cr, sr = jp.cos(roll), jp.sin(roll)
+    return jp.stack([cr * r + sr * d, -sr * r + cr * d, f], axis=1)
+
+
+def project(p, pos, R, f, radius):
+    pc = R.T @ (p - pos)
+    zc = jp.maximum(pc[2], 1e-3)
+    return jp.array([W_PX / 2 + f * pc[0] / zc, H_PX / 2 + f * pc[1] / zc, f * radius / zc]), pc[2]
+
+
+# Real-arm model fitted from sysid/logs/20261121_235032_L1 (move_js streaming at 100 Hz, catcher cup 110 g):
+# every joint behaves like a ~70 ms first-order filter on the commanded target followed by a stiff servo.
+FIT_KP = [640.0, 640.0, 240.0, 480.0, 240.0, 80.0, 80.0]
+FIT_KV = [-3.95, -7.02, -1.63, -4.96, -0.56, -0.51, -0.49]     # MuJoCo biasprm[2] convention (negative)
+FIT_TAU = [0.070, 0.070, 0.070, 0.070, 0.085, 0.070, 0.070]   # s
+
+
+def _drag(v, c):
+    return G - c * jp.linalg.norm(v) * v
+
+
+def ballistic(x, dt, c, n=4):
+    p, v = x[:3], x[3:]
+    h = dt / n
+    for _ in range(n):
+        a = _drag(v, c)
+        p = p + v * h + 0.5 * a * h * h
+        v = v + a * h
+    return jp.concatenate([p, v])
+
+
+def ekf_predict(x, P, dt, c):
+    F = jp.eye(6).at[:3, 3:].set(jp.eye(3) * dt)
+    q = SIGMA_A ** 2
+    Q = jp.kron(jp.array([[dt ** 4 / 4, dt ** 3 / 2], [dt ** 3 / 2, dt ** 2]]), jp.eye(3)) * q
+    return ballistic(x, dt, c), F @ P @ F.T + Q
+
+
+class CatchCamMJX(CatchMJX):
+    def __init__(self, catcher: str = "v2t", mass_range=None, cam_pos=CAM_POS,
+                 cam_az=CAM_AZ, cam_el=CAM_EL, cam_roll=CAM_ROLL, randomize: bool = True,
+                 difficulty: str = "full", obs_lag: float = 0.0, incup_latch: bool = False, n_cams: int = 1,
+                 arm: str = "fit", obs: str = "v1", dpow: float = 1.0, priv: bool = False, contact: str = "soft", **kw):
+        super().__init__(catcher, randomize=True, **kw)
+        if mass_range is None:   # catcher + mounting hardware, per design (v3: printed part 120 g + bolts)
+            mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%
+        m = self.mj_model
+        self.cup_body = int(m.body("cup").id)
+        self.ball_geom = int(m.geom("ball").id)
+        self.m_cup0 = float(m.body_mass[self.cup_body])
+        self.I_cup0 = jp.array(m.body_inertia[self.cup_body])
+        self.dpow = dpow    # mixed difficulty: d = U**dpow (< 1 skews training toward realistic throws)
+        self.priv = priv    # True: obs = {"state": policy obs, "privileged_state": policy obs + true state for the critic}
+        self.obs_ver = obs  # "v1": original 48-dim layout; "v2": no release time, + tracker lock/uncertainty, action history
+        self.arm = arm      # "fit": measured real-arm response (command filter + stiff servo); "legacy": old guess
+        if arm == "fit":
+            self.kp0, self.kv0, self.tau0 = jp.array(FIT_KP), jp.array(FIT_KV), jp.array(FIT_TAU)
+        else:
+            self.kp0 = jp.array(m.actuator_gainprm[:7, 0])
+            self.kv0 = jp.array(m.actuator_biasprm[:7, 2])
+            self.tau0 = jp.zeros(7)
+        # Ball contact. "soft" (the model's -20000 -28) lets a 6.7 m/s ball sink ~40 mm, more than its radius, so it
+        # passes through thin catcher walls (found 2026-11-23). "stiff": same COR (~0.75), ~11 mm sink, like a real ball.
+        self.contact = contact
+        if contact == "stiff":
+            m.geom_solref[self.ball_geom] = [-150000.0, -71.0]
+            self.mx = mjx.put_model(m)
+        self.sr0 = float(m.geom_solref[self.ball_geom, 1])
+        self.mass_range = mass_range
+        self.cam_pos0 = jp.array(cam_pos)
+        self.cam_az0, self.cam_el0, self.cam_roll0 = float(cam_az), float(cam_el), float(cam_roll)
+        # camera mounts (pos, az, el, roll). Second webcam mirrors the first across the throw line (1.2 m baseline).
+        self.cams = [(tuple(cam_pos), float(cam_az), float(cam_el), float(cam_roll))]
+        if n_cams >= 2:
+            self.cams.append(((cam_pos[0], -cam_pos[1], cam_pos[2]), -float(cam_az), float(cam_el), float(cam_roll)))
+        self.n_cams = len(self.cams)
+        self.dr = randomize
+        # "full": every throw at realistic difficulty. "mixed": each throw draws a difficulty d in [0, 1] that
+        # scales all randomization/noise (0 = ideal camera + nominal arm, 1 = full realism); for training.
+        self.mixed = difficulty == "mixed"
+        self.obs_lag = obs_lag            # show the tracker estimate this many seconds old (matches base-env semantics)
+        self.incup_latch = incup_latch    # once the tracked ball enters the catcher, report it AT the catcher
+                                          # until the camera sees it leave (it is hidden inside the catcher)
+        self.fixed_d = None if difficulty in ("full", "mixed") else float(difficulty)   # e.g. "0.0" for analysis
+        self.c_nom = 0.5 * RHO * CD_NOM * jp.pi * BALL_R ** 2 / 0.0577
+
+    # ------------------------------------------------------------------ per-throw physics model
+    def _model(self, info):
+        mx = self.mx
+        mc, mb = info["c_mc"], info["c_mb"]
+        kp, kv = self.kp0 * info["c_kp"], self.kv0 * info["c_kv"]
+        return mx.replace(
+            body_mass=mx.body_mass.at[self.cup_body].set(mc).at[self.ball_body].set(mb),
+            body_inertia=mx.body_inertia.at[self.cup_body].set(self.I_cup0 * mc / self.m_cup0),
+            actuator_gainprm=mx.actuator_gainprm.at[:7, 0].set(kp),
+            actuator_biasprm=mx.actuator_biasprm.at[:7, 1].set(-kp).at[:7, 2].set(kv),
+            dof_damping=mx.dof_damping.at[:7].set(info["c_dd"]),
+            geom_solref=mx.geom_solref.at[self.ball_geom, 1].set(info["c_sr"]))
+
+    # ------------------------------------------------------------------ camera + tracker
+    def _ball_now(self, info, t):
+        """Tracker estimate predicted forward to time t."""
+        x = ballistic(info["c_x"], t - info["c_tx"], self.c_nom)
+        return x[:3], x[3:]
+
+    def _camera(self, info, t_now, cup_c):
+        info = dict(info)
+        keys = jax.random.split(info["c_cam_key"], self.n_cams + 1)
+        info["c_cam_key"] = keys[0]
+        any_vis = jp.array(False)
+        dbg = info["c_dbg"]
+        info["c_away"] = jp.array(False)
+        for i in range(self.n_cams):
+            cam = {k: info[k][i] for k in CAM_KEYS}
+            info, vis_i, dbg_i = self._camera_one(info, cam, i, keys[i + 1], t_now, cup_c)
+            any_vis = any_vis | vis_i
+            dbg = jp.where(vis_i, dbg_i, dbg)
+        info["c_dbg"] = dbg.at[0].set(any_vis.astype(jp.float32))
+        return info
+
+    def _camera_one(self, info, cam, i, key, t_now, cup_c):
+        k = jax.random.split(key, 8)
+        last_n = info["c_last_n"][i]
+        n = jp.floor((t_now - cam["c_lat"] - cam["c_phase"]) * FPS).astype(jp.int32)
+        new = (n >= 0) & (n > last_n)
+        t_c = cam["c_phase"] + n.astype(jp.float32) / FPS
+
+        def true_at(t):
+            j = jp.clip(jp.ceil((t_now - t) / self.ctrl_dt - 1e-4), 0, H - 1).astype(jp.int32)
+            s = info["c_hist"][H - 1 - j]
+            tau = t - (t_now - j * self.ctrl_dt)
+            return s[:3] + s[3:] * tau + 0.5 * G * tau ** 2, s[3:] + G * tau
+
+        cam_t = (cam["c_cpos"], cam["c_cR"], cam["c_cf"])
+        t0 = t_c + cam["c_exp"] / 2
+        p, _ = true_at(t0)
+        uvr, _ = project(p, *cam_t, info["c_rball"])
+        t1 = t0 + jp.clip(uvr[1] / H_PX, 0, 1) * cam["c_ro"]   # rolling shutter: lower rows later
+        p, v = true_at(t1)
+        uvr, zc = project(p, *cam_t, info["c_rball"])
+        uvr2, _ = project(p + v * 1e-3, *cam_t, info["c_rball"])
+        blur = jp.linalg.norm(uvr2[:2] - uvr[:2]) * 1e3 * cam["c_exp"]       # motion-blur streak, px
+        sc = cam["c_sig_c"] + 0.15 * blur
+        sr = cam["c_sig_r"] + 0.10 * blur
+        noise = jax.random.normal(k[1], (3,)) * jp.array([sc, sc, sr])
+        meas = uvr + noise + jp.array([0.0, 0.0, cam["c_rbias"]])
+        outlier = jax.random.uniform(k[2]) < cam["c_pout"]
+        meas = jp.where(outlier, meas + jp.concatenate([jax.random.normal(k[3], (2,)) * 80.0, jp.zeros(1)]), meas)
+        near_cup = jp.linalg.norm(p - cup_c) < 0.08
+        p_det = jp.where(near_cup, 0.3, 1.0 - cam["c_pdrop"])
+        visible = (new & (zc > 0.2) & (meas[0] > 0) & (meas[0] < W_PX) & (meas[1] > 0) & (meas[1] < H_PX)
+                   & (meas[2] > 2.0) & (jax.random.uniform(k[4]) < p_det))
+        info["c_last_n"] = info["c_last_n"].at[i].set(jp.where(new, n, last_n))
+
+        # ---- tracker (only knows the calibrated camera and its own clock)
+        cam_b = (cam["c_bpos"], cam["c_bR"], cam["c_bf"])
+        t_hat = t_c + (cam["c_lat"] - cam["c_lat_b"]) + cam["c_exp"] / 2 + meas[1] / H_PX * cam["c_ro_b"]
+        x, P, tx = info["c_x"], info["c_P"], info["c_tx"]
+        # frames from a slower camera can arrive after newer frames from the other one (out of sequence):
+        # keep the filter at the newest time and compare the frame against the state propagated BACK to its time
+        t_new = jp.maximum(t_hat, tx)
+        h = lambda xx: project(ballistic(xx, t_hat - t_new, self.c_nom)[:3], *cam_b, BALL_R)[0]
+        xp, Pp = ekf_predict(x, P, t_new - tx, self.c_nom)
+        # expected motion blur from the tracker's own prediction -> inflate the detector noise it assumes
+        # ... and for timestamp uncertainty: a fast-moving ball in the image turns a few ms into many pixels
+        speed_b = jp.linalg.norm(h(ballistic(xp, 1e-3, self.c_nom))[:2] - h(xp)[:2]) * 1e3   # px/s
+        blur_b = speed_b * cam["c_exp"]
+        sp_f = jp.sqrt((SIG_PX_F + 0.15 * blur_b) ** 2 + (speed_b * SIG_T) ** 2)
+        sr_f = SIG_R_F + 0.10 * blur_b
+        Rn = jp.diag(jp.array([sp_f ** 2, sp_f ** 2, sr_f ** 2]))
+        Hm = jax.jacfwd(h)(xp)
+        S = Hm @ Pp @ Hm.T + Rn
+        Si = jp.linalg.inv(S)
+        y = meas - h(xp)
+        nis = y @ Si @ y
+        K = Pp @ Hm.T @ Si
+        IKH = jp.eye(6) - K @ Hm
+        xu = xp + K @ y
+        Pu = IKH @ Pp @ IKH.T + K @ Rn @ K.T
+        Pu = 0.5 * (Pu + Pu.T)
+        accept = nis < 21.1          # chi-square 3 dof, 99.99%
+
+        # (re)initialise from one detection: back-project with depth from apparent size
+        z = cam_b[2] * BALL_R / jp.maximum(meas[2], 2.0)
+        pc = jp.array([(meas[0] - W_PX / 2) * z / cam_b[2], (meas[1] - H_PX / 2) * z / cam_b[2], z])
+        p_init = cam_b[0] + cam_b[1] @ pc
+        v_init = V_MEAN + G * t_hat
+        sp = z * SIG_PX_F / cam_b[2]
+        Pc = jp.diag(jp.array([sp ** 2, sp ** 2, (z * SIG_R_F / jp.maximum(meas[2], 2.0)) ** 2]))
+        P_init = jp.zeros((6, 6)).at[:3, :3].set(cam_b[1] @ Pc @ cam_b[1].T).at[3:, 3:].set(
+            jp.diag(jp.array([1.5, 0.8, 2.0]) ** 2))
+        x_init = jp.concatenate([p_init, v_init])
+
+        # is this detection clearly outside the catcher? (catcher position is known from the arm's kinematics)
+        uvr_cup, z_cup = project(cup_c, *cam_b, BALL_R)
+        away = visible & (jp.linalg.norm(meas[:2] - uvr_cup[:2]) * jp.maximum(z_cup, 0.2) / cam_b[2] > 0.10)
+        incup = info["c_incup"] if self.incup_latch else jp.array(False)
+        # in the catcher: the ball is hidden/bouncing, so pause the tracker; restart once it is seen outside
+        do_init = visible & ((~info["c_init"]) | (info["c_nrej"] >= 4) | (incup & away))
+        do_upd = visible & info["c_init"] & (info["c_nrej"] < 4) & ~incup
+        sel = lambda a, b, c: jp.where(do_init, a, jp.where(do_upd, b, c))
+        info["c_x"] = sel(x_init, jp.where(accept, xu, xp), x)
+        info["c_P"] = sel(P_init, jp.where(accept, Pu, Pp), P)
+        info["c_tx"] = sel(t_hat, t_new, tx)
+        info["c_nrej"] = jp.where(do_init, 0, jp.where(do_upd, jp.where(accept, 0, info["c_nrej"] + 1), info["c_nrej"]))
+        info["c_tinit"] = jp.where(do_init & ~info["c_init"], t_hat, info["c_tinit"])
+        info["c_init"] = info["c_init"] | do_init
+        dbg = jp.concatenate([jp.array([visible, nis, accept, do_init, new], jp.float32), meas, uvr])
+        info["c_away"] = info["c_away"] | away
+        return info, visible, dbg
+
+    # ------------------------------------------------------------------ observation
+    def _obs(self, data, info):
+        o = self._obs_policy(data, info)
+        o = jp.where(jp.isfinite(o), o, 0.0)
+        if not self.priv:
+            return o
+        p = jp.concatenate([o, self._priv_extra(data, info)])
+        return {"state": o, "privileged_state": jp.where(jp.isfinite(p), p, 0.0)}
+
+    def _priv_extra(self, data, info):
+        """True state + this throw's randomization, for the critic only (asymmetric actor-critic).
+        Roughly unit-scaled; train_mjx also sets the normalizer stats for these from a rollout."""
+        bp = data.qpos[self.adr:self.adr + 3]; bv = data.qvel[self.vadr:self.vadr + 3]
+        c, z, x = self._cup(data)
+        P, t, vP, miss = self._predict(bp, bv, c)
+        ep, ev = self._ball_now(info, data.time - self.obs_lag)
+        cup_v = info["c_cupv"]
+        dist = jp.linalg.norm(bp - c)
+        f = lambda v: jp.ravel(jp.asarray(v, jp.float32))
+        return jp.concatenate([
+            f(bp - c), f(bv * 0.2), f(bp), f(P - c), f(t), f(vP * 0.2), f(miss),        # true ball + true prediction
+            f((ep - bp) * 10), f(ev - bv) * 0.5, f(info["c_init"]),                    # tracker error
+            f(dist), f(jp.linalg.norm(bv - cup_v) * 0.2), f(info["c_hold"] / 50.0), f(info["c_incup"]), f(info["c_reached"]),
+            f(data.time), f(info["c_T"]), f(data.qvel[:7] * 0.2),
+            f(info["c_diff"]), f((info["c_mc"] - 0.13) * 50), f((info["c_mb"] - 0.0577) * 300),
+            f((info["c_kp"] - 1) * 4), f((info["c_kv"] - 1) * 3), f((info["c_tau"] / self.tau0.clip(1e-3) - 1) * 5),
+            f(info["c_dd"] * 5), f(info["c_sr"] / self.sr0 - 1) * 5, f(info["c_vscale"]), f(info["c_adelay"]),
+            f(info["c_spin"]), f(info["c_cdrag"] * 100), f((info["c_rball"] - 0.0335) * 1000),
+            f(info["c_lat"] * 20), f((info["c_lat_b"] - info["c_lat"]) * 300), f((info["c_bf"] / info["c_cf"] - 1) * 200),
+            f((info["c_bpos"] - info["c_cpos"]) * 100), f(info["c_sig_c"]), f(info["c_rbias"]), f(info["c_pdrop"] * 10)])
+
+    def _obs_policy(self, data, info):
+        bp, bv = self._ball_now(info, data.time - self.obs_lag)
+        c, z, x = self._cup(data)
+        if self.incup_latch:
+            bp = jp.where(info["c_incup"], c, bp)
+            bv = jp.where(info["c_incup"], info["c_cupv"], bv)
+        P, t, vP, miss = self._predict(bp, bv, c)
+        k1, k2 = jax.random.split(info["c_noise_key"])
+        q = data.qpos[:7] + jax.random.normal(k1, (7,)) * 0.002
+        qd = data.qvel[:7] + jax.random.normal(k2, (7,)) * 0.03
+        if self.obs_ver == "v1":
+            return jp.concatenate([q, qd * 0.2, info["c_target"], c, z, x, bp - c, bv * 0.2, bp,
+                                   jp.array([data.time]), P - c, jp.array([t]), vP * 0.2, jp.array([miss])])
+        # v2: nothing the real system can't know (no time since release); tell the policy how much to trust
+        # the ball estimate, and give it recent actions so it can sense the arm's lag.
+        lock = info["c_init"].astype(jp.float32)
+        t_lock = jp.where(info["c_init"], data.time - info["c_tinit"], 0.0)
+        sd = jp.sqrt(jp.clip(jp.diag(info["c_P"]), 0.0, 100.0))
+        sd = jp.concatenate([jp.minimum(sd[:3], 1.0) * 10, jp.minimum(sd[3:], 10.0)])
+        age = jp.minimum(data.time - info["c_tx"], 1.0) * lock
+        return jp.concatenate([q, qd * 0.2, info["c_target"], c, z, x, bp - c, bv * 0.2, bp,
+                               jp.array([t_lock]), P - c, jp.array([t]), vP * 0.2, jp.array([miss]),
+                               jp.array([lock, age]), sd, info["c_abuf"][0], info["c_abuf"][1]])
+
+    @property
+    def observation_size(self):
+        n = 48 if self.obs_ver == "v1" else 70
+        if not self.priv:
+            return n
+        return {"state": (n,), "privileged_state": (n + self.n_priv_extra,)}
+
+    @property
+    def n_priv_extra(self):
+        return 3 + 3 + 3 + 3 + 1 + 3 + 1 + 3 + 3 + 1 + 5 + 2 + 7 + 3 + 7 * 4 + 1 + 1 + 1 + 3 + 1 + 1 + 9 * self.n_cams   # checked against the real size in runs/_smoke_priv.py
+
+    def _sample_cam(self, key, pos0, az0, el0, roll0, d):
+        kc = jax.random.split(key, 24)
+        U = lambda k, lo, hi, shape=(): jax.random.uniform(k, shape, minval=lo, maxval=hi)
+        cpos = jp.array(pos0) + U(kc[0], -0.15, 0.15, (3,))
+        az, el, roll = az0 + U(kc[1], -0.07, 0.07), el0 + U(kc[2], -0.05, 0.05), roll0 + U(kc[3], -0.035, 0.035)
+        cf = (W_PX / 2) / jp.tan(U(kc[4], np.deg2rad(64.0), np.deg2rad(78.0)) / 2)
+        # calibration accuracy after a checkerboard + arm-target calibration: +-0.15 deg, +-1 cm, focal +-0.5%
+        e = np.deg2rad(0.15) * d
+        lat = 0.05 + d * U(kc[9], 0.0, 0.08)
+        ro = U(kc[10], 0.015, 0.030)
+        sn = 0.3 + 0.7 * d
+        return {"c_cpos": cpos, "c_cR": look_rot(az, el, roll), "c_cf": cf,
+                "c_bpos": cpos + d * U(kc[5], -0.01, 0.01, (3,)),
+                "c_bR": look_rot(az + U(kc[6], -1, 1) * e, el + U(kc[7], -1, 1) * e, roll + U(kc[8], -1, 1) * e),
+                "c_bf": cf * (1 + d * U(kc[11], -0.005, 0.005)),
+                "c_lat": lat, "c_lat_b": lat + d * U(kc[12], -0.003, 0.003),
+                "c_exp": 0.002 + d * U(kc[13], 0.0, 0.004), "c_ro": ro, "c_ro_b": ro * (1 + d * U(kc[14], -0.1, 0.1)),
+                "c_phase": U(kc[15], 0.0, 1.0 / FPS),
+                "c_sig_c": sn * U(kc[17], 0.3, 1.5), "c_sig_r": sn * U(kc[18], 0.3, 1.0),
+                "c_rbias": d * U(kc[19], -0.6, 0.6), "c_pdrop": d * U(kc[20], 0.02, 0.15), "c_pout": 0.01 * d}
+
+    # ------------------------------------------------------------------ API
+    def reset(self, rng: jax.Array) -> base.State:
+        rng, k_q, k_throw, k_dr, k_cam, k_noise, k_cam2 = jax.random.split(rng, 7)
+        kd = jax.random.split(k_dr, 12)
+        U = lambda k, lo, hi, shape=(): jax.random.uniform(k, shape, minval=lo, maxval=hi)
+        q0 = jp.clip(Q_READY + 0.05 * jax.random.normal(k_q, (7,)), self.lo, self.hi)
+
+        # throw (thrower aims with drag compensation for the TRUE drag; spin/wind adds a side force)
+        kt = jax.random.split(k_throw, 8)
+        p0 = jp.array([U(kt[0], *self.rx), U(kt[1], *self.ry), U(kt[2], *self.rz)])
+        pt = jp.array([U(kt[3], *self.tx), U(kt[4], *self.ty), U(kt[5], *self.tz)])
+        T = U(kt[6], *self.ft)
+        cd = U(kt[7], 0.45, 0.70)
+        mb = U(kd[0], 0.0560, 0.0594)
+        c_drag = 0.5 * RHO * cd * jp.pi * self.radius ** 2 / mb
+        v0 = (pt - p0 - 0.5 * G * T ** 2) / T
+        v0 = v0 + c_drag * jp.linalg.norm(v0) * v0 * T / 2
+        d = U(kd[9], 0.0, 1.0) ** self.dpow if self.mixed else jp.array(1.0 if self.fixed_d is None else self.fixed_d)
+        spin = jax.random.normal(kd[1], (3,)) * 0.3 * d
+
+        info = {"c_mc": U(kd[2], *self.mass_range), "c_mb": mb, "c_diff": d,
+                "c_kp": 1 + d * U(kd[3], -0.25, 0.25, (7,)), "c_kv": 1 + d * U(kd[4], -0.3, 0.4, (7,)),
+                "c_dd": 0.1 + d * U(kd[5], -0.05, 0.3, (7,)), "c_sr": self.sr0 * (1 + d * U(kd[6], -0.2, 0.2)),
+                "c_vscale": 1 - d * U(kd[7], 0.0, 0.15),
+                "c_adelay": jp.where(U(kd[10], 0.0, 1.0) < d, jax.random.randint(kd[8], (), 0, 3), 0),
+                "c_abuf": jp.zeros((3, 7)), "c_spin": spin, "c_cdrag": c_drag,
+                "c_tau": self.tau0 * (1 + d * U(kd[11], -0.15, 0.15, (7,))), "c_tf": q0}
+        mx = self._model(info)
+        data = mjx.make_data(mx)
+        qpos = data.qpos.at[:7].set(q0).at[self.adr:self.adr + 3].set(p0).at[self.adr + 3:self.adr + 7].set(
+            jp.array([1.0, 0, 0, 0]))
+        qvel = data.qvel.at[self.vadr:self.vadr + 3].set(v0)
+        data = data.replace(qpos=qpos, qvel=qvel, ctrl=q0)
+        data = mjx.forward(mx, data)
+
+        # cameras: true mount varies around the nominal one; the tracker knows it only to calibration accuracy
+        cams = [self._sample_cam(kk, *c, d) for kk, c in zip(jax.random.split(k_cam, self.n_cams), self.cams)]
+        info.update({k: jp.stack([c[k] for c in cams]) for k in CAM_KEYS})
+        ball = jp.concatenate([data.qpos[self.adr:self.adr + 3], data.qvel[self.vadr:self.vadr + 3]])
+        info.update({
+            "c_rball": BALL_R + d * U(jax.random.fold_in(k_dr, 99), -0.0008, 0.0008), "c_cam_key": k_cam2, "c_last_n": jp.full((self.n_cams,), -1, jp.int32),
+            "c_x": jp.concatenate([P_MEAN, V_MEAN]), "c_P": jp.eye(6), "c_tx": jp.array(0.0),
+            "c_init": jp.array(False), "c_nrej": jp.array(0, jp.int32), "c_tinit": jp.array(0.0),
+            "c_hist": jp.tile(ball, (H, 1)), "c_dbg": jp.zeros(11),
+            "c_incup": jp.array(False), "c_cupv": jp.zeros(3), "c_away": jp.array(False),
+            "c_rng": rng, "c_target": q0, "c_noise_key": k_noise, "c_cd": cd, "c_T": T,
+            "c_prev_a": jp.zeros(7), "c_hold": jp.array(0), "c_prev_cup": self._cup(data)[0],
+            "c_reached": jp.array(False)})
+        obs = self._obs(data, info)
+        metrics = {"caught": jp.array(0.0), "reached": jp.array(0.0), "intercept_r": jp.array(0.0),
+                   "hold_r": jp.array(0.0)}
+        return base.State(data, obs, jp.array(0.0), jp.array(0.0), metrics, info)
+
+    def step(self, state: base.State, action: jax.Array) -> base.State:
+        info = dict(state.info)
+        a = jp.clip(action, -1.0, 1.0)
+        abuf = jp.concatenate([a[None], info["c_abuf"][:-1]], axis=0)       # command latency 0-2 steps
+        info["c_abuf"] = abuf
+        a_applied = abuf[info["c_adelay"]]
+        target = jp.clip(info["c_target"] + a_applied * self.vmax * info["c_vscale"] * self.ctrl_dt,
+                         self.lo, self.hi)
+        mx = self._model(info)
+        mb, c_drag, spin = info["c_mb"], info["c_cdrag"], info["c_spin"]
+        dt_phys = self.ctrl_dt / self.n_sub
+        alpha = jp.where(info["c_tau"] > 0, 1 - jp.exp(-dt_phys / jp.maximum(info["c_tau"], 1e-6)), 1.0)
+
+        def sub(carry, _):
+            data, tf = carry
+            tf = tf + alpha * (target - tf)          # the arm controller's command smoothing
+            v = data.qvel[self.vadr:self.vadr + 3]
+            f = mb * (-c_drag * jp.linalg.norm(v) * v + spin)
+            data = data.replace(ctrl=tf, xfrc_applied=data.xfrc_applied.at[self.ball_body, :3].set(f))
+            return (mjx.step(mx, data), tf), None
+
+        (data, tf), _ = jax.lax.scan(sub, (state.pipeline_state, info["c_tf"]), None, length=self.n_sub)
+        info["c_tf"] = tf
+
+        bp, bv = data.qpos[self.adr:self.adr + 3], data.qvel[self.vadr:self.vadr + 3]
+        info["c_hist"] = jp.concatenate([info["c_hist"][1:], jp.concatenate([bp, bv])[None]], axis=0)
+        info["c_noise_key"] = jax.random.split(info["c_noise_key"])[0]
+        info["c_target"] = target
+
+        c, z, _ = self._cup(data)
+        info = self._camera(info, data.time, c)
+        cup_v = (c - info["c_prev_cup"]) / self.ctrl_dt
+        info["c_prev_cup"] = c
+        est_p = self._ball_now(info, data.time)[0]
+        entered = info["c_init"] & (jp.linalg.norm(est_p - c) < 0.06)
+        info["c_incup"] = (info["c_incup"] & ~info["c_away"]) | (entered & ~info["c_away"])
+        info["c_cupv"] = cup_v
+        dist = jp.linalg.norm(bp - c)
+        held = (dist < 0.035) & (jp.linalg.norm(bv - cup_v) < 0.4)
+        hold = jp.where(held, info["c_hold"] + 1, 0)
+        info["c_hold"] = hold
+
+        _, t_star, v_star, miss = self._predict(bp, bv, c)     # privileged (true-state) reward shaping
+        in_flight = (t_star > 0.0) & (~held)
+        r_intercept = 0.5 * jp.exp(-(miss / 0.08) ** 2) * in_flight
+        r_near = 0.3 * jp.exp(-(dist / 0.15) ** 2)
+        vhat = v_star / (jp.linalg.norm(v_star) + 1e-6)
+        r_align = 0.2 * jp.maximum(0.0, z @ (-vhat)) * jp.exp(-(miss / 0.15) ** 2) * (~held)
+        r_hold = 2.0 * held
+        p_act = 0.01 * jp.sum((a - info["c_prev_a"]) ** 2)
+        p_vel = 0.0005 * jp.sum(data.qvel[:7] ** 2)
+        p_low = jp.where(c[2] < 0.15, 1.0, 0.0)
+        reward = r_intercept + r_near + r_align + r_hold - p_act - p_vel - p_low
+        info["c_prev_a"] = a
+
+        bad = jp.any(~jp.isfinite(data.qpos)) | jp.any(~jp.isfinite(data.qvel))
+        hit_floor = bp[2] < self.radius + 0.01
+        flew_off = (jp.linalg.norm(bp[:2]) > 2.5) & (data.time > info["c_T"])
+        done = (hit_floor | flew_off | bad).astype(jp.float32)
+        reward = jp.where(bad, 0.0, reward)
+
+        obs = self._obs(data, info)
+        first_reach = (dist < 0.06) & (~info["c_reached"])
+        info["c_reached"] = info["c_reached"] | (dist < 0.06)
+        metrics = {"caught": (hold == 50).astype(jp.float32), "reached": first_reach.astype(jp.float32),
+                   "intercept_r": r_intercept, "hold_r": r_hold}
+        return state.replace(pipeline_state=data, obs=obs, reward=reward, done=done, metrics=metrics, info=info)

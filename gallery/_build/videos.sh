@@ -1,0 +1,1 @@
+source ~/venvs/catch/bin/activate; cd /mnt/c/Users/abzhong/nero-catch; JAX_PLATFORMS=cpu CUDA_VISIBLE_DEVICES= MUJOCO_GL=egl GALLIUM_DRIVER=llvmpipe LIBGL_ALWAYS_SOFTWARE=1 python gallery/_build/videos.py "$@"

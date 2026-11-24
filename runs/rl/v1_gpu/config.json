@@ -1,0 +1,9 @@
+{
+  "catcher": "v1",
+  "envs": 4096,
+  "steps": 100000000,
+  "evals": 20,
+  "eval_envs": 2048,
+  "name": "v1_gpu",
+  "seed": 0
+}

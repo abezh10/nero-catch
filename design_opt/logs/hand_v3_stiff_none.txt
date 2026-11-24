@@ -1,0 +1,10 @@
+v3             contact=stiff liner=None score(top3)=0.000  {}  [24s]
+   tilt   0 aim -15:  0/30 (reach 27)
+   tilt   0 aim  +0:  0/30 (reach 27)
+   tilt   0 aim +15:  0/30 (reach 24)
+   tilt  15 aim -15:  0/30 (reach 26)
+   tilt  15 aim  +0:  0/30 (reach 27)
+   tilt  15 aim +15:  0/30 (reach 27)
+   tilt  30 aim -15:  0/30 (reach 27)
+   tilt  30 aim  +0:  0/30 (reach 27)
+   tilt  30 aim +15:  0/30 (reach 26)

@@ -1,0 +1,4 @@
+60 throws from 3-5 m, arrival median 6.7 m/s
+  tilt    0 deg, aim   +0 mm, error 0 cm:  reachable 53/60  touched 53  CAUGHT  1/53
+  tilt   20 deg, aim   +0 mm, error 0 cm:  reachable 57/60  touched 57  CAUGHT 14/57
+  tilt   40 deg, aim   +0 mm, error 0 cm:  reachable 55/60  touched 55  CAUGHT  4/55

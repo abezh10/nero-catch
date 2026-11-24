@@ -1,0 +1,172 @@
+"""GPU training: Brax PPO on the MJX catching environment.
+
+    python -m catch.train_mjx --catcher v1 --envs 8192 --steps 120_000_000 --name v1_gpu
+
+Writes runs/rl/<name>/: metrics.csv (training + eval curves), params_<step>.pkl (policy + normalizer),
+params_best.pkl (highest eval catch rate), train.log.
+"""
+from __future__ import annotations
+
+import argparse
+import functools
+import json
+import pickle
+import time
+from pathlib import Path
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+
+if "device_put_replicated" not in vars(jax):
+    # brax 0.14 still calls this; JAX 0.12 removed it. Single-GPU equivalent: add a leading device axis.
+    def _device_put_replicated(x, devices):
+        return jax.tree.map(lambda a: jax.device_put(jnp.stack([jnp.asarray(a)] * len(devices)), devices[0]), x)
+    jax.device_put_replicated = _device_put_replicated
+
+from brax.training.agents.ppo import networks as ppo_networks
+from brax.training.agents.ppo import train as ppo
+
+from catch.mjx_env import CatchMJX, wrap_fresh_light
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def priv_restore(env, restore, name, n_envs=256, n_steps=260):
+    """Turn a checkpoint trained with plain (array) observations into one for the privileged critic:
+    the policy and its normalizer stats are kept as they are under "state"; the critic's extra inputs get
+    normalizer stats measured from a rollout of the restored policy (a fresh normalizer can't be used, because
+    brax's running stats share one sample count, which is already huge, so new stats would never move)."""
+    from brax.training.acme import running_statistics
+    norm, pol_params = restore[0], restore[1]
+    n = norm.mean.shape[-1]
+    net = ppo_networks.make_ppo_networks(n, env.action_size, policy_hidden_layer_sizes=(256, 256, 256),
+                                         value_hidden_layer_sizes=(256, 256, 256))
+    policy = ppo_networks.make_inference_fn(net)((norm, pol_params), deterministic=True)
+    reset, step = jax.jit(jax.vmap(env.reset)), jax.jit(jax.vmap(env.step))
+    st = reset(jax.random.split(jax.random.PRNGKey(123), n_envs))
+    xs, key = [], jax.random.PRNGKey(7)
+    for i in range(n_steps):
+        key, k = jax.random.split(key)
+        act, _ = policy(st.obs["state"], k)
+        st = step(st, act)
+        xs.append(np.asarray(st.obs["privileged_state"][:, n:]))
+    X = np.concatenate(xs)
+    m_e, v_e = X.mean(0), np.maximum(X.var(0), 0.25 ** 2)   # extras are hand-scaled ~unit; floor keeps rare flags (held, in-cup) from blowing up
+    cnt = float(norm.count.hi) * 2.0 ** 32 + float(norm.count.lo) if hasattr(norm.count, "hi") else float(norm.count)
+    var_old = np.asarray(norm.summed_variance) / cnt
+    mean = {"state": norm.mean, "privileged_state": jnp.concatenate([jnp.asarray(norm.mean), jnp.asarray(m_e, norm.mean.dtype)])}
+    var_p = np.concatenate([var_old, v_e])
+    summed = {"state": norm.summed_variance, "privileged_state": jnp.asarray(var_p * cnt, norm.mean.dtype)}
+    std = {"state": norm.std, "privileged_state": jnp.asarray(np.sqrt(var_p), norm.mean.dtype)}
+    new_norm = norm.replace(mean=mean, summed_variance=summed, std=std)
+    print(f"[{name}] privileged critic: {X.shape[1]} extra inputs, normalizer stats from {X.shape[0]:,} samples "
+          f"(|mean| max {np.abs(m_e).max():.2f}, std range {np.sqrt(v_e).min():.3f}-{np.sqrt(v_e).max():.2f})", flush=True)
+    return (new_norm, pol_params) + tuple(restore[2:])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--catcher", default="v1")
+    ap.add_argument("--envs", type=int, default=8192)
+    ap.add_argument("--steps", type=int, default=120_000_000)
+    ap.add_argument("--evals", type=int, default=8)
+    ap.add_argument("--eval_envs", type=int, default=2048)
+    ap.add_argument("--name", default=None)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--env", default="base", choices=["base", "cam"],
+                    help="base = delayed noisy true ball state; cam = simulated webcam + tracker + heavy randomization")
+    ap.add_argument("--restore", default=None, help="params_*.pkl to start from (same observation layout)")
+    ap.add_argument("--lr", type=float, default=3e-4)
+    ap.add_argument("--difficulty", default="full", choices=["full", "mixed"],
+                    help="cam env only: mixed = each TRAINING throw draws a difficulty 0-1 (eval is always full)")
+    ap.add_argument("--cams", type=int, default=1, help="cam env only: number of webcams (2 = stereo)")
+    ap.add_argument("--arm", default="fit", choices=["fit", "legacy"], help="cam env only: measured arm response or the old guess")
+    ap.add_argument("--obs", default="v1", choices=["v1", "v2"], help="cam env only: v2 = no release time, + tracker state, action history")
+    ap.add_argument("--dpow", type=float, default=1.0,
+                    help="mixed difficulty: d = U**dpow (0.5 = skewed toward full realism, mean 0.67)")
+    ap.add_argument("--lr_sched", default="none", choices=["none", "adaptive_kl"])
+    ap.add_argument("--fresh_critic", action="store_true", help="with --restore: keep the policy, start a new value network")
+    ap.add_argument("--contact", default="soft", choices=["soft", "stiff"],
+                    help="cam env only: ball contact stiffness. soft = original (ball can pass through thin walls); stiff = realistic")
+    ap.add_argument("--priv", action="store_true",
+                    help="cam env only: asymmetric actor-critic - the critic also sees the true ball state and this throw's "
+                         "randomization (policy unchanged). With --restore this implies a fresh critic.")
+    a = ap.parse_args()
+    name = a.name or f"{a.catcher}_gpu"
+    out = ROOT / "runs/rl" / name
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "config.json").write_text(json.dumps(vars(a), indent=2))
+
+    if a.env == "cam":
+        from catch.cam_env import CatchCamMJX
+        kw = dict(n_cams=a.cams, incup_latch=True, arm=a.arm, obs=a.obs, priv=a.priv, contact=a.contact)
+        env = CatchCamMJX(a.catcher, difficulty=a.difficulty, dpow=a.dpow, **kw)
+        eval_env = CatchCamMJX(a.catcher, difficulty="full", **kw)
+    else:
+        env = CatchMJX(a.catcher, randomize=True)
+        eval_env = CatchMJX(a.catcher, randomize=True)
+    restore = None
+    if a.restore:
+        with open(a.restore, "rb") as f:
+            restore = pickle.load(f)
+        print(f"[{name}] starting from {a.restore}", flush=True)
+        if a.priv and not isinstance(restore[0].mean, dict):
+            restore = priv_restore(env, restore, name)
+            a.fresh_critic = True
+    t0 = time.time()
+    rows, best = [], [-1.0]
+
+    def progress(step, metrics):
+        row = {"wall_min": round((time.time() - t0) / 60, 2), "step": int(step)}
+        for k, v in metrics.items():
+            if any(s in k for s in ("caught", "reached", "reward", "length", "hold_r", "intercept_r", "sps")):
+                row[k] = float(np.asarray(v))
+        rows.append(row)
+        keys = sorted({k for r in rows for k in r})
+        with (out / "metrics.csv").open("w") as f:
+            f.write(",".join(keys) + "\n")
+            for r in rows:
+                f.write(",".join(str(r.get(k, "")) for k in keys) + "\n")
+        ev = row.get("eval/episode_caught")
+        tr = row.get("episode/caught")
+        msg = f"[{name}] {row['wall_min']:7.1f} min  step {step:>12,}"
+        if tr is not None:
+            msg += f"  train catch {tr*100:5.1f}%  reach {row.get('episode/reached', 0)*100:5.1f}%"
+        if ev is not None:
+            msg += f"  EVAL catch {ev*100:5.1f}%  reach {row.get('eval/episode_reached', 0)*100:5.1f}%"
+        print(msg, flush=True)
+        # brax calls policy_params_fn (save_params) BEFORE evaluating those params, so the best copy is made
+        # here, once the eval score for this step's checkpoint is known.
+        ckpt = out / f"params_{int(step):012d}.pkl"
+        if ev is not None and ev >= best[0] and ckpt.exists():
+            best[0] = ev
+            (out / "params_best.pkl").write_bytes(ckpt.read_bytes())
+
+    def save_params(step, make_policy, params):
+        with (out / f"params_{int(step):012d}.pkl").open("wb") as f:
+            pickle.dump(jax.device_get(params), f)
+
+    network_factory = functools.partial(ppo_networks.make_ppo_networks,
+                                        policy_hidden_layer_sizes=(256, 256, 256),
+                                        value_hidden_layer_sizes=(256, 256, 256),
+                                        **(dict(policy_obs_key="state", value_obs_key="privileged_state") if a.priv else {}))
+    print(f"[{name}] PPO on {a.catcher}: {a.envs} envs, {a.steps:,} steps, devices {jax.devices()}", flush=True)
+    make_inference_fn, params, _ = ppo.train(
+        environment=env, eval_env=eval_env, wrap_env_fn=wrap_fresh_light,
+        num_timesteps=a.steps, episode_length=260, action_repeat=1,
+        num_envs=a.envs, num_eval_envs=a.eval_envs, num_evals=a.evals, deterministic_eval=True,
+        learning_rate=a.lr, entropy_cost=5e-3, restore_params=restore, restore_value_fn=not a.fresh_critic,
+        learning_rate_schedule=None if a.lr_sched == "none" else "ADAPTIVE_KL", desired_kl=0.01, discounting=0.99, gae_lambda=0.95,
+        unroll_length=20, batch_size=1024, num_minibatches=32, num_updates_per_batch=4,
+        normalize_observations=True, reward_scaling=1.0, clipping_epsilon=0.2, max_grad_norm=1.0,
+        network_factory=network_factory, seed=a.seed,
+        log_training_metrics=True, training_metrics_steps=2_000_000,
+        progress_fn=progress, policy_params_fn=save_params)
+    with (out / "params_final.pkl").open("wb") as f:
+        pickle.dump(jax.device_get(params), f)
+    print(f"[{name}] done in {(time.time()-t0)/3600:.2f} h", flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,50 @@
+[v3_stereo_pc_s] starting from runs/rl/v3_stereo_ft_s/params_best.pkl
+W1123 14:15:38.855320    1999 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+[v3_stereo_pc_s] privileged critic: 95 extra inputs, normalizer stats from 66,560 samples (|mean| max 34.07, std range 0.250-47.99)
+[v3_stereo_pc_s] PPO on v3: 4096 envs, 150,000,000 steps, devices [CudaDevice(id=0)]
+[v3_stereo_pc_s]     2.1 min  step            0  EVAL catch   1.4%  reach  38.3%
+[v3_stereo_pc_s]     6.3 min  step    2,621,440  train catch   1.0%  reach  29.0%
+[v3_stereo_pc_s]    10.1 min  step    5,242,880  train catch   0.0%  reach  39.0%
+[v3_stereo_pc_s]    13.5 min  step    6,553,600  EVAL catch   1.0%  reach  31.9%
+[v3_stereo_pc_s]    16.1 min  step    7,864,320  train catch   1.0%  reach  45.0%
+[v3_stereo_pc_s]    19.8 min  step   10,485,760  train catch   3.0%  reach  44.0%
+[v3_stereo_pc_s]    23.6 min  step   13,107,200  train catch   2.0%  reach  53.0%
+[v3_stereo_pc_s]    24.1 min  step   13,107,200  EVAL catch   0.6%  reach  32.6%
+[v3_stereo_pc_s]    27.9 min  step   15,728,640  train catch   2.0%  reach  55.0%
+[v3_stereo_pc_s]    31.7 min  step   18,350,080  train catch   0.0%  reach  43.0%
+[v3_stereo_pc_s]    34.1 min  step   19,660,800  EVAL catch   0.4%  reach  29.6%
+[v3_stereo_pc_s]    36.4 min  step   20,971,520  train catch   2.0%  reach  37.0%
+[v3_stereo_pc_s]    41.1 min  step   23,592,960  train catch   1.0%  reach  39.0%
+[v3_stereo_pc_s]    47.9 min  step   26,214,400  train catch   1.0%  reach  37.0%
+[v3_stereo_pc_s]    48.5 min  step   26,214,400  EVAL catch   0.6%  reach  29.7%
+[v3_stereo_pc_s]    53.9 min  step   28,835,840  train catch   1.0%  reach  28.0%
+[v3_stereo_pc_s]    58.0 min  step   31,457,280  train catch   1.0%  reach  38.0%
+[v3_stereo_pc_s]    60.5 min  step   32,768,000  EVAL catch   0.5%  reach  27.2%
+[v3_stereo_pc_s]    62.4 min  step   34,078,720  train catch   0.0%  reach  44.0%
+[v3_stereo_pc_s]    66.1 min  step   36,700,160  train catch   3.0%  reach  38.0%
+[v3_stereo_pc_s]    69.8 min  step   39,321,600  train catch   1.0%  reach  32.0%
+[v3_stereo_pc_s]    70.4 min  step   39,321,600  EVAL catch   0.6%  reach  26.0%
+[v3_stereo_pc_s]    74.1 min  step   41,943,040  train catch   1.0%  reach  45.0%
+[v3_stereo_pc_s]    77.8 min  step   44,564,480  train catch   2.0%  reach  45.0%
+[v3_stereo_pc_s]    80.2 min  step   45,875,200  EVAL catch   0.6%  reach  27.8%
+[v3_stereo_pc_s]    82.1 min  step   47,185,920  train catch   1.0%  reach  33.0%
+[v3_stereo_pc_s]    85.8 min  step   49,807,360  train catch   0.0%  reach  37.0%
+[v3_stereo_pc_s]    89.6 min  step   52,428,800  train catch   1.0%  reach  40.0%
+[v3_stereo_pc_s]    90.1 min  step   52,428,800  EVAL catch   0.6%  reach  25.3%
+[v3_stereo_pc_s]    93.8 min  step   55,050,240  train catch   3.0%  reach  44.0%
+[v3_stereo_pc_s]    97.5 min  step   57,671,680  train catch   1.0%  reach  35.0%
+[v3_stereo_pc_s]    99.9 min  step   58,982,400  EVAL catch   0.4%  reach  25.6%
+[v3_stereo_pc_s]   101.8 min  step   60,293,120  train catch   0.0%  reach  29.0%
+[v3_stereo_pc_s]   105.5 min  step   62,914,560  train catch   0.0%  reach  40.0%
+[v3_stereo_pc_s]   109.3 min  step   65,536,000  train catch   0.0%  reach  38.0%
+[v3_stereo_pc_s]   109.8 min  step   65,536,000  EVAL catch   0.5%  reach  25.5%
+[v3_stereo_pc_s]   113.5 min  step   68,157,440  train catch   3.0%  reach  39.0%
+[v3_stereo_pc_s]   117.3 min  step   70,778,880  train catch   0.0%  reach  37.0%
+[v3_stereo_pc_s]   119.7 min  step   72,089,600  EVAL catch   0.5%  reach  27.1%
+[v3_stereo_pc_s]   121.5 min  step   73,400,320  train catch   2.0%  reach  42.0%
+[v3_stereo_pc_s]   125.3 min  step   76,021,760  train catch   0.0%  reach  41.0%
+[v3_stereo_pc_s]   129.1 min  step   78,643,200  train catch   1.0%  reach  40.0%
+[v3_stereo_pc_s]   129.6 min  step   78,643,200  EVAL catch   0.6%  reach  30.2%
+[v3_stereo_pc_s]   133.4 min  step   81,264,640  train catch   1.0%  reach  41.0%
+[v3_stereo_pc_s]   137.2 min  step   83,886,080  train catch   1.0%  reach  44.0%
+EXIT 143

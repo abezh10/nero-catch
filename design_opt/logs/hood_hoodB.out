@@ -1,0 +1,10 @@
+[hoodB] gen  0  best-in-gen 0.130  overall 0.130 (catch 0.156, 155 g)  invalid 1/12  sigma 0.228  178s
+[hoodB] gen  1  best-in-gen 0.256  overall 0.256 (catch 0.267, 141 g)  invalid 0/12  sigma 0.218  190s
+[hoodB] gen  2  best-in-gen 0.311  overall 0.311 (catch 0.311, 125 g)  invalid 0/12  sigma 0.210  180s
+[hoodB] gen  3  best-in-gen 0.322  overall 0.322 (catch 0.322, 114 g)  invalid 1/12  sigma 0.199  192s
+[hoodB] gen  4  best-in-gen 0.300  overall 0.322 (catch 0.322, 114 g)  invalid 0/12  sigma 0.195  242s
+[hoodB] gen  5  best-in-gen 0.330  overall 0.330 (catch 0.333, 134 g)  invalid 0/12  sigma 0.197  191s
+[hoodB] resumed after 6 generations, best so far 0.330, sigma 0.197
+[hoodB] gen  6  best-in-gen 0.456  overall 0.456 (catch 0.456, 124 g)  invalid 0/12  sigma 0.209  214s
+[hoodB] gen  7  best-in-gen 0.467  overall 0.467 (catch 0.467, 122 g)  invalid 1/12  sigma 0.221  212s
+[hoodB] gen  8  best-in-gen 0.267  overall 0.467 (catch 0.467, 122 g)  invalid 7/12  sigma 0.232  103s

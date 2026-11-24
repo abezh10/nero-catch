@@ -1,0 +1,4 @@
+  tilt    0 aim   +0 err 0.0:  caught  2/53 (n=60)
+  tilt   20 aim   +0 err 0.0:  caught 16/57 (n=60)
+  tilt   40 aim   +0 err 0.0:  caught  1/56 (n=60)
+models/scene_v3.xml mode=fast: 8.0s for 180 trials

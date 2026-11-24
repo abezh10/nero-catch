@@ -1,0 +1,12 @@
+{
+  "catcher": "v2t",
+  "envs": 4096,
+  "steps": 200000000,
+  "evals": 34,
+  "eval_envs": 2048,
+  "name": "v2t_cam",
+  "seed": 0,
+  "env": "cam",
+  "restore": "runs/rl/v2t_gpu/params_000112066560.pkl",
+  "lr": 0.0003
+}

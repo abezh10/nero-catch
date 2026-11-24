@@ -1,0 +1,4 @@
+  tilt    0 aim   +0 err 0.0:  caught  8/52 (n=60)
+  tilt   20 aim   +0 err 0.0:  caught 11/55 (n=60)
+  tilt   40 aim   +0 err 0.0:  caught  3/57 (n=60)
+models/scene_v2t.xml mode=full: 13.4s for 180 trials

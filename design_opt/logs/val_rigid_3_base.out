@@ -1,0 +1,4 @@
+rigid_1      base liner=None err 0.0 cm: best 0.35 at tilt -15 aim -20; top-3 mean 0.29; grid mean 0.12
+rigid_1      base liner=None err 1.5 cm: best 0.32 at tilt 30 aim -20; top-3 mean 0.27; grid mean 0.17
+rigid_1      base liner=None err 3.0 cm: best 0.28 at tilt 30 aim -20; top-3 mean 0.24; grid mean 0.17
+[250s]

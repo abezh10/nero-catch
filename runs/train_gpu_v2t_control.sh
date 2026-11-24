@@ -1,0 +1,11 @@
+#!/bin/bash
+# (C) Fair design comparison: continue v2t from the SAME starting point as the v3 fine-tune
+# (v2t_stereo_v2b/params_best.pkl) for 150M steps. Compare against v3_stereo_ft's best eval within its first 150M.
+source ~/venvs/catch/bin/activate
+cd /mnt/c/Users/abzhong/nero-catch
+export XLA_PYTHON_CLIENT_MEM_FRACTION=0.85
+mkdir -p runs/rl/v2t_stereo_v2c
+python -u -m catch.train_mjx --catcher v2t --env cam --cams 2 --difficulty mixed --dpow 0.5 --arm fit --obs v2 \
+  --restore runs/rl/v2t_stereo_v2b/params_best.pkl \
+  --envs 4096 --steps 150_000_000 --evals 25 --eval_envs 2048 --name v2t_stereo_v2c > runs/rl/v2t_stereo_v2c/train.log 2>&1
+echo "EXIT $?" >> runs/rl/v2t_stereo_v2c/train.log

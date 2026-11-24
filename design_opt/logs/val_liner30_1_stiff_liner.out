@@ -1,0 +1,4 @@
+liner30_1    stiff liner=0.3 err 0.0 cm: best 0.95 at tilt 30 aim 0; top-3 mean 0.95; grid mean 0.65
+liner30_1    stiff liner=0.3 err 1.5 cm: best 0.90 at tilt 30 aim 0; top-3 mean 0.87; grid mean 0.55
+liner30_1    stiff liner=0.3 err 3.0 cm: best 0.72 at tilt 30 aim 0; top-3 mean 0.66; grid mean 0.37
+[237s]

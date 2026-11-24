@@ -1,0 +1,4 @@
+v2t          base liner=None err 0.0 cm: best 0.22 at tilt 15 aim 0; top-3 mean 0.19; grid mean 0.11
+v2t          base liner=None err 1.5 cm: best 0.17 at tilt -15 aim 20; top-3 mean 0.17; grid mean 0.09
+v2t          base liner=None err 3.0 cm: best 0.13 at tilt 15 aim 20; top-3 mean 0.12; grid mean 0.07
+[235s]

@@ -1,0 +1,4 @@
+compact_1b   base liner=None err 0.0 cm: best 0.22 at tilt 0 aim 0; top-3 mean 0.17; grid mean 0.07
+compact_1b   base liner=None err 1.5 cm: best 0.23 at tilt -15 aim 20; top-3 mean 0.21; grid mean 0.12
+compact_1b   base liner=None err 3.0 cm: best 0.27 at tilt 0 aim 0; top-3 mean 0.26; grid mean 0.16
+[219s]

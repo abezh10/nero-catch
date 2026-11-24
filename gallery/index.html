@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nero Catch Gallery</title>
+<style>
+:root {
+  --bg: #fcfcfb; --surface: #ffffff; --ink: #0b0b0b; --ink2: #52514e; --line: #e6e5e1;
+  --accent: #2a78d6; --warn: #eb6834; --good: #1baf7a; --violet: #6250d6;
+  --chip: #f1f0ec;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121212; --surface: #1b1b1a; --ink: #f2f1ed; --ink2: #a9a8a3; --line: #2e2d2b;
+    --accent: #5b9be6; --warn: #f08a5d; --good: #3cc792; --violet: #8a7cf0; --chip: #252523;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121212; --surface: #1b1b1a; --ink: #f2f1ed; --ink2: #a9a8a3; --line: #2e2d2b;
+  --accent: #5b9be6; --warn: #f08a5d; --good: #3cc792; --violet: #8a7cf0; --chip: #252523;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 32px 16px 80px; }
+header h1 { font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.01em; }
+header p { color: var(--ink2); margin: 0; max-width: 760px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 8px; }
+nav a { color: var(--ink); text-decoration: none; background: var(--chip); padding: 4px 12px;
+  border-radius: 999px; font-size: 0.9rem; }
+nav a:hover { background: var(--line); }
+h2 { font-size: 1.35rem; margin: 56px 0 4px; padding-top: 8px; border-top: 1px solid var(--line); }
+h2 + .lede { color: var(--ink2); margin: 0 0 20px; max-width: 820px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 28px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.tile .v { font-size: 2rem; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tile .k { font-weight: 600; margin-top: 2px; }
+.tile .s { color: var(--ink2); font-size: 0.85rem; margin-top: 4px; }
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+figure img, figure video { display: block; width: 100%; height: auto; background: #fcfcfb; }
+figcaption { padding: 10px 14px 12px; font-size: 0.9rem; color: var(--ink2); }
+figcaption b { color: var(--ink); font-weight: 600; display: block; margin-bottom: 2px; }
+.wide { grid-column: 1 / -1; }
+.tag { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 1px 7px; border-radius: 4px;
+  margin-left: 6px; vertical-align: 1px; background: var(--chip); color: var(--ink2); }
+.tag.soft { color: var(--warn); }
+.tag.real { color: var(--good); }
+.note { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--warn);
+  border-radius: 8px; padding: 10px 14px; color: var(--ink2); font-size: 0.92rem; margin: 18px 0; max-width: 900px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { color: var(--ink2); font-weight: 600; font-size: 0.82rem; }
+td.n { font-variant-numeric: tabular-nums; text-align: right; }
+th.n { text-align: right; }
+.bar { display: inline-block; height: 8px; border-radius: 2px; background: var(--good); vertical-align: middle; margin-right: 8px; }
+.tablewrap { overflow-x: auto; }
+footer { color: var(--ink2); font-size: 0.85rem; margin-top: 60px; }
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Nero Catch</h1>
+  <p>Teaching a 7-DOF AgileX Nero arm to catch a thrown ball, with two webcams for eyes and a 3D-printed catcher for a hand.
+  Policies are trained with PPO in MuJoCo MJX on one RTX 2080 Super. The catcher geometry is optimized in the same simulator.</p>
+  <nav>
+    <a href="#videos">Videos</a><a href="#designs">Catcher designs</a><a href="#training">Training</a>
+    <a href="#sim2real">Sim-to-real</a><a href="#designopt">Design optimization</a>
+  </nav>
+</header>
+
+<div class="tiles">
+  <div class="tile"><div class="v">67.6%</div><div class="k">Perfect-information policy</div>
+    <div class="s">Catch rate on v2t, full realism, knowing the true ball state. Upper reference. <span class="tag soft">soft contact</span></div></div>
+  <div class="tile"><div class="v">25.0%</div><div class="k">Best webcam policy</div>
+    <div class="s">Two webcams + tracker, measured arm dynamics, 2048 eval throws. <span class="tag soft">soft contact</span></div></div>
+  <div class="tile"><div class="v">23.6%</div><div class="k">Webcam policy, realistic contact</div>
+    <div class="s">Same policy family on v2t after the contact fix. Still training. <span class="tag real">realistic</span></div></div>
+  <div class="tile"><div class="v">0.87</div><div class="k">Best optimized catcher</div>
+    <div class="s">Static catch fraction with a foam liner (liner30_1), vs 0.29 for v2t and 0.00 for the printed v3. <span class="tag real">realistic</span></div></div>
+</div>
+
+<div class="note"><b>About the contact tags.</b> On 2026-11-23 we found that the simulated ball was too soft: a 6.7 m/s ball sank
+about 40 mm into a surface, more than its own radius, so it could tunnel through thin walls. Results tagged
+<span class="tag soft">soft contact</span> come from before the fix. Results tagged <span class="tag real">realistic</span>
+use the corrected contact, about 11 mm of squash with the same bounciness.</div>
+
+<h2 id="videos">Videos</h2>
+<p class="lede">Simulated catches, the contact bug, and drop tests. Every video loops; click to play.</p>
+<div class="grid g2">
+  <figure><video src="media/v2t_gpu_best_reel.mp4" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><b>Best policy on catcher v2t <span class="tag soft">soft contact</span></b>Perfect-information policy (67.6% eval). Highlight reel from the simulator.</figcaption></figure>
+  <figure><video src="media/v2t_gpu_best_grid.mp4" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><b>Many throws at once</b>A grid of simultaneous episodes, showing how the policy adapts to different throws.</figcaption></figure>
+  <figure class="wide"><video src="media/contact_bug_v3_roof.mp4" poster="media/contact_bug_v3_roof.jpg" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><b>The contact bug, side by side (8x slow motion)</b>The same throw at catcher v3's roof. With the old soft contact the ball sinks
+    through the wall and ends up "caught". With realistic contact it bounces off. This is why v3's early 13.8% fell to 1.4%.</figcaption></figure>
+  <figure><video src="media/v1_gpu_best_reel.mp4" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><b>Catcher v1 (cup) <span class="tag soft">soft contact</span></b>The first design. Best policy reached 24.2%.</figcaption></figure>
+  <figure><video src="media/throws.mp4" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><b>The throw distribution</b>Sampled throws with drag, spin and release noise. They arrive about 60&deg; below horizontal, which is what makes a roof a bad idea.</figcaption></figure>
+  <figure><video src="media/rl_v1_best.mp4" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><b>Early RL, v1</b>One of the first policies to catch at all.</figcaption></figure>
+  <figure><video src="media/rl_v2_best.mp4" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><b>Early RL, v2</b>First policies on the hooded catcher.</figcaption></figure>
+  <figure><video src="media/catcher_v2_slowmo.mp4" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><b>Catcher v2, slow motion</b>The ball entering the hood and settling.</figcaption></figure>
+  <figure><video src="media/scoop_slowmo.mp4" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><b>Scoop catch, slow motion</b>Moving with the ball to soak up its speed.</figcaption></figure>
+  <figure><video src="media/drop_test.mp4" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><b>Drop test</b>Checking ball bounce and settling in the simulator against the real ball.</figcaption></figure>
+</div>
+
+<h2 id="designs">Catcher designs</h2>
+<p class="lede">Every catcher we have simulated, from the first cup to the optimizer's designs. The colour shows the family:
+grey for the first cup, blue for the v2 hooded line, orange for the printed v3, green for optimizer designs, violet for foam-lined.</p>
+<figure><img src="designs/all_designs.png" alt="Contact sheet of nine catcher designs" loading="lazy">
+  <figcaption><b>All designs, same scale and viewpoint</b>The view looks into each opening from the thrower's side.</figcaption></figure>
+
+<div class="tablewrap" style="margin-top:16px">
+<table>
+  <thead><tr><th>Design</th><th>Notes</th><th class="n">Static catch</th><th style="width:30%"></th></tr></thead>
+  <tbody>
+    <tr><td>v3 (printed)</td><td>Roof blocks 60&deg; arrivals; narrow throat</td><td class="n">0.00</td><td><span class="bar" style="width:0%"></span></td></tr>
+    <tr><td>v2t</td><td>Current training catcher</td><td class="n">0.29</td><td><span class="bar" style="width:29%"></span></td></tr>
+    <tr><td>compact_1</td><td>Optimizer, small footprint</td><td class="n">0.39</td><td><span class="bar" style="width:39%"></span></td></tr>
+    <tr><td>rigid_1</td><td>Optimizer, rigid shell</td><td class="n">0.52</td><td><span class="bar" style="width:52%"></span></td></tr>
+    <tr><td>liner30_1</td><td>Optimizer, 30 mm foam liner</td><td class="n">0.87</td><td><span class="bar" style="width:87%"></span></td></tr>
+  </tbody>
+</table>
+</div>
+<p style="color:var(--ink2);font-size:0.85rem">Static catch = fraction of held-out throws caught with the catcher held still in the ball's path
+(1.5 cm aim error, realistic contact, best 3 of 15 tilt/aim settings). It measures how forgiving the geometry is; the moving policy does better than this.</p>
+
+<div class="grid g3" style="margin-top:16px">
+  <figure><img src="designs/render_v1_cup.png" alt="v1 cup render" loading="lazy"><figcaption><b>v1 cup</b>Open cup. Simple, but the ball bounces out.</figcaption></figure>
+  <figure><img src="designs/render_v2___v2t_hooded.png" alt="v2 hooded render" loading="lazy"><figcaption><b>v2 / v2t hooded</b>A hood stops bounce-outs. v2t is the same shape with a tile collision model.</figcaption></figure>
+  <figure><img src="designs/render_v3.png" alt="v3 render" loading="lazy"><figcaption><b>v3, printed (120 g)</b>A taller hood with a roof. It looks safer but blocks steep throws.</figcaption></figure>
+  <figure><img src="designs/render_v2_widened_130.png" alt="v2 widened 130% render" loading="lazy"><figcaption><b>v2 widened 130%</b>Scaling study: a wider mouth.</figcaption></figure>
+  <figure><img src="designs/render_v2_widened_150.png" alt="v2 widened 150% render" loading="lazy"><figcaption><b>v2 widened 150%</b>Wider still. Mass and arm inertia start to cost.</figcaption></figure>
+  <figure><img src="designs/render_rigid_1.png" alt="rigid_1 render" loading="lazy"><figcaption><b>rigid_1 (optimized)</b>Best rigid design so far: 0.52 static catch.</figcaption></figure>
+  <figure><img src="designs/render_rigid_3.png" alt="rigid_3 render" loading="lazy"><figcaption><b>rigid_3 (optimized)</b>Runner-up from the same search.</figcaption></figure>
+  <figure><img src="designs/render_compact_1.png" alt="compact_1 render" loading="lazy"><figcaption><b>compact_1 (optimized)</b>Size-constrained search: 0.39.</figcaption></figure>
+  <figure><img src="designs/render_liner30_1.png" alt="liner30_1 render" loading="lazy"><figcaption><b>liner30_1 (optimized, foam)</b>A foam liner kills the bounce: 0.87.</figcaption></figure>
+</div>
+
+<h2 id="training">Training</h2>
+<p class="lede">PPO in MuJoCo MJX: 4096 parallel arms, domain randomization over arm dynamics, camera latency and noise, and ball properties.
+Each eval is 2048 throws at full realism.</p>
+<div class="grid">
+  <figure><img src="charts/training_webcam_v2t.png" alt="Training curves for webcam policies on v2t" loading="lazy">
+    <figcaption><b>Webcam policies on v2t <span class="tag soft">soft contact</span></b>Going from one webcam to two, then adding the measured arm response and better inputs, took the catch rate from 4% to 25%.</figcaption></figure>
+  <figure><img src="charts/training_v3_vs_v2t.png" alt="v3 vs v2t fine-tuning curves" loading="lazy">
+    <figcaption><b>Printed v3 vs v2t</b>All runs start from the best v2t webcam policy. After the contact fix v3 collapses to about 1%, even with a privileged critic,
+    while v2t keeps about 24%. The v2t control resumed after a crash at 10.5M steps.</figcaption></figure>
+  <figure><img src="charts/difficulty_sweep.png" alt="Catch rate vs difficulty" loading="lazy">
+    <figcaption><b>Best webcam policy across realism levels <span class="tag soft">soft contact</span></b>From ideal sensing (d = 0) to full camera latency,
+    noise and dropout (d = 1). The new recipe more than doubles the catch rate at full realism.</figcaption></figure>
+</div>
+
+<h2 id="sim2real">Sim-to-real</h2>
+<p class="lede">A policy is only as good as its simulator. Two fixes made the simulator match reality.</p>
+<div class="grid g2">
+  <figure class="wide"><img src="charts/sysid_step_response.png" alt="System identification step responses" loading="lazy">
+    <figcaption><b>System identification</b>Step responses of the real Nero arm compared with the old guessed simulator and the fitted one.
+    Training against the fitted response ("measured arm") was one of the biggest single gains.</figcaption></figure>
+  <figure><img src="charts/contact_fix.png" alt="Contact fix chart" loading="lazy">
+    <figcaption><b>Ball contact fix</b>The old contact let a fast ball sink about 40 mm. Realistic stiffness gives about 11 mm with the same bounce.</figcaption></figure>
+  <figure><img src="media/contact_bug_v3_roof.jpg" alt="Frame from the contact bug video" loading="lazy">
+    <figcaption><b>Frame from the contact video</b>Left: old soft contact. Right: realistic contact.</figcaption></figure>
+</div>
+
+<h2 id="designopt">Design optimization</h2>
+<p class="lede">CMA-ES searches over catcher shapes. Each candidate is placed in the ball's path by inverse kinematics and scored on simulated throws
+under realistic contact, minus a penalty for mass above 130 g. The newest search tunes all 21 knobs of the parametric hooded catcher
+(<code>tools/hooded_catcher.py</code>), whose default is the printed v3.</p>
+<div class="grid g2">
+  <figure class="wide"><img src="charts/designs_static.png" alt="Static catch test per design" loading="lazy">
+    <figcaption><b>Static catch test, all designs</b>Held-out throws, catcher held still. The roof costs v3 everything; a foam liner is worth more than any shape change.</figcaption></figure>
+  <figure><img src="charts/hood_optimizer.png" alt="Hooded catcher optimizer progress" loading="lazy">
+    <figcaption><b>Optimizing the hooded catcher</b>Two CMA-ES runs: one starts from v3 with the roof removed, one from v3 itself. Both reach about 0.33 within 5 generations. Still running.</figcaption></figure>
+  <figure><img src="designs/hood_check.png" alt="Generated collision model vs STL" loading="lazy">
+    <figcaption><b>Validating the generator</b>The collision model generated from the parameters overlaid on the printed v3 STL. Rest point: 65.0 mm generated vs 64.8 mm real.</figcaption></figure>
+  <figure><img src="designs/sections_v2_vs_v3.png" alt="Cross-sections of v2 vs v3" loading="lazy">
+    <figcaption><b>Why v3 is worse</b>Cross-sections: v3's roof and narrow throat against v2's open mouth.</figcaption></figure>
+  <figure><img src="designs/candidates.png" alt="Optimizer candidate designs" loading="lazy">
+    <figcaption><b>Optimizer winners vs v3, in section</b>rigid_1 is a shallow wide dish with an inward lip (red), compact_1 a deep bowl with a short hood,
+    liner30_1 a wide flared bowl meant for a foam lining. None of them has a roof.</figcaption></figure>
+  <figure><img src="designs/ref_designs.png" alt="Reference designs" loading="lazy">
+    <figcaption><b>Reference shapes vs a 60&deg; throw</b>Side and front sections of v3-like, v2-like and a lipped hood, with the 67 mm ball at its rest point.
+    The roof (purple) sits right in the incoming ball's path.</figcaption></figure>
+  <figure><img src="designs/catcher_v2t_collision.png" alt="v2t collision tiles" loading="lazy">
+    <figcaption><b>Collision model: v2t tiles</b>MJX needs convex shapes, so each catcher becomes a few hundred thin boxes.</figcaption></figure>
+  <figure><img src="designs/catcher_v2_views.png" alt="Catcher v2 views" loading="lazy">
+    <figcaption><b>Catcher v2, orthographic views</b></figcaption></figure>
+</div>
+
+<footer>Built from <code>gallery/_build/</code>: <code>make_charts.py</code> (charts), <code>render_designs.py</code> (renders),
+<code>videos.py</code> (contact video and policy reel). Last updated 2026-11-23.</footer>
+</main>
+</body>
+</html>

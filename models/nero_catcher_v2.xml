@@ -1,0 +1,827 @@
+<mujoco model="nero_catcher">
+  <compiler angle="radian" meshdir="assets" autolimits="true"/>
+  <default>
+    <default class="nero">
+      <joint armature="0.01" damping="0.1" frictionloss="0.05"/>
+      <geom contype="2" conaffinity="1" group="3"/>
+      <default class="visual"><geom type="mesh" contype="0" conaffinity="0" group="2" rgba="0.82 0.82 0.85 1"/></default>
+      <default class="cup_col"><geom group="3" rgba="0.9 0.4 0.1 0.5" friction="0.6 0.005 0.0001"/></default>
+    </default>
+  </default>
+  <asset>
+    <mesh name="base_link" file="nero/base_link.stl"/>
+    <mesh name="base_link_hull" file="nero/base_link.stl" maxhullvert="64"/>
+    <mesh name="link1" file="nero/link1.stl"/>
+    <mesh name="link1_hull" file="nero/link1.stl" maxhullvert="64"/>
+    <mesh name="link2" file="nero/link2.stl"/>
+    <mesh name="link2_hull" file="nero/link2.stl" maxhullvert="64"/>
+    <mesh name="link3" file="nero/link3.stl"/>
+    <mesh name="link3_hull" file="nero/link3.stl" maxhullvert="64"/>
+    <mesh name="link4" file="nero/link4.stl"/>
+    <mesh name="link4_hull" file="nero/link4.stl" maxhullvert="64"/>
+    <mesh name="link5" file="nero/link5.stl"/>
+    <mesh name="link5_hull" file="nero/link5.stl" maxhullvert="64"/>
+    <mesh name="link6" file="nero/link6.stl"/>
+    <mesh name="link6_hull" file="nero/link6.stl" maxhullvert="64"/>
+    <mesh name="link7" file="nero/link7.stl"/>
+    <mesh name="link7_hull" file="nero/link7.stl" maxhullvert="64"/>
+    <mesh name="flange" file="nero/flange.stl"/>
+    <mesh name="cup" file="catcher/cup_v2.stl"/>
+    <mesh name="cup_part_part_000" file="catcher/v2_parts/part_000.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_001" file="catcher/v2_parts/part_001.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_002" file="catcher/v2_parts/part_002.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_003" file="catcher/v2_parts/part_003.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_004" file="catcher/v2_parts/part_004.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_005" file="catcher/v2_parts/part_005.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_006" file="catcher/v2_parts/part_006.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_007" file="catcher/v2_parts/part_007.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_008" file="catcher/v2_parts/part_008.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_009" file="catcher/v2_parts/part_009.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_010" file="catcher/v2_parts/part_010.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_011" file="catcher/v2_parts/part_011.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_012" file="catcher/v2_parts/part_012.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_013" file="catcher/v2_parts/part_013.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_014" file="catcher/v2_parts/part_014.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_015" file="catcher/v2_parts/part_015.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_016" file="catcher/v2_parts/part_016.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_017" file="catcher/v2_parts/part_017.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_018" file="catcher/v2_parts/part_018.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_019" file="catcher/v2_parts/part_019.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_020" file="catcher/v2_parts/part_020.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_021" file="catcher/v2_parts/part_021.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_022" file="catcher/v2_parts/part_022.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_023" file="catcher/v2_parts/part_023.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_024" file="catcher/v2_parts/part_024.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_025" file="catcher/v2_parts/part_025.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_026" file="catcher/v2_parts/part_026.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_027" file="catcher/v2_parts/part_027.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_028" file="catcher/v2_parts/part_028.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_029" file="catcher/v2_parts/part_029.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_030" file="catcher/v2_parts/part_030.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_031" file="catcher/v2_parts/part_031.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_032" file="catcher/v2_parts/part_032.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_033" file="catcher/v2_parts/part_033.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_034" file="catcher/v2_parts/part_034.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_035" file="catcher/v2_parts/part_035.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_036" file="catcher/v2_parts/part_036.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_037" file="catcher/v2_parts/part_037.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_038" file="catcher/v2_parts/part_038.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_039" file="catcher/v2_parts/part_039.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_040" file="catcher/v2_parts/part_040.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_041" file="catcher/v2_parts/part_041.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_042" file="catcher/v2_parts/part_042.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_043" file="catcher/v2_parts/part_043.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_044" file="catcher/v2_parts/part_044.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_045" file="catcher/v2_parts/part_045.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_046" file="catcher/v2_parts/part_046.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_047" file="catcher/v2_parts/part_047.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_048" file="catcher/v2_parts/part_048.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_049" file="catcher/v2_parts/part_049.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_050" file="catcher/v2_parts/part_050.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_051" file="catcher/v2_parts/part_051.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_052" file="catcher/v2_parts/part_052.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_053" file="catcher/v2_parts/part_053.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_054" file="catcher/v2_parts/part_054.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_055" file="catcher/v2_parts/part_055.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_056" file="catcher/v2_parts/part_056.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_057" file="catcher/v2_parts/part_057.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_058" file="catcher/v2_parts/part_058.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_059" file="catcher/v2_parts/part_059.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_060" file="catcher/v2_parts/part_060.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_061" file="catcher/v2_parts/part_061.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_062" file="catcher/v2_parts/part_062.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_063" file="catcher/v2_parts/part_063.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_064" file="catcher/v2_parts/part_064.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_065" file="catcher/v2_parts/part_065.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_066" file="catcher/v2_parts/part_066.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_067" file="catcher/v2_parts/part_067.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_068" file="catcher/v2_parts/part_068.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_069" file="catcher/v2_parts/part_069.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_070" file="catcher/v2_parts/part_070.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_071" file="catcher/v2_parts/part_071.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_072" file="catcher/v2_parts/part_072.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_073" file="catcher/v2_parts/part_073.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_074" file="catcher/v2_parts/part_074.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_075" file="catcher/v2_parts/part_075.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_076" file="catcher/v2_parts/part_076.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_077" file="catcher/v2_parts/part_077.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_078" file="catcher/v2_parts/part_078.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_079" file="catcher/v2_parts/part_079.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_080" file="catcher/v2_parts/part_080.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_081" file="catcher/v2_parts/part_081.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_082" file="catcher/v2_parts/part_082.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_083" file="catcher/v2_parts/part_083.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_084" file="catcher/v2_parts/part_084.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_085" file="catcher/v2_parts/part_085.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_086" file="catcher/v2_parts/part_086.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_087" file="catcher/v2_parts/part_087.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_088" file="catcher/v2_parts/part_088.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_089" file="catcher/v2_parts/part_089.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_090" file="catcher/v2_parts/part_090.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_091" file="catcher/v2_parts/part_091.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_092" file="catcher/v2_parts/part_092.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_093" file="catcher/v2_parts/part_093.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_094" file="catcher/v2_parts/part_094.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_095" file="catcher/v2_parts/part_095.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_096" file="catcher/v2_parts/part_096.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_097" file="catcher/v2_parts/part_097.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_098" file="catcher/v2_parts/part_098.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_099" file="catcher/v2_parts/part_099.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_100" file="catcher/v2_parts/part_100.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_101" file="catcher/v2_parts/part_101.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_102" file="catcher/v2_parts/part_102.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_103" file="catcher/v2_parts/part_103.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_104" file="catcher/v2_parts/part_104.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_105" file="catcher/v2_parts/part_105.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_106" file="catcher/v2_parts/part_106.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_107" file="catcher/v2_parts/part_107.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_108" file="catcher/v2_parts/part_108.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_109" file="catcher/v2_parts/part_109.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_110" file="catcher/v2_parts/part_110.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_111" file="catcher/v2_parts/part_111.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_112" file="catcher/v2_parts/part_112.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_113" file="catcher/v2_parts/part_113.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_114" file="catcher/v2_parts/part_114.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_115" file="catcher/v2_parts/part_115.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_116" file="catcher/v2_parts/part_116.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_117" file="catcher/v2_parts/part_117.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_118" file="catcher/v2_parts/part_118.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_119" file="catcher/v2_parts/part_119.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_120" file="catcher/v2_parts/part_120.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_121" file="catcher/v2_parts/part_121.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_122" file="catcher/v2_parts/part_122.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_123" file="catcher/v2_parts/part_123.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_124" file="catcher/v2_parts/part_124.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_125" file="catcher/v2_parts/part_125.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_126" file="catcher/v2_parts/part_126.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_127" file="catcher/v2_parts/part_127.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_128" file="catcher/v2_parts/part_128.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_129" file="catcher/v2_parts/part_129.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_130" file="catcher/v2_parts/part_130.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_131" file="catcher/v2_parts/part_131.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_132" file="catcher/v2_parts/part_132.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_133" file="catcher/v2_parts/part_133.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_134" file="catcher/v2_parts/part_134.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_135" file="catcher/v2_parts/part_135.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_136" file="catcher/v2_parts/part_136.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_137" file="catcher/v2_parts/part_137.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_138" file="catcher/v2_parts/part_138.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_139" file="catcher/v2_parts/part_139.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_140" file="catcher/v2_parts/part_140.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_141" file="catcher/v2_parts/part_141.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_142" file="catcher/v2_parts/part_142.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_143" file="catcher/v2_parts/part_143.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_144" file="catcher/v2_parts/part_144.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_145" file="catcher/v2_parts/part_145.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_146" file="catcher/v2_parts/part_146.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_147" file="catcher/v2_parts/part_147.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_148" file="catcher/v2_parts/part_148.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_149" file="catcher/v2_parts/part_149.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_150" file="catcher/v2_parts/part_150.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_151" file="catcher/v2_parts/part_151.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_152" file="catcher/v2_parts/part_152.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_153" file="catcher/v2_parts/part_153.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_154" file="catcher/v2_parts/part_154.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_155" file="catcher/v2_parts/part_155.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_156" file="catcher/v2_parts/part_156.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_157" file="catcher/v2_parts/part_157.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_158" file="catcher/v2_parts/part_158.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_159" file="catcher/v2_parts/part_159.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_160" file="catcher/v2_parts/part_160.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_161" file="catcher/v2_parts/part_161.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_162" file="catcher/v2_parts/part_162.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_163" file="catcher/v2_parts/part_163.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_164" file="catcher/v2_parts/part_164.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_165" file="catcher/v2_parts/part_165.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_166" file="catcher/v2_parts/part_166.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_167" file="catcher/v2_parts/part_167.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_168" file="catcher/v2_parts/part_168.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_169" file="catcher/v2_parts/part_169.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_170" file="catcher/v2_parts/part_170.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_171" file="catcher/v2_parts/part_171.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_172" file="catcher/v2_parts/part_172.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_173" file="catcher/v2_parts/part_173.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_174" file="catcher/v2_parts/part_174.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_175" file="catcher/v2_parts/part_175.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_176" file="catcher/v2_parts/part_176.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_177" file="catcher/v2_parts/part_177.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_178" file="catcher/v2_parts/part_178.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_179" file="catcher/v2_parts/part_179.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_180" file="catcher/v2_parts/part_180.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_181" file="catcher/v2_parts/part_181.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_182" file="catcher/v2_parts/part_182.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_183" file="catcher/v2_parts/part_183.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_184" file="catcher/v2_parts/part_184.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_185" file="catcher/v2_parts/part_185.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_186" file="catcher/v2_parts/part_186.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_187" file="catcher/v2_parts/part_187.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_188" file="catcher/v2_parts/part_188.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_189" file="catcher/v2_parts/part_189.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_190" file="catcher/v2_parts/part_190.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_191" file="catcher/v2_parts/part_191.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_192" file="catcher/v2_parts/part_192.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_193" file="catcher/v2_parts/part_193.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_194" file="catcher/v2_parts/part_194.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_195" file="catcher/v2_parts/part_195.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_196" file="catcher/v2_parts/part_196.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_197" file="catcher/v2_parts/part_197.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_198" file="catcher/v2_parts/part_198.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_199" file="catcher/v2_parts/part_199.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_200" file="catcher/v2_parts/part_200.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_201" file="catcher/v2_parts/part_201.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_202" file="catcher/v2_parts/part_202.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_203" file="catcher/v2_parts/part_203.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_204" file="catcher/v2_parts/part_204.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_205" file="catcher/v2_parts/part_205.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_206" file="catcher/v2_parts/part_206.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_207" file="catcher/v2_parts/part_207.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_208" file="catcher/v2_parts/part_208.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_209" file="catcher/v2_parts/part_209.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_210" file="catcher/v2_parts/part_210.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_211" file="catcher/v2_parts/part_211.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_212" file="catcher/v2_parts/part_212.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_213" file="catcher/v2_parts/part_213.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_214" file="catcher/v2_parts/part_214.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_215" file="catcher/v2_parts/part_215.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_216" file="catcher/v2_parts/part_216.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_217" file="catcher/v2_parts/part_217.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_218" file="catcher/v2_parts/part_218.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_219" file="catcher/v2_parts/part_219.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_220" file="catcher/v2_parts/part_220.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_221" file="catcher/v2_parts/part_221.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_222" file="catcher/v2_parts/part_222.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_223" file="catcher/v2_parts/part_223.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_224" file="catcher/v2_parts/part_224.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_225" file="catcher/v2_parts/part_225.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_226" file="catcher/v2_parts/part_226.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_227" file="catcher/v2_parts/part_227.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_228" file="catcher/v2_parts/part_228.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_229" file="catcher/v2_parts/part_229.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_230" file="catcher/v2_parts/part_230.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_231" file="catcher/v2_parts/part_231.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_232" file="catcher/v2_parts/part_232.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_233" file="catcher/v2_parts/part_233.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_234" file="catcher/v2_parts/part_234.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_235" file="catcher/v2_parts/part_235.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_236" file="catcher/v2_parts/part_236.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_237" file="catcher/v2_parts/part_237.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_238" file="catcher/v2_parts/part_238.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_239" file="catcher/v2_parts/part_239.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_240" file="catcher/v2_parts/part_240.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_241" file="catcher/v2_parts/part_241.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_242" file="catcher/v2_parts/part_242.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_243" file="catcher/v2_parts/part_243.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_244" file="catcher/v2_parts/part_244.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_245" file="catcher/v2_parts/part_245.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_246" file="catcher/v2_parts/part_246.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_247" file="catcher/v2_parts/part_247.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_248" file="catcher/v2_parts/part_248.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_249" file="catcher/v2_parts/part_249.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_250" file="catcher/v2_parts/part_250.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_251" file="catcher/v2_parts/part_251.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_252" file="catcher/v2_parts/part_252.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_253" file="catcher/v2_parts/part_253.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_254" file="catcher/v2_parts/part_254.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_255" file="catcher/v2_parts/part_255.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_256" file="catcher/v2_parts/part_256.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_257" file="catcher/v2_parts/part_257.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_258" file="catcher/v2_parts/part_258.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_259" file="catcher/v2_parts/part_259.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_260" file="catcher/v2_parts/part_260.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_261" file="catcher/v2_parts/part_261.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_262" file="catcher/v2_parts/part_262.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_263" file="catcher/v2_parts/part_263.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_264" file="catcher/v2_parts/part_264.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_265" file="catcher/v2_parts/part_265.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_266" file="catcher/v2_parts/part_266.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_267" file="catcher/v2_parts/part_267.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_268" file="catcher/v2_parts/part_268.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_269" file="catcher/v2_parts/part_269.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_270" file="catcher/v2_parts/part_270.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_271" file="catcher/v2_parts/part_271.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_272" file="catcher/v2_parts/part_272.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_273" file="catcher/v2_parts/part_273.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_274" file="catcher/v2_parts/part_274.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_275" file="catcher/v2_parts/part_275.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_276" file="catcher/v2_parts/part_276.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_277" file="catcher/v2_parts/part_277.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_278" file="catcher/v2_parts/part_278.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_279" file="catcher/v2_parts/part_279.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_280" file="catcher/v2_parts/part_280.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_281" file="catcher/v2_parts/part_281.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_282" file="catcher/v2_parts/part_282.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_283" file="catcher/v2_parts/part_283.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_284" file="catcher/v2_parts/part_284.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_285" file="catcher/v2_parts/part_285.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_286" file="catcher/v2_parts/part_286.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_287" file="catcher/v2_parts/part_287.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_288" file="catcher/v2_parts/part_288.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_289" file="catcher/v2_parts/part_289.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_290" file="catcher/v2_parts/part_290.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_291" file="catcher/v2_parts/part_291.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_292" file="catcher/v2_parts/part_292.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_293" file="catcher/v2_parts/part_293.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_294" file="catcher/v2_parts/part_294.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_295" file="catcher/v2_parts/part_295.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_296" file="catcher/v2_parts/part_296.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_297" file="catcher/v2_parts/part_297.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_298" file="catcher/v2_parts/part_298.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_299" file="catcher/v2_parts/part_299.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_300" file="catcher/v2_parts/part_300.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_301" file="catcher/v2_parts/part_301.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_302" file="catcher/v2_parts/part_302.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_303" file="catcher/v2_parts/part_303.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_304" file="catcher/v2_parts/part_304.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_305" file="catcher/v2_parts/part_305.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_306" file="catcher/v2_parts/part_306.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_307" file="catcher/v2_parts/part_307.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_308" file="catcher/v2_parts/part_308.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_309" file="catcher/v2_parts/part_309.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_310" file="catcher/v2_parts/part_310.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_311" file="catcher/v2_parts/part_311.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_312" file="catcher/v2_parts/part_312.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_313" file="catcher/v2_parts/part_313.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_314" file="catcher/v2_parts/part_314.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_315" file="catcher/v2_parts/part_315.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_316" file="catcher/v2_parts/part_316.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_317" file="catcher/v2_parts/part_317.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_318" file="catcher/v2_parts/part_318.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_319" file="catcher/v2_parts/part_319.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_320" file="catcher/v2_parts/part_320.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_321" file="catcher/v2_parts/part_321.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_322" file="catcher/v2_parts/part_322.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_323" file="catcher/v2_parts/part_323.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_324" file="catcher/v2_parts/part_324.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_325" file="catcher/v2_parts/part_325.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_326" file="catcher/v2_parts/part_326.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_327" file="catcher/v2_parts/part_327.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_328" file="catcher/v2_parts/part_328.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_329" file="catcher/v2_parts/part_329.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_330" file="catcher/v2_parts/part_330.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_331" file="catcher/v2_parts/part_331.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_332" file="catcher/v2_parts/part_332.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_333" file="catcher/v2_parts/part_333.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_334" file="catcher/v2_parts/part_334.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_335" file="catcher/v2_parts/part_335.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_336" file="catcher/v2_parts/part_336.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_337" file="catcher/v2_parts/part_337.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_338" file="catcher/v2_parts/part_338.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_339" file="catcher/v2_parts/part_339.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_340" file="catcher/v2_parts/part_340.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_341" file="catcher/v2_parts/part_341.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_342" file="catcher/v2_parts/part_342.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_343" file="catcher/v2_parts/part_343.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_344" file="catcher/v2_parts/part_344.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_345" file="catcher/v2_parts/part_345.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_346" file="catcher/v2_parts/part_346.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_347" file="catcher/v2_parts/part_347.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_348" file="catcher/v2_parts/part_348.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_349" file="catcher/v2_parts/part_349.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_350" file="catcher/v2_parts/part_350.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_351" file="catcher/v2_parts/part_351.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_352" file="catcher/v2_parts/part_352.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_353" file="catcher/v2_parts/part_353.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_354" file="catcher/v2_parts/part_354.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_355" file="catcher/v2_parts/part_355.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_356" file="catcher/v2_parts/part_356.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_357" file="catcher/v2_parts/part_357.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_358" file="catcher/v2_parts/part_358.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_359" file="catcher/v2_parts/part_359.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_360" file="catcher/v2_parts/part_360.obj" maxhullvert="48"/>
+    <mesh name="cup_part_part_361" file="catcher/v2_parts/part_361.obj" maxhullvert="48"/>
+  </asset>
+  <worldbody>
+    <body name="base_link" childclass="nero">
+      <inertial pos="-0.00319466 -5.46761e-05 0.0432176" mass="1.06458" fullinertia="0.0010266 0.00114399 0.000908729 1.8622e-06 -2.95298e-06 -7.87635e-07"/>
+      <geom class="visual" mesh="base_link"/>
+      <geom type="mesh" mesh="base_link_hull" name="base_link_col"/>
+      <body name="link1" pos="0 0 0.138" quat="1 0 0 0" gravcomp="1">
+        <joint name="joint1" axis="0 0 1" range="-2.70526 2.70526"/>
+        <inertial pos="-0.000768106 -5.71803e-05 -0.00686373" mass="0.767105" fullinertia="0.000666895 0.000545012 0.000515095 2.73938e-06 1.46328e-05 1.83168e-06"/>
+        <geom class="visual" mesh="link1"/>
+        <geom type="mesh" mesh="link1_hull" name="link1_col"/>
+        <body name="link2" pos="0 0 0" quat="1.89469e-08 1.89469e-08 0.707107 -0.707107" gravcomp="1">
+          <joint name="joint2" axis="0 0 1" range="-1.74 1.74"/>
+          <inertial pos="0.000796867 -0.0789033 0.00111849" mass="0.693819" fullinertia="0.00201094 0.000635442 0.00181944 -2.39943e-05 -7.28247e-07 5.83128e-05"/>
+          <geom class="visual" mesh="link2"/>
+          <geom type="mesh" mesh="link2_hull" name="link2_col"/>
+          <body name="link3" pos="0 -0.31 0" quat="-1.37922e-08 1.37922e-08 -0.707107 0.707107" gravcomp="1">
+            <joint name="joint3" axis="0 0 1" range="-2.75 2.75"/>
+            <inertial pos="0.000145134 -0.00121379 -0.0486114" mass="0.672465" fullinertia="0.0034323 0.00338663 0.000288536 -2.69767e-07 3.05078e-06 -3.55022e-05"/>
+            <geom class="visual" mesh="link3"/>
+            <geom type="mesh" mesh="link3_hull" name="link3_col"/>
+            <body name="link4" pos="0 0 0" quat="-1.37922e-08 1.37922e-08 -0.707107 0.707107" gravcomp="1">
+              <joint name="joint4" axis="0 0 1" range="-1.01 2.14"/>
+              <inertial pos="-0.000313346 -0.0567519 0.000760561" mass="0.484514" fullinertia="0.000503867 0.000235021 0.000401495 -5.29675e-06 6.13474e-08 1.81593e-05"/>
+              <geom class="visual" mesh="link4"/>
+              <geom type="mesh" mesh="link4_hull" name="link4_col"/>
+              <body name="link5" pos="0 -0.27001 0" quat="0.5 0.5 -0.5 0.5" gravcomp="1">
+                <joint name="joint5" axis="0 0 1" range="-2.75 2.75"/>
+                <inertial pos="0.00265591 0.00201196 -0.116209" mass="0.583684" fullinertia="0.000895377 0.000858661 0.000217749 6.48218e-06 -1.46335e-05 -4.03519e-05"/>
+                <geom class="visual" mesh="link5"/>
+                <geom type="mesh" mesh="link5_hull" name="link5_col"/>
+                <body name="link6" pos="0 0 0" quat="0.5 0.5 -0.5 0.5" gravcomp="1">
+                  <joint name="joint6" axis="0 0 1" range="-0.733038 0.872665"/>
+                  <inertial pos="9.50151e-05 0.00107831 -0.00019111" mass="0.314041" fullinertia="6.02721e-05 4.69951e-05 5.75677e-05 -2.46509e-07 1.57013e-07 4.17087e-08"/>
+                  <geom class="visual" mesh="link6"/>
+                  <geom type="mesh" mesh="link6_hull" name="link6_col"/>
+                  <body name="link7" pos="0 -0.0235 0" quat="0.707107 0.707107 0 0" gravcomp="1">
+                    <joint name="joint7" axis="0 0 1" range="-1.5708 1.5708"/>
+                    <inertial pos="-0.00014 -0.0001 -0.00275" mass="0.001" fullinertia="1.1e-07 1.1e-07 2e-07 0 0 0"/>
+                    <geom class="visual" mesh="link7"/>
+                    <geom type="mesh" mesh="link7_hull" name="link7_col"/>
+                    <body name="flange_link" pos="0.031 0 -0.0235" quat="0.499998 -0.5 0.500002 -0.5" gravcomp="1">
+                      <inertial pos="0.000253201 -0.000322696 -0.010082901" mass="0.04771096" diaginertia="36.14107e-06 17.824164e-06 26.95944e-06"/>
+                      <geom class="visual" mesh="flange"/>
+                      <body name="cup" pos="0 0 0.01" gravcomp="1">
+                        <inertial pos="0.0187797 -5.82374e-07 0.0726623" mass="0.18" fullinertia="0.000492843 0.000486961 0.00031276 6.62962e-10 -9.68438e-05 -5.16352e-11"/>
+                        <geom class="visual" mesh="cup" rgba="0.15 0.45 0.85 1"/>
+                        <geom class="cup_col" name="cup_col0" type="mesh" mesh="cup_part_part_000"/>
+                        <geom class="cup_col" name="cup_col1" type="mesh" mesh="cup_part_part_001"/>
+                        <geom class="cup_col" name="cup_col2" type="mesh" mesh="cup_part_part_002"/>
+                        <geom class="cup_col" name="cup_col3" type="mesh" mesh="cup_part_part_003"/>
+                        <geom class="cup_col" name="cup_col4" type="mesh" mesh="cup_part_part_004"/>
+                        <geom class="cup_col" name="cup_col5" type="mesh" mesh="cup_part_part_005"/>
+                        <geom class="cup_col" name="cup_col6" type="mesh" mesh="cup_part_part_006"/>
+                        <geom class="cup_col" name="cup_col7" type="mesh" mesh="cup_part_part_007"/>
+                        <geom class="cup_col" name="cup_col8" type="mesh" mesh="cup_part_part_008"/>
+                        <geom class="cup_col" name="cup_col9" type="mesh" mesh="cup_part_part_009"/>
+                        <geom class="cup_col" name="cup_col10" type="mesh" mesh="cup_part_part_010"/>
+                        <geom class="cup_col" name="cup_col11" type="mesh" mesh="cup_part_part_011"/>
+                        <geom class="cup_col" name="cup_col12" type="mesh" mesh="cup_part_part_012"/>
+                        <geom class="cup_col" name="cup_col13" type="mesh" mesh="cup_part_part_013"/>
+                        <geom class="cup_col" name="cup_col14" type="mesh" mesh="cup_part_part_014"/>
+                        <geom class="cup_col" name="cup_col15" type="mesh" mesh="cup_part_part_015"/>
+                        <geom class="cup_col" name="cup_col16" type="mesh" mesh="cup_part_part_016"/>
+                        <geom class="cup_col" name="cup_col17" type="mesh" mesh="cup_part_part_017"/>
+                        <geom class="cup_col" name="cup_col18" type="mesh" mesh="cup_part_part_018"/>
+                        <geom class="cup_col" name="cup_col19" type="mesh" mesh="cup_part_part_019"/>
+                        <geom class="cup_col" name="cup_col20" type="mesh" mesh="cup_part_part_020"/>
+                        <geom class="cup_col" name="cup_col21" type="mesh" mesh="cup_part_part_021"/>
+                        <geom class="cup_col" name="cup_col22" type="mesh" mesh="cup_part_part_022"/>
+                        <geom class="cup_col" name="cup_col23" type="mesh" mesh="cup_part_part_023"/>
+                        <geom class="cup_col" name="cup_col24" type="mesh" mesh="cup_part_part_024"/>
+                        <geom class="cup_col" name="cup_col25" type="mesh" mesh="cup_part_part_025"/>
+                        <geom class="cup_col" name="cup_col26" type="mesh" mesh="cup_part_part_026"/>
+                        <geom class="cup_col" name="cup_col27" type="mesh" mesh="cup_part_part_027"/>
+                        <geom class="cup_col" name="cup_col28" type="mesh" mesh="cup_part_part_028"/>
+                        <geom class="cup_col" name="cup_col29" type="mesh" mesh="cup_part_part_029"/>
+                        <geom class="cup_col" name="cup_col30" type="mesh" mesh="cup_part_part_030"/>
+                        <geom class="cup_col" name="cup_col31" type="mesh" mesh="cup_part_part_031"/>
+                        <geom class="cup_col" name="cup_col32" type="mesh" mesh="cup_part_part_032"/>
+                        <geom class="cup_col" name="cup_col33" type="mesh" mesh="cup_part_part_033"/>
+                        <geom class="cup_col" name="cup_col34" type="mesh" mesh="cup_part_part_034"/>
+                        <geom class="cup_col" name="cup_col35" type="mesh" mesh="cup_part_part_035"/>
+                        <geom class="cup_col" name="cup_col36" type="mesh" mesh="cup_part_part_036"/>
+                        <geom class="cup_col" name="cup_col37" type="mesh" mesh="cup_part_part_037"/>
+                        <geom class="cup_col" name="cup_col38" type="mesh" mesh="cup_part_part_038"/>
+                        <geom class="cup_col" name="cup_col39" type="mesh" mesh="cup_part_part_039"/>
+                        <geom class="cup_col" name="cup_col40" type="mesh" mesh="cup_part_part_040"/>
+                        <geom class="cup_col" name="cup_col41" type="mesh" mesh="cup_part_part_041"/>
+                        <geom class="cup_col" name="cup_col42" type="mesh" mesh="cup_part_part_042"/>
+                        <geom class="cup_col" name="cup_col43" type="mesh" mesh="cup_part_part_043"/>
+                        <geom class="cup_col" name="cup_col44" type="mesh" mesh="cup_part_part_044"/>
+                        <geom class="cup_col" name="cup_col45" type="mesh" mesh="cup_part_part_045"/>
+                        <geom class="cup_col" name="cup_col46" type="mesh" mesh="cup_part_part_046"/>
+                        <geom class="cup_col" name="cup_col47" type="mesh" mesh="cup_part_part_047"/>
+                        <geom class="cup_col" name="cup_col48" type="mesh" mesh="cup_part_part_048"/>
+                        <geom class="cup_col" name="cup_col49" type="mesh" mesh="cup_part_part_049"/>
+                        <geom class="cup_col" name="cup_col50" type="mesh" mesh="cup_part_part_050"/>
+                        <geom class="cup_col" name="cup_col51" type="mesh" mesh="cup_part_part_051"/>
+                        <geom class="cup_col" name="cup_col52" type="mesh" mesh="cup_part_part_052"/>
+                        <geom class="cup_col" name="cup_col53" type="mesh" mesh="cup_part_part_053"/>
+                        <geom class="cup_col" name="cup_col54" type="mesh" mesh="cup_part_part_054"/>
+                        <geom class="cup_col" name="cup_col55" type="mesh" mesh="cup_part_part_055"/>
+                        <geom class="cup_col" name="cup_col56" type="mesh" mesh="cup_part_part_056"/>
+                        <geom class="cup_col" name="cup_col57" type="mesh" mesh="cup_part_part_057"/>
+                        <geom class="cup_col" name="cup_col58" type="mesh" mesh="cup_part_part_058"/>
+                        <geom class="cup_col" name="cup_col59" type="mesh" mesh="cup_part_part_059"/>
+                        <geom class="cup_col" name="cup_col60" type="mesh" mesh="cup_part_part_060"/>
+                        <geom class="cup_col" name="cup_col61" type="mesh" mesh="cup_part_part_061"/>
+                        <geom class="cup_col" name="cup_col62" type="mesh" mesh="cup_part_part_062"/>
+                        <geom class="cup_col" name="cup_col63" type="mesh" mesh="cup_part_part_063"/>
+                        <geom class="cup_col" name="cup_col64" type="mesh" mesh="cup_part_part_064"/>
+                        <geom class="cup_col" name="cup_col65" type="mesh" mesh="cup_part_part_065"/>
+                        <geom class="cup_col" name="cup_col66" type="mesh" mesh="cup_part_part_066"/>
+                        <geom class="cup_col" name="cup_col67" type="mesh" mesh="cup_part_part_067"/>
+                        <geom class="cup_col" name="cup_col68" type="mesh" mesh="cup_part_part_068"/>
+                        <geom class="cup_col" name="cup_col69" type="mesh" mesh="cup_part_part_069"/>
+                        <geom class="cup_col" name="cup_col70" type="mesh" mesh="cup_part_part_070"/>
+                        <geom class="cup_col" name="cup_col71" type="mesh" mesh="cup_part_part_071"/>
+                        <geom class="cup_col" name="cup_col72" type="mesh" mesh="cup_part_part_072"/>
+                        <geom class="cup_col" name="cup_col73" type="mesh" mesh="cup_part_part_073"/>
+                        <geom class="cup_col" name="cup_col74" type="mesh" mesh="cup_part_part_074"/>
+                        <geom class="cup_col" name="cup_col75" type="mesh" mesh="cup_part_part_075"/>
+                        <geom class="cup_col" name="cup_col76" type="mesh" mesh="cup_part_part_076"/>
+                        <geom class="cup_col" name="cup_col77" type="mesh" mesh="cup_part_part_077"/>
+                        <geom class="cup_col" name="cup_col78" type="mesh" mesh="cup_part_part_078"/>
+                        <geom class="cup_col" name="cup_col79" type="mesh" mesh="cup_part_part_079"/>
+                        <geom class="cup_col" name="cup_col80" type="mesh" mesh="cup_part_part_080"/>
+                        <geom class="cup_col" name="cup_col81" type="mesh" mesh="cup_part_part_081"/>
+                        <geom class="cup_col" name="cup_col82" type="mesh" mesh="cup_part_part_082"/>
+                        <geom class="cup_col" name="cup_col83" type="mesh" mesh="cup_part_part_083"/>
+                        <geom class="cup_col" name="cup_col84" type="mesh" mesh="cup_part_part_084"/>
+                        <geom class="cup_col" name="cup_col85" type="mesh" mesh="cup_part_part_085"/>
+                        <geom class="cup_col" name="cup_col86" type="mesh" mesh="cup_part_part_086"/>
+                        <geom class="cup_col" name="cup_col87" type="mesh" mesh="cup_part_part_087"/>
+                        <geom class="cup_col" name="cup_col88" type="mesh" mesh="cup_part_part_088"/>
+                        <geom class="cup_col" name="cup_col89" type="mesh" mesh="cup_part_part_089"/>
+                        <geom class="cup_col" name="cup_col90" type="mesh" mesh="cup_part_part_090"/>
+                        <geom class="cup_col" name="cup_col91" type="mesh" mesh="cup_part_part_091"/>
+                        <geom class="cup_col" name="cup_col92" type="mesh" mesh="cup_part_part_092"/>
+                        <geom class="cup_col" name="cup_col93" type="mesh" mesh="cup_part_part_093"/>
+                        <geom class="cup_col" name="cup_col94" type="mesh" mesh="cup_part_part_094"/>
+                        <geom class="cup_col" name="cup_col95" type="mesh" mesh="cup_part_part_095"/>
+                        <geom class="cup_col" name="cup_col96" type="mesh" mesh="cup_part_part_096"/>
+                        <geom class="cup_col" name="cup_col97" type="mesh" mesh="cup_part_part_097"/>
+                        <geom class="cup_col" name="cup_col98" type="mesh" mesh="cup_part_part_098"/>
+                        <geom class="cup_col" name="cup_col99" type="mesh" mesh="cup_part_part_099"/>
+                        <geom class="cup_col" name="cup_col100" type="mesh" mesh="cup_part_part_100"/>
+                        <geom class="cup_col" name="cup_col101" type="mesh" mesh="cup_part_part_101"/>
+                        <geom class="cup_col" name="cup_col102" type="mesh" mesh="cup_part_part_102"/>
+                        <geom class="cup_col" name="cup_col103" type="mesh" mesh="cup_part_part_103"/>
+                        <geom class="cup_col" name="cup_col104" type="mesh" mesh="cup_part_part_104"/>
+                        <geom class="cup_col" name="cup_col105" type="mesh" mesh="cup_part_part_105"/>
+                        <geom class="cup_col" name="cup_col106" type="mesh" mesh="cup_part_part_106"/>
+                        <geom class="cup_col" name="cup_col107" type="mesh" mesh="cup_part_part_107"/>
+                        <geom class="cup_col" name="cup_col108" type="mesh" mesh="cup_part_part_108"/>
+                        <geom class="cup_col" name="cup_col109" type="mesh" mesh="cup_part_part_109"/>
+                        <geom class="cup_col" name="cup_col110" type="mesh" mesh="cup_part_part_110"/>
+                        <geom class="cup_col" name="cup_col111" type="mesh" mesh="cup_part_part_111"/>
+                        <geom class="cup_col" name="cup_col112" type="mesh" mesh="cup_part_part_112"/>
+                        <geom class="cup_col" name="cup_col113" type="mesh" mesh="cup_part_part_113"/>
+                        <geom class="cup_col" name="cup_col114" type="mesh" mesh="cup_part_part_114"/>
+                        <geom class="cup_col" name="cup_col115" type="mesh" mesh="cup_part_part_115"/>
+                        <geom class="cup_col" name="cup_col116" type="mesh" mesh="cup_part_part_116"/>
+                        <geom class="cup_col" name="cup_col117" type="mesh" mesh="cup_part_part_117"/>
+                        <geom class="cup_col" name="cup_col118" type="mesh" mesh="cup_part_part_118"/>
+                        <geom class="cup_col" name="cup_col119" type="mesh" mesh="cup_part_part_119"/>
+                        <geom class="cup_col" name="cup_col120" type="mesh" mesh="cup_part_part_120"/>
+                        <geom class="cup_col" name="cup_col121" type="mesh" mesh="cup_part_part_121"/>
+                        <geom class="cup_col" name="cup_col122" type="mesh" mesh="cup_part_part_122"/>
+                        <geom class="cup_col" name="cup_col123" type="mesh" mesh="cup_part_part_123"/>
+                        <geom class="cup_col" name="cup_col124" type="mesh" mesh="cup_part_part_124"/>
+                        <geom class="cup_col" name="cup_col125" type="mesh" mesh="cup_part_part_125"/>
+                        <geom class="cup_col" name="cup_col126" type="mesh" mesh="cup_part_part_126"/>
+                        <geom class="cup_col" name="cup_col127" type="mesh" mesh="cup_part_part_127"/>
+                        <geom class="cup_col" name="cup_col128" type="mesh" mesh="cup_part_part_128"/>
+                        <geom class="cup_col" name="cup_col129" type="mesh" mesh="cup_part_part_129"/>
+                        <geom class="cup_col" name="cup_col130" type="mesh" mesh="cup_part_part_130"/>
+                        <geom class="cup_col" name="cup_col131" type="mesh" mesh="cup_part_part_131"/>
+                        <geom class="cup_col" name="cup_col132" type="mesh" mesh="cup_part_part_132"/>
+                        <geom class="cup_col" name="cup_col133" type="mesh" mesh="cup_part_part_133"/>
+                        <geom class="cup_col" name="cup_col134" type="mesh" mesh="cup_part_part_134"/>
+                        <geom class="cup_col" name="cup_col135" type="mesh" mesh="cup_part_part_135"/>
+                        <geom class="cup_col" name="cup_col136" type="mesh" mesh="cup_part_part_136"/>
+                        <geom class="cup_col" name="cup_col137" type="mesh" mesh="cup_part_part_137"/>
+                        <geom class="cup_col" name="cup_col138" type="mesh" mesh="cup_part_part_138"/>
+                        <geom class="cup_col" name="cup_col139" type="mesh" mesh="cup_part_part_139"/>
+                        <geom class="cup_col" name="cup_col140" type="mesh" mesh="cup_part_part_140"/>
+                        <geom class="cup_col" name="cup_col141" type="mesh" mesh="cup_part_part_141"/>
+                        <geom class="cup_col" name="cup_col142" type="mesh" mesh="cup_part_part_142"/>
+                        <geom class="cup_col" name="cup_col143" type="mesh" mesh="cup_part_part_143"/>
+                        <geom class="cup_col" name="cup_col144" type="mesh" mesh="cup_part_part_144"/>
+                        <geom class="cup_col" name="cup_col145" type="mesh" mesh="cup_part_part_145"/>
+                        <geom class="cup_col" name="cup_col146" type="mesh" mesh="cup_part_part_146"/>
+                        <geom class="cup_col" name="cup_col147" type="mesh" mesh="cup_part_part_147"/>
+                        <geom class="cup_col" name="cup_col148" type="mesh" mesh="cup_part_part_148"/>
+                        <geom class="cup_col" name="cup_col149" type="mesh" mesh="cup_part_part_149"/>
+                        <geom class="cup_col" name="cup_col150" type="mesh" mesh="cup_part_part_150"/>
+                        <geom class="cup_col" name="cup_col151" type="mesh" mesh="cup_part_part_151"/>
+                        <geom class="cup_col" name="cup_col152" type="mesh" mesh="cup_part_part_152"/>
+                        <geom class="cup_col" name="cup_col153" type="mesh" mesh="cup_part_part_153"/>
+                        <geom class="cup_col" name="cup_col154" type="mesh" mesh="cup_part_part_154"/>
+                        <geom class="cup_col" name="cup_col155" type="mesh" mesh="cup_part_part_155"/>
+                        <geom class="cup_col" name="cup_col156" type="mesh" mesh="cup_part_part_156"/>
+                        <geom class="cup_col" name="cup_col157" type="mesh" mesh="cup_part_part_157"/>
+                        <geom class="cup_col" name="cup_col158" type="mesh" mesh="cup_part_part_158"/>
+                        <geom class="cup_col" name="cup_col159" type="mesh" mesh="cup_part_part_159"/>
+                        <geom class="cup_col" name="cup_col160" type="mesh" mesh="cup_part_part_160"/>
+                        <geom class="cup_col" name="cup_col161" type="mesh" mesh="cup_part_part_161"/>
+                        <geom class="cup_col" name="cup_col162" type="mesh" mesh="cup_part_part_162"/>
+                        <geom class="cup_col" name="cup_col163" type="mesh" mesh="cup_part_part_163"/>
+                        <geom class="cup_col" name="cup_col164" type="mesh" mesh="cup_part_part_164"/>
+                        <geom class="cup_col" name="cup_col165" type="mesh" mesh="cup_part_part_165"/>
+                        <geom class="cup_col" name="cup_col166" type="mesh" mesh="cup_part_part_166"/>
+                        <geom class="cup_col" name="cup_col167" type="mesh" mesh="cup_part_part_167"/>
+                        <geom class="cup_col" name="cup_col168" type="mesh" mesh="cup_part_part_168"/>
+                        <geom class="cup_col" name="cup_col169" type="mesh" mesh="cup_part_part_169"/>
+                        <geom class="cup_col" name="cup_col170" type="mesh" mesh="cup_part_part_170"/>
+                        <geom class="cup_col" name="cup_col171" type="mesh" mesh="cup_part_part_171"/>
+                        <geom class="cup_col" name="cup_col172" type="mesh" mesh="cup_part_part_172"/>
+                        <geom class="cup_col" name="cup_col173" type="mesh" mesh="cup_part_part_173"/>
+                        <geom class="cup_col" name="cup_col174" type="mesh" mesh="cup_part_part_174"/>
+                        <geom class="cup_col" name="cup_col175" type="mesh" mesh="cup_part_part_175"/>
+                        <geom class="cup_col" name="cup_col176" type="mesh" mesh="cup_part_part_176"/>
+                        <geom class="cup_col" name="cup_col177" type="mesh" mesh="cup_part_part_177"/>
+                        <geom class="cup_col" name="cup_col178" type="mesh" mesh="cup_part_part_178"/>
+                        <geom class="cup_col" name="cup_col179" type="mesh" mesh="cup_part_part_179"/>
+                        <geom class="cup_col" name="cup_col180" type="mesh" mesh="cup_part_part_180"/>
+                        <geom class="cup_col" name="cup_col181" type="mesh" mesh="cup_part_part_181"/>
+                        <geom class="cup_col" name="cup_col182" type="mesh" mesh="cup_part_part_182"/>
+                        <geom class="cup_col" name="cup_col183" type="mesh" mesh="cup_part_part_183"/>
+                        <geom class="cup_col" name="cup_col184" type="mesh" mesh="cup_part_part_184"/>
+                        <geom class="cup_col" name="cup_col185" type="mesh" mesh="cup_part_part_185"/>
+                        <geom class="cup_col" name="cup_col186" type="mesh" mesh="cup_part_part_186"/>
+                        <geom class="cup_col" name="cup_col187" type="mesh" mesh="cup_part_part_187"/>
+                        <geom class="cup_col" name="cup_col188" type="mesh" mesh="cup_part_part_188"/>
+                        <geom class="cup_col" name="cup_col189" type="mesh" mesh="cup_part_part_189"/>
+                        <geom class="cup_col" name="cup_col190" type="mesh" mesh="cup_part_part_190"/>
+                        <geom class="cup_col" name="cup_col191" type="mesh" mesh="cup_part_part_191"/>
+                        <geom class="cup_col" name="cup_col192" type="mesh" mesh="cup_part_part_192"/>
+                        <geom class="cup_col" name="cup_col193" type="mesh" mesh="cup_part_part_193"/>
+                        <geom class="cup_col" name="cup_col194" type="mesh" mesh="cup_part_part_194"/>
+                        <geom class="cup_col" name="cup_col195" type="mesh" mesh="cup_part_part_195"/>
+                        <geom class="cup_col" name="cup_col196" type="mesh" mesh="cup_part_part_196"/>
+                        <geom class="cup_col" name="cup_col197" type="mesh" mesh="cup_part_part_197"/>
+                        <geom class="cup_col" name="cup_col198" type="mesh" mesh="cup_part_part_198"/>
+                        <geom class="cup_col" name="cup_col199" type="mesh" mesh="cup_part_part_199"/>
+                        <geom class="cup_col" name="cup_col200" type="mesh" mesh="cup_part_part_200"/>
+                        <geom class="cup_col" name="cup_col201" type="mesh" mesh="cup_part_part_201"/>
+                        <geom class="cup_col" name="cup_col202" type="mesh" mesh="cup_part_part_202"/>
+                        <geom class="cup_col" name="cup_col203" type="mesh" mesh="cup_part_part_203"/>
+                        <geom class="cup_col" name="cup_col204" type="mesh" mesh="cup_part_part_204"/>
+                        <geom class="cup_col" name="cup_col205" type="mesh" mesh="cup_part_part_205"/>
+                        <geom class="cup_col" name="cup_col206" type="mesh" mesh="cup_part_part_206"/>
+                        <geom class="cup_col" name="cup_col207" type="mesh" mesh="cup_part_part_207"/>
+                        <geom class="cup_col" name="cup_col208" type="mesh" mesh="cup_part_part_208"/>
+                        <geom class="cup_col" name="cup_col209" type="mesh" mesh="cup_part_part_209"/>
+                        <geom class="cup_col" name="cup_col210" type="mesh" mesh="cup_part_part_210"/>
+                        <geom class="cup_col" name="cup_col211" type="mesh" mesh="cup_part_part_211"/>
+                        <geom class="cup_col" name="cup_col212" type="mesh" mesh="cup_part_part_212"/>
+                        <geom class="cup_col" name="cup_col213" type="mesh" mesh="cup_part_part_213"/>
+                        <geom class="cup_col" name="cup_col214" type="mesh" mesh="cup_part_part_214"/>
+                        <geom class="cup_col" name="cup_col215" type="mesh" mesh="cup_part_part_215"/>
+                        <geom class="cup_col" name="cup_col216" type="mesh" mesh="cup_part_part_216"/>
+                        <geom class="cup_col" name="cup_col217" type="mesh" mesh="cup_part_part_217"/>
+                        <geom class="cup_col" name="cup_col218" type="mesh" mesh="cup_part_part_218"/>
+                        <geom class="cup_col" name="cup_col219" type="mesh" mesh="cup_part_part_219"/>
+                        <geom class="cup_col" name="cup_col220" type="mesh" mesh="cup_part_part_220"/>
+                        <geom class="cup_col" name="cup_col221" type="mesh" mesh="cup_part_part_221"/>
+                        <geom class="cup_col" name="cup_col222" type="mesh" mesh="cup_part_part_222"/>
+                        <geom class="cup_col" name="cup_col223" type="mesh" mesh="cup_part_part_223"/>
+                        <geom class="cup_col" name="cup_col224" type="mesh" mesh="cup_part_part_224"/>
+                        <geom class="cup_col" name="cup_col225" type="mesh" mesh="cup_part_part_225"/>
+                        <geom class="cup_col" name="cup_col226" type="mesh" mesh="cup_part_part_226"/>
+                        <geom class="cup_col" name="cup_col227" type="mesh" mesh="cup_part_part_227"/>
+                        <geom class="cup_col" name="cup_col228" type="mesh" mesh="cup_part_part_228"/>
+                        <geom class="cup_col" name="cup_col229" type="mesh" mesh="cup_part_part_229"/>
+                        <geom class="cup_col" name="cup_col230" type="mesh" mesh="cup_part_part_230"/>
+                        <geom class="cup_col" name="cup_col231" type="mesh" mesh="cup_part_part_231"/>
+                        <geom class="cup_col" name="cup_col232" type="mesh" mesh="cup_part_part_232"/>
+                        <geom class="cup_col" name="cup_col233" type="mesh" mesh="cup_part_part_233"/>
+                        <geom class="cup_col" name="cup_col234" type="mesh" mesh="cup_part_part_234"/>
+                        <geom class="cup_col" name="cup_col235" type="mesh" mesh="cup_part_part_235"/>
+                        <geom class="cup_col" name="cup_col236" type="mesh" mesh="cup_part_part_236"/>
+                        <geom class="cup_col" name="cup_col237" type="mesh" mesh="cup_part_part_237"/>
+                        <geom class="cup_col" name="cup_col238" type="mesh" mesh="cup_part_part_238"/>
+                        <geom class="cup_col" name="cup_col239" type="mesh" mesh="cup_part_part_239"/>
+                        <geom class="cup_col" name="cup_col240" type="mesh" mesh="cup_part_part_240"/>
+                        <geom class="cup_col" name="cup_col241" type="mesh" mesh="cup_part_part_241"/>
+                        <geom class="cup_col" name="cup_col242" type="mesh" mesh="cup_part_part_242"/>
+                        <geom class="cup_col" name="cup_col243" type="mesh" mesh="cup_part_part_243"/>
+                        <geom class="cup_col" name="cup_col244" type="mesh" mesh="cup_part_part_244"/>
+                        <geom class="cup_col" name="cup_col245" type="mesh" mesh="cup_part_part_245"/>
+                        <geom class="cup_col" name="cup_col246" type="mesh" mesh="cup_part_part_246"/>
+                        <geom class="cup_col" name="cup_col247" type="mesh" mesh="cup_part_part_247"/>
+                        <geom class="cup_col" name="cup_col248" type="mesh" mesh="cup_part_part_248"/>
+                        <geom class="cup_col" name="cup_col249" type="mesh" mesh="cup_part_part_249"/>
+                        <geom class="cup_col" name="cup_col250" type="mesh" mesh="cup_part_part_250"/>
+                        <geom class="cup_col" name="cup_col251" type="mesh" mesh="cup_part_part_251"/>
+                        <geom class="cup_col" name="cup_col252" type="mesh" mesh="cup_part_part_252"/>
+                        <geom class="cup_col" name="cup_col253" type="mesh" mesh="cup_part_part_253"/>
+                        <geom class="cup_col" name="cup_col254" type="mesh" mesh="cup_part_part_254"/>
+                        <geom class="cup_col" name="cup_col255" type="mesh" mesh="cup_part_part_255"/>
+                        <geom class="cup_col" name="cup_col256" type="mesh" mesh="cup_part_part_256"/>
+                        <geom class="cup_col" name="cup_col257" type="mesh" mesh="cup_part_part_257"/>
+                        <geom class="cup_col" name="cup_col258" type="mesh" mesh="cup_part_part_258"/>
+                        <geom class="cup_col" name="cup_col259" type="mesh" mesh="cup_part_part_259"/>
+                        <geom class="cup_col" name="cup_col260" type="mesh" mesh="cup_part_part_260"/>
+                        <geom class="cup_col" name="cup_col261" type="mesh" mesh="cup_part_part_261"/>
+                        <geom class="cup_col" name="cup_col262" type="mesh" mesh="cup_part_part_262"/>
+                        <geom class="cup_col" name="cup_col263" type="mesh" mesh="cup_part_part_263"/>
+                        <geom class="cup_col" name="cup_col264" type="mesh" mesh="cup_part_part_264"/>
+                        <geom class="cup_col" name="cup_col265" type="mesh" mesh="cup_part_part_265"/>
+                        <geom class="cup_col" name="cup_col266" type="mesh" mesh="cup_part_part_266"/>
+                        <geom class="cup_col" name="cup_col267" type="mesh" mesh="cup_part_part_267"/>
+                        <geom class="cup_col" name="cup_col268" type="mesh" mesh="cup_part_part_268"/>
+                        <geom class="cup_col" name="cup_col269" type="mesh" mesh="cup_part_part_269"/>
+                        <geom class="cup_col" name="cup_col270" type="mesh" mesh="cup_part_part_270"/>
+                        <geom class="cup_col" name="cup_col271" type="mesh" mesh="cup_part_part_271"/>
+                        <geom class="cup_col" name="cup_col272" type="mesh" mesh="cup_part_part_272"/>
+                        <geom class="cup_col" name="cup_col273" type="mesh" mesh="cup_part_part_273"/>
+                        <geom class="cup_col" name="cup_col274" type="mesh" mesh="cup_part_part_274"/>
+                        <geom class="cup_col" name="cup_col275" type="mesh" mesh="cup_part_part_275"/>
+                        <geom class="cup_col" name="cup_col276" type="mesh" mesh="cup_part_part_276"/>
+                        <geom class="cup_col" name="cup_col277" type="mesh" mesh="cup_part_part_277"/>
+                        <geom class="cup_col" name="cup_col278" type="mesh" mesh="cup_part_part_278"/>
+                        <geom class="cup_col" name="cup_col279" type="mesh" mesh="cup_part_part_279"/>
+                        <geom class="cup_col" name="cup_col280" type="mesh" mesh="cup_part_part_280"/>
+                        <geom class="cup_col" name="cup_col281" type="mesh" mesh="cup_part_part_281"/>
+                        <geom class="cup_col" name="cup_col282" type="mesh" mesh="cup_part_part_282"/>
+                        <geom class="cup_col" name="cup_col283" type="mesh" mesh="cup_part_part_283"/>
+                        <geom class="cup_col" name="cup_col284" type="mesh" mesh="cup_part_part_284"/>
+                        <geom class="cup_col" name="cup_col285" type="mesh" mesh="cup_part_part_285"/>
+                        <geom class="cup_col" name="cup_col286" type="mesh" mesh="cup_part_part_286"/>
+                        <geom class="cup_col" name="cup_col287" type="mesh" mesh="cup_part_part_287"/>
+                        <geom class="cup_col" name="cup_col288" type="mesh" mesh="cup_part_part_288"/>
+                        <geom class="cup_col" name="cup_col289" type="mesh" mesh="cup_part_part_289"/>
+                        <geom class="cup_col" name="cup_col290" type="mesh" mesh="cup_part_part_290"/>
+                        <geom class="cup_col" name="cup_col291" type="mesh" mesh="cup_part_part_291"/>
+                        <geom class="cup_col" name="cup_col292" type="mesh" mesh="cup_part_part_292"/>
+                        <geom class="cup_col" name="cup_col293" type="mesh" mesh="cup_part_part_293"/>
+                        <geom class="cup_col" name="cup_col294" type="mesh" mesh="cup_part_part_294"/>
+                        <geom class="cup_col" name="cup_col295" type="mesh" mesh="cup_part_part_295"/>
+                        <geom class="cup_col" name="cup_col296" type="mesh" mesh="cup_part_part_296"/>
+                        <geom class="cup_col" name="cup_col297" type="mesh" mesh="cup_part_part_297"/>
+                        <geom class="cup_col" name="cup_col298" type="mesh" mesh="cup_part_part_298"/>
+                        <geom class="cup_col" name="cup_col299" type="mesh" mesh="cup_part_part_299"/>
+                        <geom class="cup_col" name="cup_col300" type="mesh" mesh="cup_part_part_300"/>
+                        <geom class="cup_col" name="cup_col301" type="mesh" mesh="cup_part_part_301"/>
+                        <geom class="cup_col" name="cup_col302" type="mesh" mesh="cup_part_part_302"/>
+                        <geom class="cup_col" name="cup_col303" type="mesh" mesh="cup_part_part_303"/>
+                        <geom class="cup_col" name="cup_col304" type="mesh" mesh="cup_part_part_304"/>
+                        <geom class="cup_col" name="cup_col305" type="mesh" mesh="cup_part_part_305"/>
+                        <geom class="cup_col" name="cup_col306" type="mesh" mesh="cup_part_part_306"/>
+                        <geom class="cup_col" name="cup_col307" type="mesh" mesh="cup_part_part_307"/>
+                        <geom class="cup_col" name="cup_col308" type="mesh" mesh="cup_part_part_308"/>
+                        <geom class="cup_col" name="cup_col309" type="mesh" mesh="cup_part_part_309"/>
+                        <geom class="cup_col" name="cup_col310" type="mesh" mesh="cup_part_part_310"/>
+                        <geom class="cup_col" name="cup_col311" type="mesh" mesh="cup_part_part_311"/>
+                        <geom class="cup_col" name="cup_col312" type="mesh" mesh="cup_part_part_312"/>
+                        <geom class="cup_col" name="cup_col313" type="mesh" mesh="cup_part_part_313"/>
+                        <geom class="cup_col" name="cup_col314" type="mesh" mesh="cup_part_part_314"/>
+                        <geom class="cup_col" name="cup_col315" type="mesh" mesh="cup_part_part_315"/>
+                        <geom class="cup_col" name="cup_col316" type="mesh" mesh="cup_part_part_316"/>
+                        <geom class="cup_col" name="cup_col317" type="mesh" mesh="cup_part_part_317"/>
+                        <geom class="cup_col" name="cup_col318" type="mesh" mesh="cup_part_part_318"/>
+                        <geom class="cup_col" name="cup_col319" type="mesh" mesh="cup_part_part_319"/>
+                        <geom class="cup_col" name="cup_col320" type="mesh" mesh="cup_part_part_320"/>
+                        <geom class="cup_col" name="cup_col321" type="mesh" mesh="cup_part_part_321"/>
+                        <geom class="cup_col" name="cup_col322" type="mesh" mesh="cup_part_part_322"/>
+                        <geom class="cup_col" name="cup_col323" type="mesh" mesh="cup_part_part_323"/>
+                        <geom class="cup_col" name="cup_col324" type="mesh" mesh="cup_part_part_324"/>
+                        <geom class="cup_col" name="cup_col325" type="mesh" mesh="cup_part_part_325"/>
+                        <geom class="cup_col" name="cup_col326" type="mesh" mesh="cup_part_part_326"/>
+                        <geom class="cup_col" name="cup_col327" type="mesh" mesh="cup_part_part_327"/>
+                        <geom class="cup_col" name="cup_col328" type="mesh" mesh="cup_part_part_328"/>
+                        <geom class="cup_col" name="cup_col329" type="mesh" mesh="cup_part_part_329"/>
+                        <geom class="cup_col" name="cup_col330" type="mesh" mesh="cup_part_part_330"/>
+                        <geom class="cup_col" name="cup_col331" type="mesh" mesh="cup_part_part_331"/>
+                        <geom class="cup_col" name="cup_col332" type="mesh" mesh="cup_part_part_332"/>
+                        <geom class="cup_col" name="cup_col333" type="mesh" mesh="cup_part_part_333"/>
+                        <geom class="cup_col" name="cup_col334" type="mesh" mesh="cup_part_part_334"/>
+                        <geom class="cup_col" name="cup_col335" type="mesh" mesh="cup_part_part_335"/>
+                        <geom class="cup_col" name="cup_col336" type="mesh" mesh="cup_part_part_336"/>
+                        <geom class="cup_col" name="cup_col337" type="mesh" mesh="cup_part_part_337"/>
+                        <geom class="cup_col" name="cup_col338" type="mesh" mesh="cup_part_part_338"/>
+                        <geom class="cup_col" name="cup_col339" type="mesh" mesh="cup_part_part_339"/>
+                        <geom class="cup_col" name="cup_col340" type="mesh" mesh="cup_part_part_340"/>
+                        <geom class="cup_col" name="cup_col341" type="mesh" mesh="cup_part_part_341"/>
+                        <geom class="cup_col" name="cup_col342" type="mesh" mesh="cup_part_part_342"/>
+                        <geom class="cup_col" name="cup_col343" type="mesh" mesh="cup_part_part_343"/>
+                        <geom class="cup_col" name="cup_col344" type="mesh" mesh="cup_part_part_344"/>
+                        <geom class="cup_col" name="cup_col345" type="mesh" mesh="cup_part_part_345"/>
+                        <geom class="cup_col" name="cup_col346" type="mesh" mesh="cup_part_part_346"/>
+                        <geom class="cup_col" name="cup_col347" type="mesh" mesh="cup_part_part_347"/>
+                        <geom class="cup_col" name="cup_col348" type="mesh" mesh="cup_part_part_348"/>
+                        <geom class="cup_col" name="cup_col349" type="mesh" mesh="cup_part_part_349"/>
+                        <geom class="cup_col" name="cup_col350" type="mesh" mesh="cup_part_part_350"/>
+                        <geom class="cup_col" name="cup_col351" type="mesh" mesh="cup_part_part_351"/>
+                        <geom class="cup_col" name="cup_col352" type="mesh" mesh="cup_part_part_352"/>
+                        <geom class="cup_col" name="cup_col353" type="mesh" mesh="cup_part_part_353"/>
+                        <geom class="cup_col" name="cup_col354" type="mesh" mesh="cup_part_part_354"/>
+                        <geom class="cup_col" name="cup_col355" type="mesh" mesh="cup_part_part_355"/>
+                        <geom class="cup_col" name="cup_col356" type="mesh" mesh="cup_part_part_356"/>
+                        <geom class="cup_col" name="cup_col357" type="mesh" mesh="cup_part_part_357"/>
+                        <geom class="cup_col" name="cup_col358" type="mesh" mesh="cup_part_part_358"/>
+                        <geom class="cup_col" name="cup_col359" type="mesh" mesh="cup_part_part_359"/>
+                        <geom class="cup_col" name="cup_col360" type="mesh" mesh="cup_part_part_360"/>
+                        <geom class="cup_col" name="cup_col361" type="mesh" mesh="cup_part_part_361"/>
+                        <site name="cup_center" pos="0 0 0.0578" size="0.004" rgba="0 1 0 1"/>
+                        <site name="cup_rim" pos="0 0 0.0865" size="0.004" rgba="1 0 0 1"/>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="joint1" joint="joint1" kp="80" dampratio="1" ctrlrange="-2.70526 2.70526" forcerange="-30 30"/>
+    <position name="joint2" joint="joint2" kp="80" dampratio="1" ctrlrange="-1.74 1.74" forcerange="-30 30"/>
+    <position name="joint3" joint="joint3" kp="60" dampratio="1" ctrlrange="-2.75 2.75" forcerange="-30 30"/>
+    <position name="joint4" joint="joint4" kp="60" dampratio="1" ctrlrange="-1.01 2.14" forcerange="-30 30"/>
+    <position name="joint5" joint="joint5" kp="30" dampratio="1" ctrlrange="-2.75 2.75" forcerange="-10 10"/>
+    <position name="joint6" joint="joint6" kp="20" dampratio="1" ctrlrange="-0.733038 0.872665" forcerange="-10 10"/>
+    <position name="joint7" joint="joint7" kp="20" dampratio="1" ctrlrange="-1.5708 1.5708" forcerange="-10 10"/>
+  </actuator>
+  <custom>
+    <numeric name="joint_max_vel" data="3.14 3.14 3.14 3.14 3.92 3.92 3.92"/>
+    <numeric name="ball_radius" data="0.0335"/>
+  </custom>
+</mujoco>
