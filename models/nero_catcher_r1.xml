@@ -1,5 +1,5 @@
 <mujoco model="nero_catcher">
-  <compiler angle="radian" meshdir="/mnt/c/Users/abzhong/nero-catch/models/assets" autolimits="true"/>
+  <compiler angle="radian" meshdir="assets" autolimits="true"/>
   <default>
     <default class="nero">
       <joint armature="0.01" damping="0.1" frictionloss="0.05"/>
