@@ -1,0 +1,21 @@
+# Keep the Hugging Face mirror (abzhong/nero-catch) in step with GitHub: on every push to main, upload the repo's files
+# to Hugging Face. Large files that only live on Hugging Face (checkpoints, third_party, videos) are left untouched,
+# because upload_folder adds and updates files but never deletes them.
+# Needs the repository secret HF_TOKEN (a Hugging Face token with write access).
+name: Sync to Hugging Face
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "huggingface_hub[hf_xet]"
+      - run: python scripts/hf_sync.py --message "Sync from GitHub ${GITHUB_SHA::7}"
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
