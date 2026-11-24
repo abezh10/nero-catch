@@ -1,5 +1,6 @@
+ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"   # project root (override with NERO_ROOT)
 source ~/venvs/catch/bin/activate
-cd /mnt/c/Users/abzhong/nero-catch
+cd $ROOT
 python - <<'PY'
 import trimesh, numpy as np
 m = trimesh.load("assets/catcher/catcher_v2.stl")

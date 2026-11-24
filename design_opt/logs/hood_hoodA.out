@@ -7,3 +7,33 @@
 [hoodA] resumed after 6 generations, best so far 0.333, sigma 0.205
 [hoodA] gen  6  best-in-gen 0.415  overall 0.415 (catch 0.422, 137 g)  invalid 0/12  sigma 0.209  216s
 [hoodA] gen  7  best-in-gen 0.401  overall 0.415 (catch 0.422, 137 g)  invalid 0/12  sigma 0.210  208s
+[hoodA] gen  8  best-in-gen 0.415  overall 0.415 (catch 0.433, 148 g)  invalid 1/12  sigma 0.216  199s
+[hoodA] resumed after 9 generations, best so far 0.415, sigma 0.216
+[hoodA] gen  9  best-in-gen 0.347  overall 0.415 (catch 0.433, 148 g)  invalid 0/12  sigma 0.212  202s
+[hoodA] gen 10  best-in-gen 0.440  overall 0.440 (catch 0.522, 213 g)  invalid 0/12  sigma 0.208  211s
+[hoodA] gen 11  best-in-gen 0.349  overall 0.440 (catch 0.522, 213 g)  invalid 0/12  sigma 0.204  211s
+[hoodA] gen 12  best-in-gen 0.372  overall 0.440 (catch 0.522, 213 g)  invalid 0/12  sigma 0.203  182s
+[hoodA] gen 13  best-in-gen 0.436  overall 0.440 (catch 0.522, 213 g)  invalid 0/12  sigma 0.193  171s
+[hoodA] gen 14  best-in-gen 0.367  overall 0.440 (catch 0.522, 213 g)  invalid 0/12  sigma 0.184  172s
+[hoodA] gen 15  best-in-gen 0.472  overall 0.472 (catch 0.511, 169 g)  invalid 0/12  sigma 0.176  179s
+[hoodA] gen 16  best-in-gen 0.408  overall 0.472 (catch 0.511, 169 g)  invalid 0/12  sigma 0.170  164s
+[hoodA] gen 17  best-in-gen 0.438  overall 0.472 (catch 0.511, 169 g)  invalid 0/12  sigma 0.164  166s
+[hoodA] gen 18  best-in-gen 0.485  overall 0.485 (catch 0.511, 156 g)  invalid 0/12  sigma 0.163  176s
+[hoodA] gen 19  best-in-gen 0.441  overall 0.485 (catch 0.511, 156 g)  invalid 0/12  sigma 0.156  172s
+[hoodA] gen 20  best-in-gen 0.434  overall 0.485 (catch 0.511, 156 g)  invalid 0/12  sigma 0.147  177s
+[hoodA] gen 21  best-in-gen 0.457  overall 0.485 (catch 0.511, 156 g)  invalid 0/12  sigma 0.143  173s
+[hoodA] gen 22  best-in-gen 0.497  overall 0.497 (catch 0.567, 200 g)  invalid 0/12  sigma 0.137  169s
+[hoodA] gen 23  best-in-gen 0.437  overall 0.497 (catch 0.567, 200 g)  invalid 0/12  sigma 0.133  175s
+[hoodA] gen 24  best-in-gen 0.451  overall 0.497 (catch 0.567, 200 g)  invalid 0/12  sigma 0.128  173s
+[hoodA] gen 25  best-in-gen 0.442  overall 0.497 (catch 0.567, 200 g)  invalid 0/12  sigma 0.123  158s
+[hoodA] gen 26  best-in-gen 0.447  overall 0.497 (catch 0.567, 200 g)  invalid 0/12  sigma 0.121  164s
+[hoodA] gen 27  best-in-gen 0.438  overall 0.497 (catch 0.567, 200 g)  invalid 0/12  sigma 0.116  167s
+[hoodA] gen 28  best-in-gen 0.472  overall 0.497 (catch 0.567, 200 g)  invalid 0/12  sigma 0.109  170s
+[hoodA] gen 29  best-in-gen 0.495  overall 0.497 (catch 0.567, 200 g)  invalid 0/12  sigma 0.102  174s
+[hoodA] gen 30  best-in-gen 0.496  overall 0.497 (catch 0.567, 200 g)  invalid 0/12  sigma 0.100  169s
+[hoodA] gen 31  best-in-gen 0.500  overall 0.500 (catch 0.533, 163 g)  invalid 0/12  sigma 0.096  175s
+[hoodA] gen 32  best-in-gen 0.496  overall 0.500 (catch 0.533, 163 g)  invalid 0/12  sigma 0.091  169s
+[hoodA] gen 33  best-in-gen 0.520  overall 0.520 (catch 0.567, 177 g)  invalid 0/12  sigma 0.085  174s
+[hoodA] gen 34  best-in-gen 0.500  overall 0.520 (catch 0.567, 177 g)  invalid 0/12  sigma 0.080  176s
+BEST {"u": [0.3065844109549113, 0.035738607192941405, 0.35893941252128025, 0.9222602974879898, 0.8246544945521133, 0.4978126012618909, 0.605469295482305, 0.8243778655830035, 0.005800437174235028, 0.9276935275941556, 0.6892568194389155, 0.09343638508135843, 0.7850542962145778, 0.20795407504791008, 1.0, 0.7824189661419546, 0.22156332109446475, 0.5490774381251258, 0.22725785970309215, 0.48605526412592914, 0.4281667005247225], "p": {"total_height": 156.79012931458936, "wall": 3.0, "funnel_top_at": 0.1607215821578824, "waist_at": 0.31840340591426647, "belly_at": 0.6911945100350629, "neck_radius": 20.2, "funnel_top_radius": 54.7396348365634, "waist_radius": 57.9037544555232, "belly_radius": 67.24611829670373, "hood_flare": 1.148755731166007, "dome_exponent": 1.5203015301098226, "profile_fillet": 10.0, "hood_back_scale": 1.5276935275941557, "hood_front_scale": 1.2892568194389153, "hood_width_scale": 0.7747491080650867, "hood_lean": 14.953800735020444, "hood_squareness": 2.41590815009582, "opening_sill_at": 0.75, "opening_top_at": 0.9744881899295187, "opening_half_width": 54.611318971935034, "opening_cut_x": 8.435420668758802, "opening_top_corner": 19.985834518365287, "opening_bottom_corner": 3.0, "sill_arch": -8.637107014845393, "top_arch": 19.442210565037165, "opening_yaw": 0.0, "edge_round": 1.2, "hub_radius": 19.5, "hub_height": 17.0, "floor_thickness": 3.0, "hub_flat": 18.1, "pin_hole_d": 5.2, "pin_hole_z": 7.8, "pin_holes": 2, "pin_hole_angle": 45.0, "density": 1240.0, "fill_factor": 1.0, "sigma_mm": 25.0, "stations": 40, "section_points": 48}, "f": 0.5198666666666667, "s": 0.5666666666666668, "mass_g": 176.8, "rest_mm": 53.5, "res": {"0/-15": 8, "0/0": 8, "0/15": 15, "15/-15": 22, "15/0": 14, "15/15": 7, "30/-15": 7, "30/0": 3, "30/15": 2, "45/-15": 2, "45/0": 0, "45/15": 0, "60/-15": 0, "60/0": 0, "60/15": 0}, "gen": 33}
+HOOD OPT DONE

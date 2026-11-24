@@ -1,4 +1,5 @@
-source ~/venvs/catch/bin/activate; cd /mnt/c/Users/abzhong/nero-catch
+ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"   # project root (override with NERO_ROOT)
+source ~/venvs/catch/bin/activate; cd $ROOT
 export JAX_PLATFORMS=cpu CUDA_VISIBLE_DEVICES=""
 until grep -q BEST design_opt/logs/opt_liner30.out; do sleep 10; done
 until grep -q "\[" design_opt/logs/val_rigid_4_stiff.out 2>/dev/null; do sleep 5; done

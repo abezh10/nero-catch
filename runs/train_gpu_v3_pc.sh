@@ -1,9 +1,10 @@
 #!/bin/bash
+ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"   # project root (override with NERO_ROOT)
 # (D) Privileged (asymmetric) critic: the value network also sees the true ball state, true prediction, tracker error and
 # this throw's randomization; the policy sees exactly what it did before (70-dim v2 obs). Starts from the best v3
 # fine-tune (B) with a fresh critic. Compare its eval curve against B's last 150M steps.
 source ~/venvs/catch/bin/activate
-cd /mnt/c/Users/abzhong/nero-catch
+cd $ROOT
 export XLA_PYTHON_CLIENT_MEM_FRACTION=0.85
 mkdir -p runs/rl/v3_stereo_pc
 python -u -m catch.train_mjx --catcher v3 --env cam --cams 2 --difficulty mixed --dpow 0.5 --arm fit --obs v2 --priv \

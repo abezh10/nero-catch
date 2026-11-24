@@ -1,8 +1,9 @@
 #!/bin/bash
+ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"   # project root (override with NERO_ROOT)
 # rigid_1 (design_opt CMA-ES candidate: wide shallow dish, inward lip, small visor; ~127 g est.) - fine-tune the best
 # webcam policy with REALISTIC ball contact. NOT queued: launch only once the user approves.
 source ~/venvs/catch/bin/activate
-cd /mnt/c/Users/abzhong/nero-catch
+cd $ROOT
 export XLA_PYTHON_CLIENT_MEM_FRACTION=0.85
 mkdir -p runs/rl/r1_stereo_ft_s
 python -u -m catch.train_mjx --catcher r1 --env cam --cams 2 --difficulty mixed --dpow 0.5 --arm fit --obs v2 --contact stiff \

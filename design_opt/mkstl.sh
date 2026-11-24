@@ -1,4 +1,5 @@
-source ~/venvs/catch/bin/activate; cd /mnt/c/Users/abzhong/nero-catch
+ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"   # project root (override with NERO_ROOT)
+source ~/venvs/catch/bin/activate; cd $ROOT
 python - <<'PY'
 import sys, json; sys.path.insert(0,"design_opt"); import gen
 C = json.load(open("design_opt/candidates.json"))

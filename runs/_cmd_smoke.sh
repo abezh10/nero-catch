@@ -1,1 +1,2 @@
-source ~/venvs/catch/bin/activate; cd /mnt/c/Users/abzhong/nero-catch; python runs/_smoke_v2.py 2>&1 | grep -v -E "^W0|^I0|TfrtCpu"
+ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"   # project root (override with NERO_ROOT)
+source ~/venvs/catch/bin/activate; cd $ROOT; python runs/_smoke_v2.py 2>&1 | grep -v -E "^W0|^I0|TfrtCpu"

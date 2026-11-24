@@ -1,5 +1,6 @@
+ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"   # project root (override with NERO_ROOT)
 source ~/venvs/catch/bin/activate
-cd /mnt/c/Users/abzhong/nero-catch
+cd $ROOT
 python - <<'PY' 2>&1 | grep -v -E "^W0|^I0"
 import os; os.environ["JAX_PLATFORMS"]="cpu"
 import sys; sys.path.insert(0,".")

@@ -1,5 +1,6 @@
+ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"   # project root (override with NERO_ROOT)
 source ~/venvs/catch/bin/activate
-cd /mnt/c/Users/abzhong/nero-catch
+cd $ROOT
 echo "== default flags (scan unrolled)"
 python scripts/mjx_batch.py v1 2>&1 | grep -E "batch (2048|4096)"
 echo "== command buffers incl. WHILE/CONDITIONAL"

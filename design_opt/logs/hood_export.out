@@ -1,0 +1,8 @@
+exported hood_hoodA_1
+exported hood_hoodA_2
+  (edge_round: only the window outline was rounded)
+exported hood_hoodA_3
+  (edge_round skipped: OCC fillet failed, edges left sharp)
+exported hood_hoodB_1
+  (edge_round skipped: OCC fillet failed, edges left sharp)
+exported hood_hoodB_2

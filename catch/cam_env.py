@@ -93,7 +93,7 @@ class CatchCamMJX(CatchMJX):
                  arm: str = "fit", obs: str = "v1", dpow: float = 1.0, priv: bool = False, contact: str = "soft", **kw):
         super().__init__(catcher, randomize=True, **kw)
         if mass_range is None:   # catcher + mounting hardware, per design (v3: printed part 120 g + bolts)
-            mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%
+            mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140), "h1": (0.132, 0.155)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%; h1: hood optimizer winner, est. 133 g + 10 g, +-8%
         m = self.mj_model
         self.cup_body = int(m.body("cup").id)
         self.ball_geom = int(m.geom("ball").id)

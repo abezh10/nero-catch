@@ -1,0 +1,16 @@
+hood_hoodA_1: train score 0.520 (catch 0.567, 177 g, gen 33) -> design_opt/gen/scene_hood_hoodA_1.xml
+hood_hoodA_2: train score 0.500 (catch 0.533, 163 g, gen 31) -> design_opt/gen/scene_hood_hoodA_2.xml
+hood_hoodA_3: train score 0.500 (catch 0.533, 163 g, gen 34) -> design_opt/gen/scene_hood_hoodA_3.xml
+hood_hoodB_1: train score 0.570 (catch 0.589, 149 g, gen 27) -> design_opt/gen/scene_hood_hoodB_1.xml
+hood_hoodB_2: train score 0.566 (catch 0.589, 152 g, gen 30) -> design_opt/gen/scene_hood_hoodB_2.xml
+hood_hoodB_3: train score 0.564 (catch 0.578, 143 g, gen 31) -> design_opt/gen/scene_hood_hoodB_3.xml
+hv_hood_hoodA_1 stiff liner=None err 1.5 cm: best 0.52 at tilt 15 aim 0; top-3 mean 0.48; grid mean 0.18
+hv_hood_hoodA_2 stiff liner=None err 1.5 cm: best 0.53 at tilt 15 aim -20; top-3 mean 0.46; grid mean 0.17
+hv_hood_hoodA_3 stiff liner=None err 1.5 cm: best 0.45 at tilt 15 aim -20; top-3 mean 0.42; grid mean 0.17
+hv_hood_hoodB_1 stiff liner=None err 1.5 cm: best 0.60 at tilt 15 aim -20; top-3 mean 0.53; grid mean 0.22
+hv_hood_hoodB_2 stiff liner=None err 1.5 cm: best 0.58 at tilt 15 aim -20; top-3 mean 0.56; grid mean 0.22
+hv_hood_hoodB_3 stiff liner=None err 1.5 cm: best 0.62 at tilt 15 aim -20; top-3 mean 0.57; grid mean 0.21
+hv_rigid_1   stiff liner=None err 1.5 cm: best 0.55 at tilt 15 aim -20; top-3 mean 0.52; grid mean 0.23
+hv_v2t       stiff liner=None err 1.5 cm: best 0.32 at tilt -15 aim 20; top-3 mean 0.29; grid mean 0.11
+hv_v3        stiff liner=None err 1.5 cm: best 0.00 at tilt -15 aim -20; top-3 mean 0.00; grid mean 0.00
+HOOD VALIDATE DONE

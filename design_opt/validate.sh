@@ -1,4 +1,5 @@
-source ~/venvs/catch/bin/activate; cd /mnt/c/Users/abzhong/nero-catch
+ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"   # project root (override with NERO_ROOT)
+source ~/venvs/catch/bin/activate; cd $ROOT
 export JAX_PLATFORMS=cpu CUDA_VISIBLE_DEVICES=""
 python design_opt/fasteval.py --scene models/scene_v3.xml --n 60 --tilt 0 20 40 --mode fast > design_opt/logs_val_fast_v3.txt 2>&1 &
 python design_opt/fasteval.py --scene models/scene_v3.xml --n 60 --tilt 0 20 40 --mode full > design_opt/logs_val_full_v3.txt 2>&1 &

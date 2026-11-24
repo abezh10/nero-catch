@@ -1,8 +1,9 @@
 #!/bin/bash
+ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"   # project root (override with NERO_ROOT)
 # (C) Fair design comparison: continue v2t from the SAME starting point as the v3 fine-tune
 # (v2t_stereo_v2b/params_best.pkl) for 150M steps. Compare against v3_stereo_ft's best eval within its first 150M.
 source ~/venvs/catch/bin/activate
-cd /mnt/c/Users/abzhong/nero-catch
+cd $ROOT
 export XLA_PYTHON_CLIENT_MEM_FRACTION=0.85
 mkdir -p runs/rl/v2t_stereo_v2c
 python -u -m catch.train_mjx --catcher v2t --env cam --cams 2 --difficulty mixed --dpow 0.5 --arm fit --obs v2 \

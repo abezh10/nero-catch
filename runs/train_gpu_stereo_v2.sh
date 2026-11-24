@@ -1,8 +1,9 @@
 #!/bin/bash
+ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"   # project root (override with NERO_ROOT)
 # Hooded catcher, stereo webcams, from scratch, with: measured arm response (sysid 2026-11-21), v2 observations
 # (no release time; tracker lock/uncertainty; action history), difficulty skewed toward full realism.
 source ~/venvs/catch/bin/activate
-cd /mnt/c/Users/abzhong/nero-catch
+cd $ROOT
 export XLA_PYTHON_CLIENT_MEM_FRACTION=0.85
 mkdir -p runs/rl/v2t_stereo_v2
 python -u -m catch.train_mjx --catcher v2t --env cam --cams 2 --difficulty mixed --dpow 0.5 --arm fit --obs v2 \

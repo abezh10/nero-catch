@@ -4,6 +4,9 @@ Teach an AgileX Nero 7-DOF arm to catch a tennis ball in a 3D-printed cup, with 
 
 **Gallery:** open [`gallery/index.html`](gallery/index.html) for catcher designs, training curves, sim-to-real checks and videos.
 
+**Complete copy:** the Hugging Face repo [`abzhong/nero-catch`](https://huggingface.co/abzhong/nero-catch) also holds every checkpoint,
+the AgileX URDF and all videos. [`REPRODUCE.md`](REPRODUCE.md) explains how to rebuild everything on another computer.
+
 ## Layout
 
 | Path | What |

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
+ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"   # project root (override with NERO_ROOT)
 source ~/venvs/catch/bin/activate
-cd /mnt/c/Users/abzhong/nero-catch
+cd $ROOT
 python - <<'PY'
 import mujoco, trimesh, imageio
 print("mujoco", mujoco.__version__)

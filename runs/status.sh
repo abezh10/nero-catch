@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
+ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"   # project root (override with NERO_ROOT)
 # Overnight status: processes, throughput, latest eval per run.
-cd /mnt/c/Users/abzhong/nero-catch
+cd $ROOT
 echo "time: $(date '+%H:%M')   python procs: $(pgrep -fc 'catch.train|multiprocessing')   load: $(cut -d' ' -f1-3 /proc/loadavg)"
 for r in v1_ppo v2_ppo; do
   f=runs/rl/$r/progress.csv

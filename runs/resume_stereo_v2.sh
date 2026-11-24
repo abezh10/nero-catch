@@ -1,9 +1,10 @@
 #!/bin/bash
+ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"   # project root (override with NERO_ROOT)
 # Resume v2t_stereo_v2 (stopped 2026-11-22 at 72.1M steps to disconnect the eGPU) from its last checkpoint,
 # same settings, for the remaining ~228M steps. Policy, value network and observation normalizer are restored;
 # the optimizer state is not (brax doesn't save it), so expect a brief wobble at the start.
 source ~/venvs/catch/bin/activate
-cd /mnt/c/Users/abzhong/nero-catch
+cd $ROOT
 export XLA_PYTHON_CLIENT_MEM_FRACTION=0.85
 mkdir -p runs/rl/v2t_stereo_v2b
 python -u -m catch.train_mjx --catcher v2t --env cam --cams 2 --difficulty mixed --dpow 0.5 --arm fit --obs v2 \

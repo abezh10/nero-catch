@@ -1,2 +1,3 @@
-until grep -q "done in" /mnt/c/Users/abzhong/nero-catch/runs/rl/v1_gpu/train.log; do sleep 30; done
-bash /mnt/c/Users/abzhong/nero-catch/runs/make_videos.sh v1_gpu
+ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"   # project root (override with NERO_ROOT)
+until grep -q "done in" $ROOT/runs/rl/v1_gpu/train.log; do sleep 30; done
+bash $ROOT/runs/make_videos.sh v1_gpu

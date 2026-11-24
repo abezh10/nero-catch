@@ -1,7 +1,8 @@
 #!/bin/bash
+ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"   # project root (override with NERO_ROOT)
 # Fine-tune the hooded catcher (best base policy) on the webcam env with heavy randomization.
 source ~/venvs/catch/bin/activate
-cd /mnt/c/Users/abzhong/nero-catch
+cd $ROOT
 export XLA_PYTHON_CLIENT_MEM_FRACTION=0.85
 mkdir -p runs/rl/v2t_cam_mix
 python -u -m catch.train_mjx --catcher v2t --env cam --restore runs/rl/v2t_cam/params_000032768000.pkl --difficulty mixed \
