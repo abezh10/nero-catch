@@ -56,8 +56,11 @@ LO = np.array([SPACE[k][0] for k in KEYS]); HI = np.array([SPACE[k][1] for k in 
 def to_params(u):
     v = dict(zip(KEYS, LO + np.clip(u, 0, 1) * (HI - LO)))
     H = v["total_height"]
-    waist = v["funnel_top_at"] + v["g_waist"]
-    belly = min(waist + v["g_belly"], 0.93)
+    # keep control heights just over 5 mm apart (hooded_catcher.check needs > 5 mm), so short catchers stay valid
+    hub = hc.Params().hub_height; gap = 5.05 / H
+    v["funnel_top_at"] = max(v["funnel_top_at"], hub / H + gap)
+    waist = max(v["funnel_top_at"] + v["g_waist"], v["funnel_top_at"] + gap)
+    belly = min(max(waist + v["g_belly"], waist + gap), 1 - gap, 0.93)
     top = min(v["opening_sill_at"] + v["g_open"], (H - 3.0 - 1.0) / H)
     kw = {k: v[k] for k in KEYS if not k.startswith("g_")}
     kw.update(waist_at=waist, belly_at=belly, opening_top_at=top)
