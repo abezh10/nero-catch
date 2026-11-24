@@ -81,10 +81,12 @@ a { color: var(--accent); }
     <div class="s">Catch rate on v2t, full realism, knowing the true ball state. Upper reference. <span class="tag soft">soft contact</span></div></div>
   <div class="tile"><div class="v">25.0%</div><div class="k">Best webcam policy</div>
     <div class="s">Two webcams + tracker, measured arm dynamics, 2048 eval throws. <span class="tag soft">soft contact</span></div></div>
-  <div class="tile"><div class="v">23.6%</div><div class="k">Webcam policy, realistic contact</div>
-    <div class="s">Same policy family on v2t after the contact fix. Still training. <span class="tag real">realistic</span></div></div>
-  <div class="tile"><div class="v">0.87</div><div class="k">Best optimized catcher</div>
-    <div class="s">Static catch fraction with a foam liner (liner30_1), vs 0.29 for v2t and 0.00 for the printed v3. <span class="tag real">realistic</span></div></div>
+  <div class="tile"><div class="v">31.4%</div><div class="k">Webcam policy, realistic contact</div>
+    <div class="s">v2t after the contact fix, 150M fine-tuning steps (run C). Best yet. <span class="tag real">realistic</span></div></div>
+  <div class="tile"><div class="v">0.56</div><div class="k">Optimized hooded catcher</div>
+    <div class="s">Held-out static catch for the best design from your parametric script (hoodB_2), vs 0.29 for v2t and 0.00 for the printed v3. <span class="tag real">realistic</span></div></div>
+  <div class="tile"><div class="v">0.87</div><div class="k">With a foam liner</div>
+    <div class="s">liner30_1 plus a 30 mm foam lining, the best overall. Foam kills the bounce. <span class="tag real">realistic</span></div></div>
 </div>
 
 <div class="note"><b>About the contact tags.</b> On 2026-11-23 we found that the simulated ball was too soft: a 6.7 m/s ball sank
@@ -135,6 +137,7 @@ grey for the first cup, blue for the v2 hooded line, orange for the printed v3, 
     <tr><td>v2t</td><td>Current training catcher</td><td class="n">0.29</td><td><span class="bar" style="width:29%"></span></td></tr>
     <tr><td>compact_1</td><td>Optimizer, small footprint</td><td class="n">0.39</td><td><span class="bar" style="width:39%"></span></td></tr>
     <tr><td>rigid_1</td><td>Optimizer, rigid shell</td><td class="n">0.52</td><td><span class="bar" style="width:52%"></span></td></tr>
+    <tr><td><b>hoodB_2</b></td><td>Hooded catcher optimized from your script, 152 g. Training catcher h1.</td><td class="n"><b>0.56</b></td><td><span class="bar" style="width:56%"></span></td></tr>
     <tr><td>liner30_1</td><td>Optimizer, 30 mm foam liner</td><td class="n">0.87</td><td><span class="bar" style="width:87%"></span></td></tr>
   </tbody>
 </table>
@@ -152,6 +155,9 @@ grey for the first cup, blue for the v2 hooded line, orange for the printed v3, 
   <figure><img src="designs/render_rigid_3.png" alt="rigid_3 render" loading="lazy"><figcaption><b>rigid_3 (optimized)</b>Runner-up from the same search.</figcaption></figure>
   <figure><img src="designs/render_compact_1.png" alt="compact_1 render" loading="lazy"><figcaption><b>compact_1 (optimized)</b>Size-constrained search: 0.39.</figcaption></figure>
   <figure><img src="designs/render_liner30_1.png" alt="liner30_1 render" loading="lazy"><figcaption><b>liner30_1 (optimized, foam)</b>A foam liner kills the bounce: 0.87.</figcaption></figure>
+  <figure><img src="designs/render_hooded_optimized.png" alt="Optimized hooded catcher render" loading="lazy"><figcaption><b>hoodB_2: your hooded catcher, optimized</b>
+    A wide open bowl, a low hood over the back, and a big window facing the thrower. 0.56 held-out, the best rigid design.
+    Download <a href="designs/hood_hoodB_2.step">STEP</a> / <a href="designs/hood_hoodB_2.stl">STL</a>.</figcaption></figure>
 </div>
 
 <h2 id="training">Training</h2>
@@ -162,7 +168,7 @@ Each eval is 2048 throws at full realism.</p>
     <figcaption><b>Webcam policies on v2t <span class="tag soft">soft contact</span></b>Going from one webcam to two, then adding the measured arm response and better inputs, took the catch rate from 4% to 25%.</figcaption></figure>
   <figure><img src="charts/training_v3_vs_v2t.png" alt="v3 vs v2t fine-tuning curves" loading="lazy">
     <figcaption><b>Printed v3 vs v2t</b>All runs start from the best v2t webcam policy. After the contact fix v3 collapses to about 1%, even with a privileged critic,
-    while v2t keeps about 24%. The v2t control resumed after a crash at 10.5M steps.</figcaption></figure>
+    while v2t climbs from 24% to 31.4%. The v2t control resumed from a checkpoint after a crash at 10.5M steps.</figcaption></figure>
   <figure><img src="charts/difficulty_sweep.png" alt="Catch rate vs difficulty" loading="lazy">
     <figcaption><b>Best webcam policy across realism levels <span class="tag soft">soft contact</span></b>From ideal sensing (d = 0) to full camera latency,
     noise and dropout (d = 1). The new recipe more than doubles the catch rate at full realism.</figcaption></figure>
@@ -188,7 +194,8 @@ under realistic contact, minus a penalty for mass above 130 g. The newest search
   <figure class="wide"><img src="charts/designs_static.png" alt="Static catch test per design" loading="lazy">
     <figcaption><b>Static catch test, all designs</b>Held-out throws, catcher held still. The roof costs v3 everything; a foam liner is worth more than any shape change.</figcaption></figure>
   <figure><img src="charts/hood_optimizer.png" alt="Hooded catcher optimizer progress" loading="lazy">
-    <figcaption><b>Optimizing the hooded catcher</b>Two CMA-ES runs: one starts from v3 with the roof removed, one from v3 itself. Both reach about 0.33 within 5 generations. Still running.</figcaption></figure>
+    <figcaption><b>Optimizing the hooded catcher</b>Two CMA-ES runs of 35 generations (840 designs), one starting from v3 with the roof removed, one from v3 itself.
+    Starting from v3 won: 0.57 on the training throws. The top 6 were then re-tested on 60 unseen throws; hoodB_2 (0.56) beats rigid_1 (0.52), v2t (0.29) and v3 (0.00).</figcaption></figure>
   <figure><img src="designs/hood_check.png" alt="Generated collision model vs STL" loading="lazy">
     <figcaption><b>Validating the generator</b>The collision model generated from the parameters overlaid on the printed v3 STL. Rest point: 65.0 mm generated vs 64.8 mm real.</figcaption></figure>
   <figure><img src="designs/sections_v2_vs_v3.png" alt="Cross-sections of v2 vs v3" loading="lazy">

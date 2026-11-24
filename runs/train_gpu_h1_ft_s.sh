@@ -1,7 +1,8 @@
 #!/bin/bash
 ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"   # project root (override with NERO_ROOT)
-# h1 = hood optimizer winner (hood_hoodB_3: tools/hooded_catcher.py params, 143 g est., held-out static catch 0.57 vs
-# rigid_1 0.52 / v2t 0.29 / v3 0.00). Fine-tune the best webcam policy on it with REALISTIC ball contact.
+# h1 = hood optimizer winner (hood_hoodB_2: tools/hooded_catcher.py params, 152 g est., held-out static catch 0.56 vs
+# rigid_1 0.52 / v2t 0.29 / v3 0.00; hoodB_3 scored 0.57 but its CAD loft is unreliable). Fine-tune the best webcam
+# policy on it with REALISTIC ball contact. Printable part: design_opt/stl/hood/hood_hoodB_2.step/.stl
 # Starts from run C's final policy (v2t, realistic contact, 31.4%).
 source ~/venvs/catch/bin/activate
 cd $ROOT

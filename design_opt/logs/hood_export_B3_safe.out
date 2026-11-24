@@ -1,0 +1,6 @@
+  (edge_round skipped: OCC fillet failed, edges left sharp)
+build 54s
+step 3s
+stl (tol 0.25 mm) 0s
+ok
+EXIT 0

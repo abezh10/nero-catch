@@ -1,1 +1,4 @@
+  (smooth inner loft folded over: volume -749 vs 1151 cm3 ruled - using ruled loft)
   (edge_round skipped: OCC fillet failed, edges left sharp)
+{"volume_cm3": -90.27, "mass_kg": -0.11193490753775519, "com_m": [-0.054931314747482064, 1.0172280974969965e-05, 0.18759453825508035], "inertia_about_com_kgm2": [[0.0013652191056145668, 8.506146865272197e-08, 0.00046394142980806023], [8.506146865272197e-08, 0.001570471309617907, -4.882951851548587e-09], [0.00046394142980806023, -4.882951851548587e-09, 0.0004208433949687632]], "metrics": {"opening_area_mm2": 2744.0, "capture_area_mm2": 0.0, "capture_equiv_radius_mm": 0.0, "aim_point_mm": {"u": NaN, "z": NaN}, "p_enter": 0.0, "p_enter_upper": 0.0, "sigma_mm": 25.0, "largest_ball_through_opening_
+EXIT 0

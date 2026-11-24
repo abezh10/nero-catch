@@ -449,13 +449,25 @@ def fit_opening_area(p: Params, target_mm2: float, knob: str = "opening_top_at",
 # =============================================================================
 # CAD
 # =============================================================================
-def _loft(sections):
+def _loft(sections, ruled=False):
     import cadquery as cq
     wires = []
     for z, x, y in sections:
         pts = [cq.Vector(float(a), float(b), float(z)) for a, b in zip(x, y)]
         wires.append(cq.Wire.assembleEdges([cq.Edge.makeSpline(pts, periodic=True)]))
-    return cq.Solid.makeLoft(wires, ruled=False)
+    return cq.Solid.makeLoft(wires, ruled=ruled)
+
+
+def _safe_loft(sections, label):
+    """Smooth loft, unless OCC's smooth surface folds over between sections (seen on some optimizer designs: the
+    solid comes out inside-out / with the wrong volume). Then fall back to a ruled loft (straight between the
+    dense sections), which agrees with the smooth one to ~0.2% when both are valid."""
+    smooth, ruled = _loft(sections), _loft(sections, ruled=True)
+    vs, vr = smooth.Volume(), ruled.Volume()
+    if vs <= 0 or abs(vs - vr) > 0.02 * abs(vr):
+        print(f"  (smooth {label} loft folded over: volume {vs/1e3:.0f} vs {vr/1e3:.0f} cm3 ruled - using ruled loft)")
+        return ruled
+    return smooth
 
 
 def _round_window_edges(p: Params, body):
@@ -501,11 +513,16 @@ def _round_window_edges(p: Params, body):
     return body
 
 
+# Set False if a design runs out of memory in OCC face merging (Workplane.cut clean step); geometry is identical,
+# the STEP just keeps more faces.
+CLEAN_CUTS = True
+
+
 def build(p: Params):
     import cadquery as cq
     p.check()
-    outer = _loft(_sections(p, inner=False))
-    inner = _loft(_sections(p, inner=True))
+    outer = _safe_loft(_sections(p, inner=False), "outer")
+    inner = _safe_loft(_sections(p, inner=True), "inner")
     hub = cq.Solid.makeCylinder(p.hub_radius, p.hub_height + 0.5)
     body = cq.Workplane("XY").add(outer.fuse(hub).cut(inner).clean())
 
@@ -515,7 +532,7 @@ def build(p: Params):
     wire = cq.Wire.assembleEdges([cq.Edge.makeSpline(pts, periodic=True)])
     cutter = cq.Solid.extrudeLinear(cq.Face.makeFromWires(wire), cq.Vector(-300, 0, 0))
     cutter = cutter.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), p.opening_yaw)
-    body = body.cut(cq.Workplane("XY").add(cutter))
+    body = body.cut(cq.Workplane("XY").add(cutter), clean=CLEAN_CUTS)
 
     if p.edge_round > 0:
         body = _round_window_edges(p, body)
@@ -523,13 +540,13 @@ def build(p: Params):
     # hub details
     if p.hub_flat > 0:
         box = cq.Solid.makeBox(50, 100, p.hub_height + 0.2, cq.Vector(p.hub_flat, -50, -0.1))
-        body = body.cut(cq.Workplane("XY").add(box))
+        body = body.cut(cq.Workplane("XY").add(box), clean=CLEAN_CUTS)
     for k in range(p.pin_holes):
         a = math.radians(p.pin_hole_angle + 90 * k)
         dirn = cq.Vector(math.cos(a), math.sin(a), 0)
         start = cq.Vector(0, 0, p.pin_hole_z) - dirn * 40
         body = body.cut(cq.Workplane("XY").add(
-            cq.Solid.makeCylinder(p.pin_hole_d / 2, 80, start, dirn)))
+            cq.Solid.makeCylinder(p.pin_hole_d / 2, 80, start, dirn)), clean=CLEAN_CUTS)
     return body
 
 

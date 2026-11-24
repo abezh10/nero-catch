@@ -113,14 +113,14 @@ def chart_designs_static():
     extra = ROOT / "gallery/charts/hood_opt_best.json"
     if extra.exists():
         h = json.load(open(extra))
-        rows.append((f"hooded, optimized from your script*", h["heldout"]))
+        rows.append((f"hoodB_2: hooded, optimized from your script*", h["heldout"]))
     rows.sort(key=lambda r: r[1])
     fig, ax = plt.subplots(figsize=(9, 0.55 * len(rows) + 1.4))
     y = np.arange(len(rows))
     ax.barh(y, [r[1] * 100 for r in rows], 0.6, color=S[0], zorder=3)
     for yi, (n, v) in zip(y, rows):
         ax.text(v * 100 + 1, yi, f"{v*100:.0f}%", va="center", fontsize=10, color=INK)
-    ax.set_yticks(y, [r[0] for r in rows]); ax.set_xlim(0, 100); pct(ax.xaxis.axes)
+    ax.set_yticks(y, [r[0] for r in rows]); ax.set_xlim(0, 100)
     ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.0f}%"))
     ax.grid(axis="y", visible=False)
     ax.set_title("Static catch test: catcher held still in the ball's path")
