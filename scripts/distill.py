@@ -29,8 +29,8 @@ def main():
     ap.add_argument("--catcher", default="star"); ap.add_argument("--star_code", default=None)
     ap.add_argument("--name", required=True)
     ap.add_argument("--iters", type=int, default=30); ap.add_argument("--envs", type=int, default=2048)
-    ap.add_argument("--beta0", type=float, default=0.5, help="initial chance of executing the teacher's action")
-    ap.add_argument("--lr", type=float, default=1e-4); ap.add_argument("--epochs", type=int, default=2)
+    ap.add_argument("--beta0", type=float, default=0.0, help="initial chance of executing the teacher's action")
+    ap.add_argument("--lr", type=float, default=3e-5); ap.add_argument("--epochs", type=int, default=1)
     ap.add_argument("--mb", type=int, default=8192); ap.add_argument("--n_eval", type=int, default=2048)
     ap.add_argument("--cushion", type=float, default=0.0)
     a = ap.parse_args()
@@ -89,9 +89,12 @@ def main():
         o, lt, al, ca = rollout(pol, eval_key, 1.0 if teacher else 0.0, a.n_eval)
         return float(np.mean(np.asarray(ca)))
     t0 = time.time()
-    print(f"[{a.name}] teacher alone {evaluate(pol_s, True)*100:.1f}%  student start {evaluate(pol_s)*100:.1f}%"
+    ev0 = evaluate(pol_s)
+    print(f"[{a.name}] teacher alone {evaluate(pol_s, True)*100:.1f}%  student start {ev0*100:.1f}%"
           f"  [{time.time()-t0:.0f}s]", flush=True)
-    best = -1.0
+    best = ev0                                   # never hand on a student worse than the one we started from
+    with open(out / "params_best.pkl", "wb") as f:
+        pickle.dump(jax.device_get(S), f)
     rng = np.random.default_rng(0)
     for it in range(a.iters):
         t = time.time()

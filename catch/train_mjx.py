@@ -40,8 +40,8 @@ def priv_restore(env, restore, name, n_envs=256, n_steps=260):
     from brax.training.acme import running_statistics
     norm, pol_params = restore[0], restore[1]
     n = norm.mean.shape[-1]
-    net = ppo_networks.make_ppo_networks(n, env.action_size, policy_hidden_layer_sizes=(256, 256, 256),
-                                         value_hidden_layer_sizes=(256, 256, 256))
+    net = ppo_networks.make_ppo_networks(n, env.action_size, preprocess_observations_fn=running_statistics.normalize,
+                                         policy_hidden_layer_sizes=(256, 256, 256), value_hidden_layer_sizes=(256, 256, 256))
     policy = ppo_networks.make_inference_fn(net)((norm, pol_params), deterministic=True)
     reset, step = jax.jit(jax.vmap(env.reset)), jax.jit(jax.vmap(env.step))
     st = reset(jax.random.split(jax.random.PRNGKey(123), n_envs))

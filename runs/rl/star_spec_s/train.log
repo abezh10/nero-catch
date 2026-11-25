@@ -1,0 +1,40 @@
+[star_spec_s] starting from runs/rl/star_sc2_s/params_best.pkl
+[star_spec_s] PPO on star: 4096 envs, 60,000,000 steps, devices [CudaDevice(id=0)]
+[star_spec_s]     3.4 min  step            0  EVAL catch  82.6%  reach  87.6%
+[star_spec_s]     9.4 min  step    2,621,440  train catch  35.0%  reach  67.0%
+[star_spec_s]    14.1 min  step    5,242,880  train catch  64.0%  reach  85.0%
+[star_spec_s]    17.0 min  step    5,898,240  EVAL catch  81.6%  reach  86.6%
+[star_spec_s]    21.3 min  step    7,864,320  train catch  57.0%  reach  83.0%
+[star_spec_s]    25.9 min  step   10,485,760  train catch  71.0%  reach  89.0%
+[star_spec_s]    28.8 min  step   11,796,480  EVAL catch  82.2%  reach  86.7%
+[star_spec_s]    31.2 min  step   13,107,200  train catch  78.0%  reach  86.0%
+[star_spec_s]    35.9 min  step   15,728,640  train catch  79.0%  reach  98.0%
+[star_spec_s]    40.0 min  step   17,694,720  EVAL catch  83.4%  reach  88.5%
+[star_spec_s]    41.2 min  step   18,350,080  train catch  73.0%  reach  88.0%
+[star_spec_s]    45.8 min  step   20,971,520  train catch  87.0%  reach  95.0%
+[star_spec_s]    50.5 min  step   23,592,960  train catch  77.0%  reach  92.0%
+[star_spec_s]    51.1 min  step   23,592,960  EVAL catch  85.6%  reach  89.7%
+[star_spec_s]    55.7 min  step   26,214,400  train catch  87.0%  reach  96.0%
+[star_spec_s]    60.4 min  step   28,835,840  train catch  78.0%  reach  95.0%
+[star_spec_s]    62.1 min  step   29,491,200  EVAL catch  82.9%  reach  87.1%
+[star_spec_s]    65.6 min  step   31,457,280  train catch  86.0%  reach  96.0%
+[star_spec_s]    70.3 min  step   34,078,720  train catch  86.0%  reach  99.0%
+[star_spec_s]    73.2 min  step   35,389,440  EVAL catch  85.0%  reach  90.0%
+[star_spec_s]    75.5 min  step   36,700,160  train catch  87.0%  reach  99.0%
+[star_spec_s]    80.2 min  step   39,321,600  train catch  78.0%  reach  94.0%
+[star_spec_s]    84.2 min  step   41,287,680  EVAL catch  83.3%  reach  87.6%
+[star_spec_s]    85.4 min  step   41,943,040  train catch  91.0%  reach  98.0%
+[star_spec_s]    90.1 min  step   44,564,480  train catch  83.0%  reach  95.0%
+[star_spec_s]    94.8 min  step   47,185,920  train catch  81.0%  reach  97.0%
+[star_spec_s]    95.4 min  step   47,185,920  EVAL catch  84.8%  reach  89.2%
+[star_spec_s]   100.0 min  step   49,807,360  train catch  84.0%  reach  94.0%
+[star_spec_s]   104.7 min  step   52,428,800  train catch  78.0%  reach  88.0%
+[star_spec_s]   106.4 min  step   53,084,160  EVAL catch  83.8%  reach  88.2%
+[star_spec_s]   109.9 min  step   55,050,240  train catch  88.0%  reach  96.0%
+[star_spec_s]   114.6 min  step   57,671,680  train catch  89.0%  reach  96.0%
+[star_spec_s]   117.5 min  step   58,982,400  EVAL catch  83.9%  reach  88.7%
+[star_spec_s]   119.8 min  step   60,293,120  train catch  81.0%  reach  92.0%
+[star_spec_s]   124.5 min  step   62,914,560  train catch  87.0%  reach  95.0%
+[star_spec_s]   128.5 min  step   64,880,640  EVAL catch  82.0%  reach  87.1%
+[star_spec_s] done in 2.14 h
+EXIT 0
