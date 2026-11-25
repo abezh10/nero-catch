@@ -116,7 +116,7 @@ class CatchCamMJX(CatchMJX):
                  arm: str = "fit", obs: str = "v1", sense: str = "cam", dpow: float = 1.0, priv: bool = False, contact: str = "soft",
                  tracker: str = "ekf6", spin_model: str = "const", fps: float = FPS,
                  shape_amp: float = 0.0, shape_zero_frac: float = 0.2, shape_coef=None,
-                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, cushion: float = 0.0, **kw):
+                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, cushion: float = 0.0, calib: float = 1.0, **kw):
         super().__init__(catcher, randomize=True, **kw)
         if mass_range is None:   # catcher + mounting hardware, per design (v3: printed part 120 g + bolts)
             mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140), "h1": (0.140, 0.165), "h1c": (0.140, 0.165), "e2": (0.120, 0.165)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%; h1/h1c: hood optimizer winner hoodB_2, est. 142 g + 10 g, +-8% (h1c = same part, 12x16 collision grid, ~2x faster MJX); e2: round-2 rigid winner rigidE2_2, 119 g calibrated / ~150 g solid print + 8 g
@@ -155,6 +155,7 @@ class CatchCamMJX(CatchMJX):
         self.spin_model = spin_model   # ball physics: "const" = constant side push; "magnus" = s x v (turns with the ball)
         self.dpow = dpow    # mixed difficulty: d = U**dpow (< 1 skews training toward realistic throws)
         self.cushion = float(cushion)  # reward for matching the ball's velocity while it is at/in the cup (soft catch)
+        self.calib = float(calib)   # scale on camera calibration errors (pose/focal/timing); 1 = checkerboard + arm-target
         self.sense = sense  # "cam" = tracker estimate (real); "perfect" = true ball state (ceiling analysis only)
         self.priv = priv    # True: obs = {"state": policy obs, "privileged_state": policy obs + true state for the critic}
         self.obs_ver = obs  # "v1": original 48-dim layout; "v2": no release time, + tracker lock/uncertainty, action history
@@ -395,16 +396,20 @@ class CatchCamMJX(CatchMJX):
     def _obs_policy(self, data, info):
         bp, bv = self._ball_now(info, data.time - self.obs_lag)
         c, z, x = self._cup(data)
-        if self.sense == "perfect":            # oracle: true ball state + true spin push, no lag
+        if self.sense in ("perfect", "true_state"):   # oracles: true ball position/velocity, no lag
             bp, bv = data.qpos[self.adr:self.adr + 3], data.qvel[self.vadr:self.vadr + 3]
+        if self.sense in ("perfect", "true_spin"):     # oracles: true spin + drag push (else: tracker's estimate)
             side = (jp.cross(info["c_spin"], bv) if self.spin_model == "magnus" else info["c_spin"]) \
                 - info["c_cdrag"] * jp.linalg.norm(bv) * bv
+        else:
+            side = self._a_side(info)
+        if self.sense in ("perfect", "true_state"):
             P, t, vP, miss = self._predict_acc(bp, bv, c, G + side)
         else:
             if self.incup_latch:
                 bp = jp.where(info["c_incup"], c, bp)
                 bv = jp.where(info["c_incup"], info["c_cupv"], bv)
-            P, t, vP, miss = self._predict_acc(bp, bv, c, G + self._a_side(info))
+            P, t, vP, miss = self._predict_acc(bp, bv, c, G + side)
         k1, k2 = jax.random.split(info["c_noise_key"])
         q = data.qpos[:7] + jax.random.normal(k1, (7,)) * 0.002
         qd = data.qvel[:7] + jax.random.normal(k2, (7,)) * 0.03
@@ -418,7 +423,7 @@ class CatchCamMJX(CatchMJX):
         sd = jp.sqrt(jp.clip(jp.diag(info["c_P"])[:6], 0.0, 100.0))
         sd = jp.concatenate([jp.minimum(sd[:3], 1.0) * 10, jp.minimum(sd[3:], 10.0)])
         age = jp.minimum(data.time - info["c_tx"], 1.0) * lock
-        if self.sense == "perfect":
+        if self.sense in ("perfect", "true_state"):
             lock, t_lock, sd, age = jp.float32(1.0), data.time, jp.zeros(6), jp.float32(0.0)
         return jp.concatenate([q, qd * 0.2, info["c_target"], c, z, x, bp - c, bv * 0.2, bp,
                                jp.array([t_lock]), P - c, jp.array([t]), vP * 0.2, jp.array([miss]),
@@ -442,16 +447,17 @@ class CatchCamMJX(CatchMJX):
         az, el, roll = az0 + U(kc[1], -0.07, 0.07), el0 + U(kc[2], -0.05, 0.05), roll0 + U(kc[3], -0.035, 0.035)
         cf = (W_PX / 2) / jp.tan(U(kc[4], np.deg2rad(64.0), np.deg2rad(78.0)) / 2)
         # calibration accuracy after a checkerboard + arm-target calibration: +-0.15 deg, +-1 cm, focal +-0.5%
-        e = np.deg2rad(0.15) * d
+        dc = d * self.calib                 # calibration errors scale with self.calib
+        e = np.deg2rad(0.15) * dc
         lat = 0.05 + d * U(kc[9], 0.0, 0.08)
         ro = U(kc[10], 0.015, 0.030)
         sn = 0.3 + 0.7 * d
         return {"c_cpos": cpos, "c_cR": look_rot(az, el, roll), "c_cf": cf,
-                "c_bpos": cpos + d * U(kc[5], -0.01, 0.01, (3,)),
+                "c_bpos": cpos + dc * U(kc[5], -0.01, 0.01, (3,)),
                 "c_bR": look_rot(az + U(kc[6], -1, 1) * e, el + U(kc[7], -1, 1) * e, roll + U(kc[8], -1, 1) * e),
-                "c_bf": cf * (1 + d * U(kc[11], -0.005, 0.005)),
-                "c_lat": lat, "c_lat_b": lat + d * U(kc[12], -0.003, 0.003),
-                "c_exp": 0.002 + d * U(kc[13], 0.0, 0.004), "c_ro": ro, "c_ro_b": ro * (1 + d * U(kc[14], -0.1, 0.1)),
+                "c_bf": cf * (1 + dc * U(kc[11], -0.005, 0.005)),
+                "c_lat": lat, "c_lat_b": lat + dc * U(kc[12], -0.003, 0.003),
+                "c_exp": 0.002 + d * U(kc[13], 0.0, 0.004), "c_ro": ro, "c_ro_b": ro * (1 + dc * U(kc[14], -0.1, 0.1)),
                 "c_phase": U(kc[15], 0.0, 1.0 / self.fps),
                 "c_sig_c": sn * U(kc[17], 0.3, 1.5), "c_sig_r": sn * U(kc[18], 0.3, 1.0),
                 "c_rbias": d * U(kc[19], -0.6, 0.6), "c_pdrop": d * U(kc[20], 0.02, 0.15), "c_pout": 0.01 * d}
