@@ -1,0 +1,21 @@
+{
+  "catcher": "e2",
+  "envs": 4096,
+  "steps": 150000000,
+  "evals": 25,
+  "eval_envs": 2048,
+  "name": "e2_stereo_pc_s",
+  "seed": 0,
+  "env": "cam",
+  "restore": "runs/rl/e2_stereo_ft_s/params_best.pkl",
+  "lr": 0.0003,
+  "difficulty": "mixed",
+  "cams": 2,
+  "arm": "fit",
+  "obs": "v2",
+  "dpow": 0.5,
+  "lr_sched": "none",
+  "fresh_critic": false,
+  "contact": "stiff",
+  "priv": true
+}

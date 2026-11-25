@@ -108,12 +108,10 @@ def grouped_bars(fname, title, groups, series, ylabel, note, ymax=100):
 
 
 def chart_designs_static():
-    rows = [("v3 (printed, with roof)", 0.00), ("v2t (hooded, current)", 0.29), ("compact_1 (optimized)", 0.39),
-            ("rigid_1 (optimized)", 0.52), ("liner30_1 + foam liner (optimized)", 0.87)]
-    extra = ROOT / "gallery/charts/hood_opt_best.json"
-    if extra.exists():
-        h = json.load(open(extra))
-        rows.append((f"hoodB_2: hooded, optimized from your script*", h["heldout"]))
+    rows = [("v3 (printed, with roof)", 0.00), ("v2t (hooded, current print)", 0.29), ("compact_1 (optimized)", 0.39),
+            ("rigid_1 (optimized)", 0.52), ("rigidE2_2 (round 2, trained on)*", 0.57),
+            ("hoodM_2 (your script, ~284 g)*", 0.60), ("hoodB_2 as buildable (no loose lid)*", 0.19),
+            ("liner30_1 + foam liner (optimized)", 0.87)]
     rows.sort(key=lambda r: r[1])
     fig, ax = plt.subplots(figsize=(9, 0.55 * len(rows) + 1.4))
     y = np.arange(len(rows))
@@ -125,9 +123,33 @@ def chart_designs_static():
     ax.grid(axis="y", visible=False)
     ax.set_title("Static catch test: catcher held still in the ball's path")
     ax.set_xlabel("catch rate (best 3 holding angles, 1.5 cm aim error, realistic contact)")
-    note = "Held-out throws. *hooded optimizer uses tilts up to 60°, others up to 45°." if extra.exists() else "Held-out throws."
-    fig.text(0.01, 0.005, note, color=INK2, fontsize=8.5)
+    fig.text(0.01, 0.005, "Held-out throws. *tested at tilts up to 60°, others up to 45°.", color=INK2, fontsize=8.5)
     fig.tight_layout(); fig.savefig(OUT / "designs_static.png", dpi=110); plt.close(fig)
+
+
+def chart_e2():
+    """Webcam policy fine-tuned on the round-2 rigid winner (e2), vs the v2t control and the (unbuildable) hood h1c."""
+    fig, ax = plt.subplots(figsize=(10, 5.2))
+    e2 = evals("e2_stereo_ft_s")
+    best = e2[int(np.argmax(e2[:, 1])), 0]
+    series = [("e2 = rigidE2_2 catcher", e2, S[0]),
+              ("e2 + privileged critic (from e2 best)", evals("e2_stereo_pc_s", int(best)), S[3]),
+              ("v2t (previous best catcher)", v2t_control(), S[2]),
+              ("h1c = hoodB_2 (not buildable: loose lid)", evals("h1c_stereo_ft_s"), S[1])]
+    for name, ev, c in series:
+        if len(ev) == 0:
+            continue
+        ax.plot(ev[:, 0] / 1e6, ev[:, 1] * 100, color=c, label=name)
+        if "privileged" in name:   # starts from e2's best policy: label its latest eval instead
+            end_label(ax, ev[-1, 0] / 1e6, ev[-1, 1] * 100, f"latest {ev[-1,1]*100:.1f}%", c, -10)
+        else:
+            i = int(np.argmax(ev[:, 1])); end_label(ax, ev[i, 0] / 1e6, ev[i, 1] * 100, f"best {ev[i,1]*100:.1f}%", c, 8)
+    ax.set_xlabel("fine-tuning steps (millions)"); ax.set_ylabel("eval catch rate, full realism"); pct(ax)
+    ax.set_ylim(0, 50)
+    ax.set_title("Webcam policy on the new rigid catcher (realistic contact)")
+    ax.legend(loc="lower right")
+    fig.text(0.01, 0.005, "All start from the best v2t webcam policy. Each eval = 2048 throws.", color=INK2, fontsize=8.5)
+    fig.tight_layout(); fig.savefig(OUT / "training_e2.png", dpi=110); plt.close(fig)
 
 
 def chart_sysid():
@@ -195,7 +217,7 @@ if __name__ == "__main__":
                  ["v2t policy on v2t", "v3 policy on v3"],
                  [("soft contact (ball sinks 40 mm)", [23.0, 12.1], S[1]), ("realistic contact (11 mm)", [19.1, 0.0], S[0])],
                  "catch rate, full realism", "256 throws each. v3's catches all came from the ball passing through its roof.", ymax=30)
-    chart_designs_static(); chart_hood_opt()
+    chart_designs_static(); chart_hood_opt(); chart_e2()
     try:
         chart_sysid()
     except Exception as e:  # noqa: BLE001

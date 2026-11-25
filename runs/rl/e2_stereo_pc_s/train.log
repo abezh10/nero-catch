@@ -1,0 +1,17 @@
+[e2_stereo_pc_s] starting from runs/rl/e2_stereo_ft_s/params_best.pkl
+W1125 00:42:35.123768    6693 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+[e2_stereo_pc_s] privileged critic: 95 extra inputs, normalizer stats from 66,560 samples (|mean| max 32.21, std range 0.250-46.72)
+[e2_stereo_pc_s] PPO on e2: 4096 envs, 150,000,000 steps, devices [CudaDevice(id=0)]
+[e2_stereo_pc_s]     2.1 min  step            0  EVAL catch  43.1%  reach  61.8%
+[e2_stereo_pc_s]     6.6 min  step    2,621,440  train catch  39.0%  reach  66.0%
+[e2_stereo_pc_s]    10.6 min  step    5,242,880  train catch  51.0%  reach  70.0%
+[e2_stereo_pc_s]    14.2 min  step    6,553,600  EVAL catch  41.7%  reach  58.4%
+[e2_stereo_pc_s]    17.0 min  step    7,864,320  train catch  60.0%  reach  77.0%
+[e2_stereo_pc_s]    21.0 min  step   10,485,760  train catch  61.0%  reach  77.0%
+[e2_stereo_pc_s]    25.0 min  step   13,107,200  train catch  53.0%  reach  68.0%
+[e2_stereo_pc_s]    25.6 min  step   13,107,200  EVAL catch  38.6%  reach  54.5%
+[e2_stereo_pc_s]    29.6 min  step   15,728,640  train catch  54.0%  reach  69.0%
+[e2_stereo_pc_s]    33.6 min  step   18,350,080  train catch  63.0%  reach  73.0%
+[e2_stereo_pc_s]    36.1 min  step   19,660,800  EVAL catch  38.2%  reach  55.6%
+[e2_stereo_pc_s]    38.2 min  step   20,971,520  train catch  61.0%  reach  71.0%
+[e2_stereo_pc_s]    42.2 min  step   23,592,960  train catch  54.0%  reach  78.0%

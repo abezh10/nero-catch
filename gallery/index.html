@@ -81,8 +81,8 @@ a { color: var(--accent); }
     <div class="s">Catch rate on v2t, full realism, knowing the true ball state. Upper reference. <span class="tag soft">soft contact</span></div></div>
   <div class="tile"><div class="v">25.0%</div><div class="k">Best webcam policy</div>
     <div class="s">Two webcams + tracker, measured arm dynamics, 2048 eval throws. <span class="tag soft">soft contact</span></div></div>
-  <div class="tile"><div class="v">31.4%</div><div class="k">Webcam policy, realistic contact</div>
-    <div class="s">v2t after the contact fix, 150M fine-tuning steps (run C). Best yet. <span class="tag real">realistic</span></div></div>
+  <div class="tile"><div class="v">43.0%</div><div class="k">Webcam policy, realistic contact</div>
+    <div class="s">On the new rigidE2_2 catcher (e2), 52M fine-tuning steps. Best yet; v2t reached 31.4%. <span class="tag real">realistic</span></div></div>
   <div class="tile"><div class="v">0.57</div><div class="k">Best buildable catcher</div>
     <div class="s">Held-out static catch at 1.5 cm aim error for rigidE2_2 (round-2 rigid optimizer), vs 0.52 for rigid_1, 0.29 for v2t and 0.00 for the printed v3. <span class="tag real">realistic</span></div></div>
   <div class="tile"><div class="v">0.87</div><div class="k">With a foam liner</div>
@@ -164,6 +164,10 @@ grey for the first cup, blue for the v2 hooded line, orange for the printed v3, 
 <p class="lede">PPO in MuJoCo MJX: 4096 parallel arms, domain randomization over arm dynamics, camera latency and noise, and ball properties.
 Each eval is 2048 throws at full realism.</p>
 <div class="grid">
+  <figure><img src="charts/training_e2.png" alt="Training curves on the rigidE2_2 catcher" loading="lazy">
+    <figcaption><b>New rigid catcher: 43% <span class="tag real">realistic</span></b>The best webcam policy, fine-tuned on rigidE2_2, climbs from 24% to 43%
+    in 52M steps, well past v2t's 31.4% after 150M. A privileged critic (the value network also sees the true ball state) has not helped so far.
+    The hood h1c curve trained on a design that turned out not to be buildable.</figcaption></figure>
   <figure><img src="charts/training_webcam_v2t.png" alt="Training curves for webcam policies on v2t" loading="lazy">
     <figcaption><b>Webcam policies on v2t <span class="tag soft">soft contact</span></b>Going from one webcam to two, then adding the measured arm response and better inputs, took the catch rate from 4% to 25%.</figcaption></figure>
   <figure><img src="charts/training_v3_vs_v2t.png" alt="v3 vs v2t fine-tuning curves" loading="lazy">
@@ -195,7 +199,7 @@ under realistic contact, minus a penalty for mass above 130 g. The newest search
     <figcaption><b>Static catch test, all designs</b>Held-out throws, catcher held still. The roof costs v3 everything; a foam liner is worth more than any shape change.</figcaption></figure>
   <figure><img src="charts/hood_optimizer.png" alt="Hooded catcher optimizer progress" loading="lazy">
     <figcaption><b>Optimizing the hooded catcher</b>Two CMA-ES runs of 35 generations (840 designs), one starting from v3 with the roof removed, one from v3 itself.
-    Starting from v3 won: 0.57 on the training throws. The top 6 were then re-tested on 60 unseen throws; hoodB_2 (0.56) appeared to beat rigid_1 (0.52), but only thanks to a loose dome lid (0.19 without it, see above).</figcaption></figure>
+    Starting from v3 won: 0.57 on the training throws (before the loose-lid fix). The top 6 were then re-tested on 60 unseen throws; hoodB_2 (0.56) appeared to beat rigid_1 (0.52), but only thanks to a loose dome lid (0.19 without it, see above).</figcaption></figure>
   <figure><img src="designs/hood_check.png" alt="Generated collision model vs STL" loading="lazy">
     <figcaption><b>Validating the generator</b>The collision model generated from the parameters overlaid on the printed v3 STL. Rest point: 65.0 mm generated vs 64.8 mm real.</figcaption></figure>
   <figure><img src="designs/sections_v2_vs_v3.png" alt="Cross-sections of v2 vs v3" loading="lazy">
