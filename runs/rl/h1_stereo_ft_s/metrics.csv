@@ -1,0 +1,4 @@
+episode/caught,episode/hold_r,episode/intercept_r,episode/length,episode/reached,episode/sps,episode/sum_reward,eval/avg_episode_length,eval/episode_caught,eval/episode_caught_std,eval/episode_hold_r,eval/episode_hold_r_std,eval/episode_intercept_r,eval/episode_intercept_r_std,eval/episode_reached,eval/episode_reached_std,eval/episode_reward,eval/episode_reward_std,eval/sps,eval/std_episode_length,step,wall_min
+,,,,,,,199.53857421875,0.15771484375,0.36581066250801086,43.9091796875,74.49038696289062,13.372236251831055,12.272695541381836,0.412109375,0.4922146201133728,80.84139251708984,101.05118560791016,2580.5243705195344,50.925376892089844,0,4.1
+0.07,28.5,14.033027670195624,201.46,0.41,2222.534661607713,58.06826613217592,,,,,,,,,,,,,,2621440,19.98
+0.06,41.4,20.123665168920358,214.16,0.56,2612.730497360915,87.9943082831055,,,,,,,,,,,,,,5242880,36.7

@@ -119,6 +119,12 @@ class Params:
     opening_yaw: float = 0.0        # rotate the opening about the vertical axis
     edge_round: float = 1.2         # fillet on the cut edges (0 = sharp)
 
+    # --- retaining lip: a horizontal inward ledge ring inside the bowl, below the window ---------
+    # The ball drops through the ring's hole into the funnel; the ledge's underside stops it
+    # bouncing back out (the trick that makes design_opt's rigid_1 hold 93% of well-aimed balls).
+    lip_depth: float = 0.0          # mm the ledge sticks in from the inner wall (0 = no lip)
+    lip_at: float = 0.40            # height of the ledge's top face, fraction of total_height
+
     # --- hub / mount (matches your current part) ---------------------------
     hub_radius: float = 19.5
     hub_height: float = 17.0
@@ -166,6 +172,34 @@ class Params:
             raise ValueError("hood_squareness below ~1.2 makes a diamond with sharp corners")
         if self.edge_round >= self.wall / 2:
             raise ValueError("edge_round must be smaller than half the wall")
+        if self.lip_depth > 0:
+            z = self.lip_at * H
+            if not (self.z_floor + self.wall + 5 < z < self.z_sill - self.wall):
+                raise ValueError("lip must sit between the floor and the window sill")
+            if lip_hole_radius(self) < LIP_MIN_HOLE:
+                raise ValueError(f"lip hole too small for the ball (min radius {LIP_MIN_HOLE} mm)")
+
+
+LIP_MIN_HOLE = 37.5                 # mm: ball radius 33.5 + 4 mm clearance
+
+
+def lip_rings(p: "Params", m: int = None):
+    """Retaining lip at z = lip_at * H: (z, wall ring (m, 2), free-edge ring (m, 2), centre (2,)).
+    The wall ring is the inner surface at that height; the free edge is moved lip_depth toward the section centre."""
+    z = p.lip_at * p.total_height
+    rb, rf, rs = _dir_profiles(p, inner=True)(z)
+    n = 2 + (p.hood_squareness - 2) * float(_ramp(p, z))
+    cx = float(_lean(p, z))
+    x, y = _section_xy(rb, rf, rs, n, cx, m or p.section_points)
+    wall = np.c_[x, y]; c = np.array([cx, 0.0])
+    d = wall - c; r = np.linalg.norm(d, axis=1, keepdims=True)
+    edge = c + d * np.clip(1 - p.lip_depth / r, 0, None)
+    return z, wall, edge, c
+
+
+def lip_hole_radius(p: "Params") -> float:
+    z, wall, edge, c = lip_rings(p, 96)
+    return float(np.linalg.norm(edge - c, axis=1).min())
 
 
 # =============================================================================
@@ -525,6 +559,18 @@ def build(p: Params):
     inner = _safe_loft(_sections(p, inner=True), "inner")
     hub = cq.Solid.makeCylinder(p.hub_radius, p.hub_height + 0.5)
     body = cq.Workplane("XY").add(outer.fuse(hub).cut(inner).clean())
+
+    if p.lip_depth > 0:   # retaining ledge: flat ring, top face at lip_at, one wall thick, fused into the wall
+        z, wall, edge, c = lip_rings(p, 96)
+        d = wall - c
+        wall_out = c + d * (1 + 0.6 * p.wall / np.linalg.norm(d, axis=1, keepdims=True))   # reach into the wall
+
+        def ring(xy):
+            return cq.Wire.assembleEdges([cq.Edge.makeSpline([cq.Vector(float(a), float(b), z) for a, b in xy],
+                                                             periodic=True)])
+        face = cq.Face.makeFromWires(ring(wall_out), [ring(edge)])
+        lip = cq.Solid.extrudeLinear(face, cq.Vector(0, 0, -p.wall)).intersect(outer)   # never poke through the skin
+        body = body.union(cq.Workplane("XY").add(lip))
 
     # window: outline in the plane x = opening_cut_x, extruded toward -x
     win = window_outline(p)

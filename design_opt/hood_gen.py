@@ -122,6 +122,19 @@ def collision(p, stations=18, points=24, depth=2):
         for j in range(M):
             k = (j + 1) % M
             emit(G[i, j], G[i, k], G[i + 1, k], G[i + 1, j], 0)
+    # retaining lip: one tile per ring segment, from the inner wall to the free edge, extending downward (wall thick)
+    if p.lip_depth > 0:
+        z, wall, edge, c = hc.lip_rings(p, points)
+        W3 = np.c_[wall, np.full(len(wall), z)]; E3 = np.c_[edge, np.full(len(edge), z)]
+        for j in range(len(W3)):
+            k = (j + 1) % len(W3)
+            t = _tile(E3[j], E3[k], W3[k], W3[j], p.wall)       # normal points down -> box hangs below the top face
+            if t is not None:
+                size, pos, quat, ar = t
+                if np.cross(E3[k] - E3[j], W3[j] - E3[j])[2] > 0:   # make sure the box sits below z
+                    pos = pos - np.array([0, 0, p.wall])
+                area += ar
+                geoms.append(("box", [s / 1000 for s in size], pos / 1000, quat))
     # floor disc (inner floor) and a small cap over the apex hole the loft leaves
     r_floor = float(np.linalg.norm(G[0, :, :2], axis=1).max())
     geoms.append(("cylinder", [(r_floor + p.wall) / 1000, 0.0025], np.array([0, 0, (p.z_floor - 2.5) / 1000]),
@@ -139,6 +152,11 @@ def rest_point_mm(p):
     G = inner_grid(p, 60, 72).reshape(-1, 3)
     keep = ~_removed_fn(p)(G)
     P = G[keep]
+    if p.lip_depth > 0:   # ledge top and bottom faces
+        z, wall, edge, c = hc.lip_rings(p, 72)
+        s = np.linspace(0, 1, 6)[:, None, None]
+        L = (wall[None] * (1 - s) + edge[None] * s).reshape(-1, 2)
+        P = np.vstack([P, np.c_[L, np.full(len(L), z)], np.c_[L, np.full(len(L), z - p.wall)]])
     for zc in np.arange(p.z_floor + BALL_R_MM, p.total_height, 0.25):
         if np.all(np.linalg.norm(P - np.array([0, 0, zc]), axis=1) >= BALL_R_MM - 1e-3):
             return float(zc)

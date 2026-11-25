@@ -35,14 +35,16 @@ def load(scene, contact="stiff", liner=None, liner_prefix="cup_col"):
 
 
 def score_scene(scene, n=30, tilts=(0, 15, 30), aims=(-15, 0, 15), err=1.5, k_best=3, contact="stiff", liner=None,
-                mode="full", liner_prefix="cup_col"):
+                mode="full", liner_prefix="cup_col", errs=None):
+    """errs: tuple of aim errors (cm) -> mean over errors of the top-k settings at that error (default: just `err`)."""
     model = load(scene, contact, liner, liner_prefix)
-    throws, errs = make_throws(n), aim_errors(n)
-    settings = [(t, a, err) for t in tilts for a in aims]
-    res = evaluate(model, settings, throws, errs, mode)
-    frac = {s: c / nn for s, (c, r, nn) in res.items()}
-    top = sorted(frac.values(), reverse=True)[:k_best]
-    return float(np.mean(top)), res
+    errs_cm = tuple(errs) if errs else (err,)
+    throws, aerr = make_throws(n), aim_errors(n)
+    settings = [(t, a, e) for e in errs_cm for t in tilts for a in aims]
+    res = evaluate(model, settings, throws, aerr, mode)
+    s = np.mean([np.mean(sorted((c / nn for (t, a, e), (c, r, nn) in res.items() if e == ec), reverse=True)[:k_best])
+                 for ec in errs_cm])
+    return float(s), res
 
 
 def score_params(p, name, mass_pen=0.05, **kw):

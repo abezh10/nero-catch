@@ -38,7 +38,7 @@ def _eval(args):
                 pass
     return dict(u=list(map(float, u)), p={k: float(v) if not isinstance(v, bool) else v for k, v in p.items()},
                 f=float(f), s=float(s), mass_g=float(info["mass_g"]), rest_mm=float(info["rest_mm"]),
-                res={f"{k[0]:g}/{k[1]:g}": v[0] for k, v in res.items()})
+                res={f"{k[0]:g}/{k[1]:g}/{k[2]:g}": v[0] for k, v in res.items()})
 
 
 class CMA:
@@ -92,12 +92,20 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--rmax", type=float, default=None, help="cap the rim radius (mm) - compact designs")
     ap.add_argument("--zmax", type=float, default=None, help="cap the rim height (mm)")
+    ap.add_argument("--errs", type=float, nargs="*", default=None, help="aim errors (cm) to score at, averaged (default 1.5)")
+    ap.add_argument("--tilts", type=float, nargs="*", default=None, help="catcher tilts (deg), default 0 15 30")
+    ap.add_argument("--start", default=None, help="start from a design in candidates.json (e.g. rigid_1)")
     a = ap.parse_args()
     if a.rmax: gen.BOUNDS["r_mouth"] = (gen.BOUNDS["r_mouth"][0], a.rmax)
     if a.zmax: gen.BOUNDS["z_rim"] = (gen.BOUNDS["z_rim"][0], a.zmax)
     kw = dict(n=a.n, liner=a.liner, contact="stiff")
+    if a.errs:
+        kw["errs"] = tuple(a.errs)
+    if a.tilts:
+        kw["tilts"] = tuple(a.tilts)
     log = HERE / "logs" / f"opt_{a.run}.jsonl"; log.parent.mkdir(exist_ok=True)
-    start = dict(START, r_mouth=min(START["r_mouth"], gen.BOUNDS["r_mouth"][1] - 3), z_rim=min(START["z_rim"], gen.BOUNDS["z_rim"][1] - 5))
+    base = json.loads((HERE / "candidates.json").read_text())[a.start] if a.start else START
+    start = dict(base, r_mouth=min(base["r_mouth"], gen.BOUNDS["r_mouth"][1] - 3), z_rim=min(base["z_rim"], gen.BOUNDS["z_rim"][1] - 5))
     es = CMA(np.clip(gen.to_unit(gen.repair(start)), 0, 1), a.sigma, a.lam, a.seed)
     best = None
     with Pool(a.workers) as pool, open(log, "a") as fh:

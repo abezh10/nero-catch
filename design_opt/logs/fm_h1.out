@@ -1,0 +1,3 @@
+models/scene_h1.xml tilt 15 aim -20 err 0.0 cm: {'caught': 38, 'bounced_out': 18, 'missed': 0, 'unreachable': 4}
+models/scene_h1.xml tilt 15 aim -20 err 1.5 cm: {'caught': 35, 'bounced_out': 21, 'missed': 0, 'unreachable': 4}
+models/scene_h1.xml tilt 15 aim -20 err 3.0 cm: {'caught': 21, 'bounced_out': 30, 'missed': 0, 'unreachable': 9}
