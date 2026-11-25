@@ -96,6 +96,10 @@ def main():
                     help="cam env: shape-conditioned training - each throw gets a random free-form catcher (radial "
                          "displacement field, coefficients ~ N(0, amp mm)); the policy sees the shape code")
     ap.add_argument("--shape_zero_frac", type=float, default=0.2, help="fraction of throws on the unmodified catcher")
+    ap.add_argument("--star_spread", type=float, default=0.25,
+                    help="--catcher star: spread of the random design prior (catch/star_cup.py random_code)")
+    ap.add_argument("--star_center", default=None,
+                    help="--catcher star: JSON file with a design code 'u'; the prior is centred on it (later rounds)")
     ap.add_argument("--spin_model", default="const", choices=["const", "magnus"],
                     help="cam env ball physics: const = constant side push; magnus = spin vector x velocity (realistic)")
     ap.add_argument("--tracker", default="ekf6", choices=["ekf6", "spin", "magnus"],
@@ -134,6 +138,10 @@ def main():
         from catch.cam_env import CatchCamMJX
         kw = dict(n_cams=a.cams, incup_latch=True, arm=a.arm, obs=a.obs, priv=a.priv, contact=a.contact, tracker=a.tracker, spin_model=a.spin_model, fps=a.fps,
                   shape_amp=a.shape_amp, shape_zero_frac=a.shape_zero_frac)
+        if a.catcher == "star":
+            kw.update(star_spread=a.star_spread)
+            if a.star_center:
+                kw.update(star_center=json.loads(Path(a.star_center).read_text())["u"])
         env = CatchCamMJX(a.catcher, difficulty=a.difficulty, dpow=a.dpow, **kw)
         eval_env = CatchCamMJX(a.catcher, difficulty="full", **kw)
     else:

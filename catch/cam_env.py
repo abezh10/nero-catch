@@ -26,6 +26,7 @@ from mujoco import mjx
 
 from catch.mjx_env import G, Q_READY, RHO, CatchMJX
 from catch import shape_field as SF
+from catch import star_cup as SC
 
 W_PX, H_PX, FPS = 1920.0, 1080.0, 30.0
 H = 20                                       # true-state history (control steps) for delayed frames
@@ -113,7 +114,8 @@ class CatchCamMJX(CatchMJX):
                  difficulty: str = "full", obs_lag: float = 0.0, incup_latch: bool = False, n_cams: int = 1,
                  arm: str = "fit", obs: str = "v1", dpow: float = 1.0, priv: bool = False, contact: str = "soft",
                  tracker: str = "ekf6", spin_model: str = "const", fps: float = FPS,
-                 shape_amp: float = 0.0, shape_zero_frac: float = 0.2, shape_coef=None, **kw):
+                 shape_amp: float = 0.0, shape_zero_frac: float = 0.2, shape_coef=None,
+                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, **kw):
         super().__init__(catcher, randomize=True, **kw)
         if mass_range is None:   # catcher + mounting hardware, per design (v3: printed part 120 g + bolts)
             mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140), "h1": (0.140, 0.165), "h1c": (0.140, 0.165), "e2": (0.120, 0.165)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%; h1/h1c: hood optimizer winner hoodB_2, est. 142 g + 10 g, +-8% (h1c = same part, 12x16 collision grid, ~2x faster MJX); e2: round-2 rigid winner rigidE2_2, 119 g calibrated / ~150 g solid print + 8 g
@@ -134,6 +136,18 @@ class CatchCamMJX(CatchMJX):
             ids, sp, sq, ss = SF.base_tiles(self.mj_model, int(self.mj_model.body("cup").id))
             self.sh_ids = jp.array(ids); self.sh_pos, self.sh_quat, self.sh_size = jp.array(sp), jp.array(sq), jp.array(ss)
         self.shape_on = self.shape_amp > 0 or self.shape_coef is not None
+        # From-scratch "star cup" family (catch/star_cup.py, catcher "star"): every throw gets its own design
+        # (57-number code, random prior unless star_code fixes one design); the policy sees the code.
+        self.star = catcher == "star"
+        if self.star:
+            ids, _, _, _ = SF.base_tiles(self.mj_model, int(self.mj_model.body("cup").id))
+            assert len(ids) == SC.NTT * SC.NST, len(ids)
+            self.st_ids = jp.array(ids)
+            self.st_floor = int(self.mj_model.geom("cup_col_floor").id)
+            self.st_site = int(self.mj_model.site("cup_center").id)
+            self.star_code = None if star_code is None else jp.asarray(star_code, jp.float32)
+            self.star_spread, self.star_gpc = float(star_spread), float(star_g_per_cm3)
+            self.star_center = None if star_center is None else jp.asarray(star_center, jp.float32)
         self.tracker = tracker    # "ekf6": position + velocity; "spin": + the spin push estimated from the path's curve
         self.nx = 9 if tracker in ("spin", "magnus") else 6
         self.mag = tracker == "magnus"
@@ -178,6 +192,18 @@ class CatchCamMJX(CatchMJX):
         mx = self.mx
         mc, mb = info["c_mc"], info["c_mb"]
         kp, kv = self.kp0 * info["c_kp"], self.kv0 * info["c_kv"]
+        if self.star:
+            ids, sz = self.st_ids, info["c_gsize"]
+            fl = self.st_floor
+            mx = mx.replace(geom_pos=mx.geom_pos.at[ids].set(info["c_gpos"]),
+                            geom_quat=mx.geom_quat.at[ids].set(info["c_gquat"]),
+                            geom_size=mx.geom_size.at[ids].set(sz).at[fl, :2].set(info["c_fsize"][:2]),
+                            geom_rbound=mx.geom_rbound.at[ids].set(jp.linalg.norm(sz, axis=-1)).at[fl].set(
+                                jp.linalg.norm(info["c_fsize"][:2])),
+                            site_pos=mx.site_pos.at[self.st_site].set(info["c_rest"]))
+            if hasattr(mx, "geom_aabb"):
+                mx = mx.replace(geom_aabb=mx.geom_aabb.at[ids, 3:].set(sz).at[fl, 3:].set(
+                    jp.array([info["c_fsize"][0], info["c_fsize"][0], info["c_fsize"][1]])))
         if self.shape_on:
             ids = self.sh_ids
             sz = info["c_gsize"]
@@ -329,6 +355,8 @@ class CatchCamMJX(CatchMJX):
     # ------------------------------------------------------------------ observation
     def _obs(self, data, info):
         o = self._obs_policy(data, info)
+        if self.star:
+            o = jp.concatenate([o, SC.code_obs(info["c_star"])])
         if self.shape_on:      # shape code for the policy (unit scale)
             o = jp.concatenate([o, jp.ravel(info["c_ffd"]) / max(self.shape_amp, 1.0)])
         o = jp.where(jp.isfinite(o), o, 0.0)
@@ -385,7 +413,7 @@ class CatchCamMJX(CatchMJX):
 
     @property
     def observation_size(self):
-        n = (48 if self.obs_ver == "v1" else 70) + (SF.NT * SF.NZ if self.shape_on else 0)
+        n = (48 if self.obs_ver == "v1" else 70) + (SF.NT * SF.NZ if self.shape_on else 0) + (SC.N_CODE if self.star else 0)
         if not self.priv:
             return n
         return {"state": (n,), "privileged_state": (n + self.n_priv_extra,)}
@@ -416,7 +444,7 @@ class CatchCamMJX(CatchMJX):
                 "c_rbias": d * U(kc[19], -0.6, 0.6), "c_pdrop": d * U(kc[20], 0.02, 0.15), "c_pout": 0.01 * d}
 
     # ------------------------------------------------------------------ API
-    def reset(self, rng: jax.Array) -> base.State:
+    def reset(self, rng: jax.Array, star_u=None) -> base.State:
         rng, k_q, k_throw, k_dr, k_cam, k_noise, k_cam2 = jax.random.split(rng, 7)
         kd = jax.random.split(k_dr, 12)
         U = lambda k, lo, hi, shape=(): jax.random.uniform(k, shape, minval=lo, maxval=hi)
@@ -451,6 +479,20 @@ class CatchCamMJX(CatchMJX):
                 coef = jp.where(jax.random.uniform(ks[1]) < self.shape_zero_frac, 0.0, coef)
             gp, gq, gs = SF.deform_tiles(coef, self.sh_pos, self.sh_quat, self.sh_size)
             info.update(c_ffd=coef, c_gpos=gp, c_gquat=gq, c_gsize=gs)
+        if self.star:
+            ks = jax.random.split(jax.random.fold_in(k_dr, 8))
+            if star_u is not None:                   # design search: this env's design given explicitly
+                u = jp.asarray(star_u, jp.float32)
+            elif self.star_code is not None:
+                u = self.star_code
+            elif self.star_center is not None:       # later co-design rounds: designs near the current best
+                u = jp.clip(self.star_center + self.star_spread * jax.random.normal(ks[0], (SC.N_CODE,)), 0, 1)
+            else:
+                u = SC.random_code(ks[0], self.star_spread)
+            gp, gq, gs, fp, fs = SC.tiles(u)
+            m_cup = SC.mass_g(u, self.star_gpc) / 1000 + 0.008
+            info.update(c_star=u, c_gpos=gp, c_gquat=gq, c_gsize=gs, c_fsize=fs, c_rest=SC.rest_point(u),
+                        c_mc=m_cup * jax.random.uniform(ks[1], minval=0.92, maxval=1.08))
         mx = self._model(info)
         data = mjx.make_data(mx)
         qpos = data.qpos.at[:7].set(q0).at[self.adr:self.adr + 3].set(p0).at[self.adr + 3:self.adr + 7].set(
