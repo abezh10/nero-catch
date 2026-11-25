@@ -111,7 +111,7 @@ class CatchCamMJX(CatchMJX):
                  cam_az=CAM_AZ, cam_el=CAM_EL, cam_roll=CAM_ROLL, randomize: bool = True,
                  difficulty: str = "full", obs_lag: float = 0.0, incup_latch: bool = False, n_cams: int = 1,
                  arm: str = "fit", obs: str = "v1", dpow: float = 1.0, priv: bool = False, contact: str = "soft",
-                 tracker: str = "ekf6", spin_model: str = "const", **kw):
+                 tracker: str = "ekf6", spin_model: str = "const", fps: float = FPS, **kw):
         super().__init__(catcher, randomize=True, **kw)
         if mass_range is None:   # catcher + mounting hardware, per design (v3: printed part 120 g + bolts)
             mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140), "h1": (0.140, 0.165), "h1c": (0.140, 0.165), "e2": (0.120, 0.165)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%; h1/h1c: hood optimizer winner hoodB_2, est. 142 g + 10 g, +-8% (h1c = same part, 12x16 collision grid, ~2x faster MJX); e2: round-2 rigid winner rigidE2_2, 119 g calibrated / ~150 g solid print + 8 g
@@ -120,6 +120,7 @@ class CatchCamMJX(CatchMJX):
         self.ball_geom = int(m.geom("ball").id)
         self.m_cup0 = float(m.body_mass[self.cup_body])
         self.I_cup0 = jp.array(m.body_inertia[self.cup_body])
+        self.fps = float(fps)     # camera frame rate (both cameras)
         self.tracker = tracker    # "ekf6": position + velocity; "spin": + the spin push estimated from the path's curve
         self.nx = 9 if tracker in ("spin", "magnus") else 6
         self.mag = tracker == "magnus"
@@ -212,9 +213,9 @@ class CatchCamMJX(CatchMJX):
     def _camera_one(self, info, cam, i, key, t_now, cup_c):
         k = jax.random.split(key, 8)
         last_n = info["c_last_n"][i]
-        n = jp.floor((t_now - cam["c_lat"] - cam["c_phase"]) * FPS).astype(jp.int32)
+        n = jp.floor((t_now - cam["c_lat"] - cam["c_phase"]) * self.fps).astype(jp.int32)
         new = (n >= 0) & (n > last_n)
-        t_c = cam["c_phase"] + n.astype(jp.float32) / FPS
+        t_c = cam["c_phase"] + n.astype(jp.float32) / self.fps
 
         def true_at(t):
             j = jp.clip(jp.ceil((t_now - t) / self.ctrl_dt - 1e-4), 0, H - 1).astype(jp.int32)
@@ -386,7 +387,7 @@ class CatchCamMJX(CatchMJX):
                 "c_bf": cf * (1 + d * U(kc[11], -0.005, 0.005)),
                 "c_lat": lat, "c_lat_b": lat + d * U(kc[12], -0.003, 0.003),
                 "c_exp": 0.002 + d * U(kc[13], 0.0, 0.004), "c_ro": ro, "c_ro_b": ro * (1 + d * U(kc[14], -0.1, 0.1)),
-                "c_phase": U(kc[15], 0.0, 1.0 / FPS),
+                "c_phase": U(kc[15], 0.0, 1.0 / self.fps),
                 "c_sig_c": sn * U(kc[17], 0.3, 1.5), "c_sig_r": sn * U(kc[18], 0.3, 1.0),
                 "c_rbias": d * U(kc[19], -0.6, 0.6), "c_pdrop": d * U(kc[20], 0.02, 0.15), "c_pout": 0.01 * d}
 

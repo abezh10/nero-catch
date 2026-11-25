@@ -46,6 +46,7 @@ def main():
     ap.add_argument("--fix", nargs="*", default=[], help="e.g. spin  (benchmark with spin removed)")
     ap.add_argument("--spin_model", default="const", choices=["const", "magnus"], help="ball physics")
     ap.add_argument("--magnus_grid", action="store_true", help="tune the magnus tracker")
+    ap.add_argument("--fps", type=float, default=60.0, help="camera frame rate")
     a = ap.parse_args()
     path, label = newest_params(ROOT / "runs/rl" / a.run, "best")
     env0 = dg.make_env(a.catcher)
@@ -65,10 +66,10 @@ def main():
             setattr(ce, k, v)
         for k, v in params.items():
             setattr(ce, k, v)                       # module constants read at trace time
-        name = (f"[{a.spin_model}] " + tracker + "".join(f" {k}={v}" for k, v in params.items())
+        name = (f"[{a.spin_model} {a.fps:g}fps] " + tracker + "".join(f" {k}={v}" for k, v in params.items())
                 + (f" fix={'+'.join(a.fix)}" if a.fix else ""))
         t = time.time()
-        env = dg.make_env(a.catcher, tracker=tracker, fix=tuple(a.fix), spin_model=a.spin_model)
+        env = dg.make_env(a.catcher, tracker=tracker, fix=tuple(a.fix), spin_model=a.spin_model, fps=a.fps)
         r = impact_errors(dg.run(env, policy, a.n, a.seed, trace=True))
         allres[name] = r
         out_f.write_text(json.dumps(allres, indent=1))

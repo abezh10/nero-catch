@@ -68,6 +68,7 @@ def priv_restore(env, restore, name, n_envs=256, n_steps=260):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--catcher", default="v1")
+    ap.add_argument("--fps", type=float, default=30.0, help="cam env: camera frame rate")
     ap.add_argument("--spin_model", default="const", choices=["const", "magnus"],
                     help="cam env ball physics: const = constant side push; magnus = spin vector x velocity (realistic)")
     ap.add_argument("--tracker", default="ekf6", choices=["ekf6", "spin", "magnus"],
@@ -104,7 +105,7 @@ def main():
 
     if a.env == "cam":
         from catch.cam_env import CatchCamMJX
-        kw = dict(n_cams=a.cams, incup_latch=True, arm=a.arm, obs=a.obs, priv=a.priv, contact=a.contact, tracker=a.tracker, spin_model=a.spin_model)
+        kw = dict(n_cams=a.cams, incup_latch=True, arm=a.arm, obs=a.obs, priv=a.priv, contact=a.contact, tracker=a.tracker, spin_model=a.spin_model, fps=a.fps)
         env = CatchCamMJX(a.catcher, difficulty=a.difficulty, dpow=a.dpow, **kw)
         eval_env = CatchCamMJX(a.catcher, difficulty="full", **kw)
     else:

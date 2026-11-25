@@ -19,11 +19,13 @@ from watch_policy import load_policy, newest_params  # noqa: E402
 STEPS = 260
 TRACKER = "ekf6"
 SPIN_MODEL = "const"
+FPS_DEFAULT = 30.0
 
 
-def make_env(catcher, cams=2, difficulty="full", lat=None, noise=True, fix=(), tracker=None, spin_model=None):
+def make_env(catcher, cams=2, difficulty="full", lat=None, noise=True, fix=(), tracker=None, spin_model=None, fps=None):
     env = ce.CatchCamMJX(catcher, difficulty=difficulty, n_cams=cams, incup_latch=True, arm="fit", obs="v2", contact="stiff",
-                         tracker=tracker or TRACKER, spin_model=spin_model or SPIN_MODEL)
+                         tracker=tracker or TRACKER, spin_model=spin_model or SPIN_MODEL,
+                         fps=fps or FPS_DEFAULT)
     orig = env._sample_cam
 
     def sample(*args, **kw):
@@ -122,10 +124,12 @@ def main():
     ap.add_argument("--only", default=None, help="comma-separated condition names")
     ap.add_argument("--tracker", default="ekf6", choices=["ekf6", "spin", "magnus"])
     ap.add_argument("--spin_model", default="const", choices=["const", "magnus"])
+    ap.add_argument("--fps", type=float, default=30.0, help="base camera rate (fps conditions scale with it)")
     ap.add_argument("--tag", default="", help="suffix for the output file (diagnose<tag>.json)")
     a = ap.parse_args()
     global TRACKER, SPIN_MODEL
-    TRACKER, SPIN_MODEL = a.tracker, a.spin_model
+    global FPS_DEFAULT
+    TRACKER, SPIN_MODEL, FPS_DEFAULT = a.tracker, a.spin_model, a.fps
     path, label = newest_params(ROOT / "runs/rl" / a.run, "best")
     env0 = make_env(a.catcher)
     policy = load_policy(path, env0.observation_size, env0.action_size)
@@ -154,8 +158,7 @@ def main():
     results["_policy"] = label
     for name, desc, kw, fps in conds:
         t = time.time()
-        ce.FPS = fps                                   # module constant read at trace time
-        env = make_env(a.catcher, **kw)
+        env = make_env(a.catcher, fps=fps * FPS_DEFAULT / 30.0, **kw)
         outs = run(env, policy, a.n, a.seed, trace=(name in ("base", "ideal")))
         caught, reached = outs[0].sum(1) > 0, outs[1].sum(1) > 0
         r = {"desc": desc, "caught": float(caught.mean()), "reached": float(reached.mean())}
@@ -166,7 +169,6 @@ def main():
         print(f"  {name:12s} caught {r['caught']*100:5.1f}%  reached {r['reached']*100:5.1f}%   {desc}   [{time.time()-t:.0f}s]", flush=True)
         if "breakdown" in r:
             print("     ", json.dumps(r["breakdown"]), flush=True)
-    ce.FPS = 30.0
 
 
 if __name__ == "__main__":
