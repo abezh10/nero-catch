@@ -1,0 +1,6 @@
+== r2_best with round-3 policy
+[cam    ] catch  85.2% | sticky cup: within 6 cm  89.6%  within 8 cm  89.6%  ever inside  89.7%  | miss >15 cm  6.2%   [492s]
+{"cam": {"catch": 0.8515625, "sticky6": 0.8955078125, "sticky8": 0.8955078125}}
+== r3_best with round-3 policy
+[cam    ] catch  87.6% | sticky cup: within 6 cm  91.5%  within 8 cm  91.5%  ever inside  91.7%  | miss >15 cm  4.7%   [495s]
+{"cam": {"catch": 0.8759765625, "sticky6": 0.9150390625, "sticky8": 0.9150390625}}

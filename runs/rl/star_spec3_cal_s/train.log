@@ -1,0 +1,12 @@
+[star_spec3_cal_s] starting from runs/rl/star_spec3_s/params_best.pkl
+[star_spec3_cal_s] PPO on star: 4096 envs, 30,000,000 steps, devices [CudaDevice(id=0)]
+[star_spec3_cal_s]     3.4 min  step            0  EVAL catch  88.5%  reach  93.3%
+[star_spec3_cal_s]     9.3 min  step    2,621,440  train catch  63.0%  reach  76.0%
+[star_spec3_cal_s]    13.9 min  step    5,242,880  train catch  76.0%  reach  90.0%
+[star_spec3_cal_s]    19.1 min  step    6,553,600  EVAL catch  87.2%  reach  92.8%
+[star_spec3_cal_s]    22.8 min  step    7,864,320  train catch  57.0%  reach  80.0%
+[star_spec3_cal_s]    27.5 min  step   10,485,760  train catch  78.0%  reach  95.0%
+[star_spec3_cal_s]    32.2 min  step   13,107,200  train catch  77.0%  reach  96.0%
+[star_spec3_cal_s]    32.8 min  step   13,107,200  EVAL catch  86.6%  reach  92.3%
+EXIT 143
+STOPPED by hand at 13M: training under calib 0.33 adds nothing over the zero-shot gain (88.5 -> 87.2 -> 86.6%)

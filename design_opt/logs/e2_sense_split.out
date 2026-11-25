@@ -1,0 +1,3 @@
+[true_spin] catch  68.8% | sticky cup: within 6 cm  88.5%  within 8 cm  94.5%  ever inside  75.6%  | miss >15 cm  0.8%   [466s]
+[true_state] catch  77.0% | sticky cup: within 6 cm  94.5%  within 8 cm  97.4%  ever inside  90.7%  | miss >15 cm  0.1%   [471s]
+{"true_spin": {"catch": 0.6884765625, "sticky6": 0.884765625, "sticky8": 0.9453125}, "true_state": {"catch": 0.76953125, "sticky6": 0.9453125, "sticky8": 0.9736328125}}

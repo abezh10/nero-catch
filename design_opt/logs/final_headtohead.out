@@ -1,0 +1,17 @@
+== FINAL star round-3 cup + round-3 specialist
+[cam    ] catch  86.3% | sticky cup: within 6 cm  90.7%  within 8 cm  90.7%  ever inside  90.9%  | miss >15 cm  6.1%   [947s]
+{"cam": {"catch": 0.86328125, "sticky6": 0.9072265625, "sticky8": 0.9072265625}}
+== BASELINE e2 + e2_60m_s
+[cam    ] catch  68.4% | sticky cup: within 6 cm  86.0%  within 8 cm  93.6%  ever inside  73.6%  | miss >15 cm  1.1%   [927s]
+{"cam": {"catch": 0.68408203125, "sticky6": 0.8603515625, "sticky8": 0.93603515625}}
+final_round3 throw 1: CAUGHT
+final_round3 throw 2: missed
+final_round3 throw 3: CAUGHT
+final_round3 throw 4: CAUGHT
+final_round3 throw 5: missed
+final_round3 throw 6: CAUGHT
+final_round3 throw 7: missed
+final_round3 throw 8: CAUGHT
+final_round3 throw 9: missed
+final_round3 throw 10: CAUGHT
+wrote runs/star_search/final_reel.mp4 (39 s) policy best: step 17,694,720 (eval 86.6%)

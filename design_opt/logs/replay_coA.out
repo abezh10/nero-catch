@@ -1,0 +1,7 @@
+[coA] usable 2041/2048  train 1000  holdout 1041 | start rigidE2_2: replay 63.0% (fitness 0.621)
+[coA] gen  0  best-in-gen 0.380  overall 0.621 (replay 63.0%)  sigma 0.111  53s
+[coA] gen  1  best-in-gen 0.414  overall 0.621 (replay 63.0%)  sigma 0.104  59s
+[coA] gen  2  best-in-gen 0.545  overall 0.621 (replay 63.0%)  sigma 0.104  65s
+[coA] gen  3  best-in-gen 0.367  overall 0.621 (replay 63.0%)  sigma 0.102  70s
+[coA] gen  4  best-in-gen 0.499  overall 0.621 (replay 63.0%)  sigma 0.097  61s
+[coA] gen  5  best-in-gen 0.532  overall 0.621 (replay 63.0%)  sigma 0.100  47s

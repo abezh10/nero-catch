@@ -1,0 +1,4 @@
+policy best: step 23,592,960 (eval 85.6%)
+sigma 0.00: catch mean  83.6%  min  83.6%  per copy [84]
+sigma 0.02: catch mean  81.6%  min  79.7%  per copy [81, 82, 80, 83, 81, 82, 80, 84]
+sigma 0.05: catch mean  81.7%  min  78.9%  per copy [83, 84, 81, 79, 83, 82, 82, 80]

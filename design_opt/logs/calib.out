@@ -1,0 +1,6 @@
+== calib 0
+[cam    ] catch  72.9% | sticky cup: within 6 cm  89.0%  within 8 cm  94.6%  ever inside  79.2%  | miss >15 cm  0.9%   [472s]
+{"cam": {"catch": 0.728515625, "sticky6": 0.8896484375, "sticky8": 0.9462890625}}
+== calib 0.33
+[cam    ] catch  70.7% | sticky cup: within 6 cm  88.5%  within 8 cm  94.3%  ever inside  78.1%  | miss >15 cm  0.9%   [480s]
+{"cam": {"catch": 0.70703125, "sticky6": 0.884765625, "sticky8": 0.943359375}}

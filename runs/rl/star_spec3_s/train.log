@@ -1,0 +1,20 @@
+[star_spec3_s] starting from runs/rl/star_sc3_s/params_best.pkl
+[star_spec3_s] PPO on star: 4096 envs, 60,000,000 steps, devices [CudaDevice(id=0)]
+[star_spec3_s]     3.4 min  step            0  EVAL catch  85.9%  reach  89.9%
+[star_spec3_s]     9.3 min  step    2,621,440  train catch  65.0%  reach  78.0%
+[star_spec3_s]    13.9 min  step    5,242,880  train catch  77.0%  reach  94.0%
+[star_spec3_s]    17.7 min  step    5,898,240  EVAL catch  85.4%  reach  91.0%
+[star_spec3_s]    22.0 min  step    7,864,320  train catch  70.0%  reach  86.0%
+[star_spec3_s]    26.6 min  step   10,485,760  train catch  84.0%  reach  97.0%
+[star_spec3_s]    29.5 min  step   11,796,480  EVAL catch  85.4%  reach  90.1%
+[star_spec3_s]    31.8 min  step   13,107,200  train catch  75.0%  reach  90.0%
+[star_spec3_s]    36.5 min  step   15,728,640  train catch  88.0%  reach  98.0%
+[star_spec3_s]    40.5 min  step   17,694,720  EVAL catch  86.6%  reach  91.1%
+[star_spec3_s]    41.7 min  step   18,350,080  train catch  79.0%  reach  89.0%
+[star_spec3_s]    46.4 min  step   20,971,520  train catch  89.0%  reach  97.0%
+[star_spec3_s]    51.0 min  step   23,592,960  train catch  84.0%  reach  94.0%
+[star_spec3_s]    51.6 min  step   23,592,960  EVAL catch  85.1%  reach  90.4%
+[star_spec3_s]    56.3 min  step   26,214,400  train catch  89.0%  reach  98.0%
+[star_spec3_s]    60.9 min  step   28,835,840  train catch  88.0%  reach  94.0%
+[star_spec3_s]    62.7 min  step   29,491,200  EVAL catch  86.1%  reach  89.7%
+EXIT 143
