@@ -116,7 +116,7 @@ class CatchCamMJX(CatchMJX):
                  arm: str = "fit", obs: str = "v1", sense: str = "cam", dpow: float = 1.0, priv: bool = False, contact: str = "soft",
                  tracker: str = "ekf6", spin_model: str = "const", fps: float = FPS,
                  shape_amp: float = 0.0, shape_zero_frac: float = 0.2, shape_coef=None,
-                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, cushion: float = 0.0, calib: float = 1.0, **kw):
+                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, cushion: float = 0.0, calib: float = 1.0, hold_r: float = 0.035, **kw):
         super().__init__(catcher, randomize=True, **kw)
         if mass_range is None:   # catcher + mounting hardware, per design (v3: printed part 120 g + bolts)
             mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140), "h1": (0.140, 0.165), "h1c": (0.140, 0.165), "e2": (0.120, 0.165)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%; h1/h1c: hood optimizer winner hoodB_2, est. 142 g + 10 g, +-8% (h1c = same part, 12x16 collision grid, ~2x faster MJX); e2: round-2 rigid winner rigidE2_2, 119 g calibrated / ~150 g solid print + 8 g
@@ -156,6 +156,7 @@ class CatchCamMJX(CatchMJX):
         self.dpow = dpow    # mixed difficulty: d = U**dpow (< 1 skews training toward realistic throws)
         self.cushion = float(cushion)  # reward for matching the ball's velocity while it is at/in the cup (soft catch)
         self.calib = float(calib)   # scale on camera calibration errors (pose/focal/timing); 1 = checkerboard + arm-target
+        self.hold_r = float(hold_r)  # non-star catchers: held = ball within hold_r of cup_center (+ moving with it)
         self.sense = sense  # "cam" = tracker estimate (real); "perfect" = true ball state (ceiling analysis only)
         self.priv = priv    # True: obs = {"state": policy obs, "privileged_state": policy obs + true state for the critic}
         self.obs_ver = obs  # "v1": original 48-dim layout; "v2": no release time, + tracker lock/uncertainty, action history
@@ -582,7 +583,7 @@ class CatchCamMJX(CatchMJX):
             held = in_cup & (jp.linalg.norm(bv - cup_v) < 0.4)
         else:
             in_cup = dist < 0.06
-            held = (dist < 0.035) & (jp.linalg.norm(bv - cup_v) < 0.4)
+            held = (dist < self.hold_r) & (jp.linalg.norm(bv - cup_v) < 0.4)
         hold = jp.where(held, info["c_hold"] + 1, 0)
         info["c_hold"] = hold
 
