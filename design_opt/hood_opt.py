@@ -143,6 +143,7 @@ def main():
     ap.add_argument("--tilts", type=float, nargs="*", default=[0, 15, 30, 45, 60])
     ap.add_argument("--lip0", type=float, default=0.0, help="starting lip depth (mm)")
     ap.add_argument("--lipfrac0", type=float, default=0.9, help="starting lip height (0 floor .. 1 sill)")
+    ap.add_argument("--freeze", nargs="*", default=[], help="knobs held at the start value (e.g. opening_sill_at g_open)")
     ap.add_argument("--resume", action="store_true", help="replay design_opt/logs/hood_<run>.jsonl and continue")
     a = ap.parse_args()
     if a.start.startswith("top:"):
@@ -152,7 +153,14 @@ def main():
     u0 = from_params(p0)
     u0[KEYS.index("lip_depth")] = (a.lip0 - LO[KEYS.index("lip_depth")]) / (HI - LO)[KEYS.index("lip_depth")]
     u0[KEYS.index("lip_frac")] = a.lipfrac0
-    es = CMA(np.clip(u0, 0, 1), a.sigma, a.lam, a.seed)
+    u0 = np.clip(u0, 0, 1)
+    free = [i for i, k in enumerate(KEYS) if k not in a.freeze]
+    assert all(k in KEYS for k in a.freeze), f"unknown knob in --freeze: {a.freeze}"
+
+    def full(xr):                      # CMA searches the free knobs only; frozen ones stay at the start value
+        x = u0.copy(); x[free] = xr
+        return x
+    es = CMA(u0[free], a.sigma, a.lam, a.seed)
     kw = dict(errs=tuple(a.errs), tilts=tuple(a.tilts))
     log = HERE / "logs" / f"hood_{a.run}.jsonl"; log.parent.mkdir(exist_ok=True)
     best, g0 = None, 0
@@ -163,11 +171,11 @@ def main():
         for o in rows:
             by_gen.setdefault(o["gen"], []).append(o)
         while len(by_gen.get(g0, [])) == a.lam:
-            X = es.ask(); out = by_gen[g0]
+            Xr = es.ask(); X = [full(x) for x in Xr]; out = by_gen[g0]
             drift = max(np.abs(np.clip(x, 0, 1) - np.array(o["u"])).max() for o, x in zip(out, X))
             if drift > 1e-6:
                 raise SystemExit(f"resume: gen {g0} replay does not match the log (max diff {drift:.2e}); wrong seed/lam/start?")
-            es.tell(X, np.array([-o["f"] + 0.5 * np.sum((x - np.clip(x, 0, 1)) ** 2) for o, x in zip(out, X)]))
+            es.tell(Xr, np.array([-o["f"] + 0.5 * np.sum((x - np.clip(x, 0, 1)) ** 2) for o, x in zip(out, X)]))
             for o in out:
                 if best is None or o["f"] > best["f"]:
                     best = o
@@ -178,10 +186,10 @@ def main():
     with Pool(a.workers) as pool, open(log, "a") as fh:
         for g in range(g0, a.gens):
             t = time.time()
-            X = es.ask()
+            Xr = es.ask(); X = [full(x) for x in Xr]
             out = pool.map(_eval, [(np.clip(x, 0, 1), f"{a.run}_g{g}_{i}", kw) for i, x in enumerate(X)])
             f = np.array([-o["f"] + 0.5 * np.sum((x - np.clip(x, 0, 1)) ** 2) for o, x in zip(out, X)])
-            es.tell(X, f)
+            es.tell(Xr, f)
             for o in out:
                 o["gen"] = g; fh.write(json.dumps(o) + "\n")
                 if best is None or o["f"] > best["f"]:

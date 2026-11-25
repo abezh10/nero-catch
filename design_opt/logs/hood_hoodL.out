@@ -1,1 +1,3 @@
 [hoodL] gen  0  best-in-gen 0.278  overall 0.278 (catch 0.278, 118 g)  invalid 0/12  sigma 0.183  208s
+[hoodL] gen  1  best-in-gen 0.262  overall 0.278 (catch 0.278, 118 g)  invalid 0/12  sigma 0.176  218s
+[hoodL] gen  2  best-in-gen 0.371  overall 0.371 (catch 0.389, 148 g)  invalid 0/12  sigma 0.171  237s

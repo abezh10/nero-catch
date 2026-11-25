@@ -1,0 +1,4 @@
+[h1c_stereo_ft_s] starting from runs/rl/v2t_stereo_v2c_s_r/params_best.pkl
+[h1c_stereo_ft_s] PPO on h1c: 4096 envs, 150,000,000 steps, devices [CudaDevice(id=0)]
+[h1c_stereo_ft_s]     5.3 min  step            0  EVAL catch  14.3%  reach  29.3%
+[h1c_stereo_ft_s]    10.5 min  step    2,621,440  train catch   6.0%  reach  34.0%
