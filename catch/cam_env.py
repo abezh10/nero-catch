@@ -69,28 +69,49 @@ def _drag(v, c):
     return G - c * jp.linalg.norm(v) * v
 
 
-def ballistic(x, dt, c, n=4):
-    p, v = x[:3], x[3:]
+def ballistic(x, dt, c, n=4, magnus=False):
+    """Propagate the tracker state. 6-state x = (p, v). 9-state x = (p, v, e) with either
+    e = a constant extra acceleration (the spin push, magnus=False), or
+    e = s, a spin vector (1/s) giving the Magnus acceleration s x v, which turns with the ball's velocity (magnus=True)."""
+    p, v = x[:3], x[3:6]
+    e = x[6:9] if x.shape[0] == 9 else jp.zeros(3)
     h = dt / n
     for _ in range(n):
-        a = _drag(v, c)
+        a = _drag(v, c) + (jp.cross(e, v) if magnus else e)
         p = p + v * h + 0.5 * a * h * h
         v = v + a * h
-    return jp.concatenate([p, v])
+    return jp.concatenate([p, v, x[6:]])
 
 
-def ekf_predict(x, P, dt, c):
-    F = jp.eye(6).at[:3, 3:].set(jp.eye(3) * dt)
-    q = SIGMA_A ** 2
-    Q = jp.kron(jp.array([[dt ** 4 / 4, dt ** 3 / 2], [dt ** 3 / 2, dt ** 2]]), jp.eye(3)) * q
-    return ballistic(x, dt, c), F @ P @ F.T + Q
+SIGMA_A_SPIN = 0.5      # 9-state tracker: remaining unmodelled acceleration (drag error) once spin is a state, m/s^2
+SIGMA_AW = 0.4          # 9-state tracker: how fast the spin push may drift (random walk), m/s^2 per sqrt(s)
+A_SIDE_PRIOR = 0.35     # 9-state tracker: prior std of the spin push per axis, m/s^2
+SPIN_S = 0.06           # "magnus" spin physics: std of the spin vector s per axis (1/s); |s x v| ~ 0.5 m/s^2 at 6 m/s
+SIGMA_SW = 0.02         # magnus tracker: spin-vector random walk, 1/s per sqrt(s)
+S_PRIOR = 0.07          # magnus tracker: prior std of the spin vector per axis, 1/s
+
+
+def ekf_predict(x, P, dt, c, magnus=False):
+    n = x.shape[0]
+    if n == 9 and magnus:                       # nonlinear (s x v): linearise the propagation numerically
+        F = jax.jacfwd(lambda xx: ballistic(xx, dt, c, magnus=True))(x)
+    else:
+        F = jp.eye(n).at[:3, 3:6].set(jp.eye(3) * dt)
+        if n == 9:
+            F = F.at[:3, 6:9].set(jp.eye(3) * dt ** 2 / 2).at[3:6, 6:9].set(jp.eye(3) * dt)
+    q = SIGMA_A_SPIN ** 2 if n == 9 else SIGMA_A ** 2
+    Q = jp.zeros((n, n)).at[:6, :6].set(jp.kron(jp.array([[dt ** 4 / 4, dt ** 3 / 2], [dt ** 3 / 2, dt ** 2]]), jp.eye(3)) * q)
+    if n == 9:
+        Q = Q.at[6:9, 6:9].set(jp.eye(3) * (SIGMA_SW if magnus else SIGMA_AW) ** 2 * dt)
+    return ballistic(x, dt, c, magnus=magnus), F @ P @ F.T + Q
 
 
 class CatchCamMJX(CatchMJX):
     def __init__(self, catcher: str = "v2t", mass_range=None, cam_pos=CAM_POS,
                  cam_az=CAM_AZ, cam_el=CAM_EL, cam_roll=CAM_ROLL, randomize: bool = True,
                  difficulty: str = "full", obs_lag: float = 0.0, incup_latch: bool = False, n_cams: int = 1,
-                 arm: str = "fit", obs: str = "v1", dpow: float = 1.0, priv: bool = False, contact: str = "soft", **kw):
+                 arm: str = "fit", obs: str = "v1", dpow: float = 1.0, priv: bool = False, contact: str = "soft",
+                 tracker: str = "ekf6", spin_model: str = "const", **kw):
         super().__init__(catcher, randomize=True, **kw)
         if mass_range is None:   # catcher + mounting hardware, per design (v3: printed part 120 g + bolts)
             mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140), "h1": (0.140, 0.165), "h1c": (0.140, 0.165), "e2": (0.120, 0.165)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%; h1/h1c: hood optimizer winner hoodB_2, est. 142 g + 10 g, +-8% (h1c = same part, 12x16 collision grid, ~2x faster MJX); e2: round-2 rigid winner rigidE2_2, 119 g calibrated / ~150 g solid print + 8 g
@@ -99,6 +120,10 @@ class CatchCamMJX(CatchMJX):
         self.ball_geom = int(m.geom("ball").id)
         self.m_cup0 = float(m.body_mass[self.cup_body])
         self.I_cup0 = jp.array(m.body_inertia[self.cup_body])
+        self.tracker = tracker    # "ekf6": position + velocity; "spin": + the spin push estimated from the path's curve
+        self.nx = 9 if tracker in ("spin", "magnus") else 6
+        self.mag = tracker == "magnus"
+        self.spin_model = spin_model   # ball physics: "const" = constant side push; "magnus" = s x v (turns with the ball)
         self.dpow = dpow    # mixed difficulty: d = U**dpow (< 1 skews training toward realistic throws)
         self.priv = priv    # True: obs = {"state": policy obs, "privileged_state": policy obs + true state for the critic}
         self.obs_ver = obs  # "v1": original 48-dim layout; "v2": no release time, + tracker lock/uncertainty, action history
@@ -150,8 +175,24 @@ class CatchCamMJX(CatchMJX):
     # ------------------------------------------------------------------ camera + tracker
     def _ball_now(self, info, t):
         """Tracker estimate predicted forward to time t."""
-        x = ballistic(info["c_x"], t - info["c_tx"], self.c_nom)
-        return x[:3], x[3:]
+        x = ballistic(info["c_x"], t - info["c_tx"], self.c_nom, magnus=self.mag)
+        return x[:3], x[3:6]
+
+    def _a_side(self, info):
+        """Tracker's estimate of the spin push now (zero for the 6-state tracker)."""
+        if self.nx == 6:
+            return jp.zeros(3)
+        if self.mag:
+            return jp.cross(info["c_x"][6:9], info["c_x"][3:6])
+        return info["c_x"][6:9]
+
+    def _predict_acc(self, p, v, c, acc):
+        """Like _predict, with a constant acceleration acc instead of gravity (gravity + estimated spin push)."""
+        ts = jp.linspace(0.0, 1.6, 64)
+        P = p[None] + v[None] * ts[:, None] + 0.5 * acc[None] * ts[:, None] ** 2
+        d = jp.linalg.norm(P - c[None], axis=1)
+        i = jp.argmin(d)
+        return P[i], ts[i], v + acc * ts[i], d[i]
 
     def _camera(self, info, t_now, cup_c):
         info = dict(info)
@@ -209,11 +250,11 @@ class CatchCamMJX(CatchMJX):
         # frames from a slower camera can arrive after newer frames from the other one (out of sequence):
         # keep the filter at the newest time and compare the frame against the state propagated BACK to its time
         t_new = jp.maximum(t_hat, tx)
-        h = lambda xx: project(ballistic(xx, t_hat - t_new, self.c_nom)[:3], *cam_b, BALL_R)[0]
-        xp, Pp = ekf_predict(x, P, t_new - tx, self.c_nom)
+        h = lambda xx: project(ballistic(xx, t_hat - t_new, self.c_nom, magnus=self.mag)[:3], *cam_b, BALL_R)[0]
+        xp, Pp = ekf_predict(x, P, t_new - tx, self.c_nom, magnus=self.mag)
         # expected motion blur from the tracker's own prediction -> inflate the detector noise it assumes
         # ... and for timestamp uncertainty: a fast-moving ball in the image turns a few ms into many pixels
-        speed_b = jp.linalg.norm(h(ballistic(xp, 1e-3, self.c_nom))[:2] - h(xp)[:2]) * 1e3   # px/s
+        speed_b = jp.linalg.norm(h(ballistic(xp, 1e-3, self.c_nom, magnus=self.mag))[:2] - h(xp)[:2]) * 1e3   # px/s
         blur_b = speed_b * cam["c_exp"]
         sp_f = jp.sqrt((SIG_PX_F + 0.15 * blur_b) ** 2 + (speed_b * SIG_T) ** 2)
         sr_f = SIG_R_F + 0.10 * blur_b
@@ -224,7 +265,7 @@ class CatchCamMJX(CatchMJX):
         y = meas - h(xp)
         nis = y @ Si @ y
         K = Pp @ Hm.T @ Si
-        IKH = jp.eye(6) - K @ Hm
+        IKH = jp.eye(self.nx) - K @ Hm
         xu = xp + K @ y
         Pu = IKH @ Pp @ IKH.T + K @ Rn @ K.T
         Pu = 0.5 * (Pu + Pu.T)
@@ -237,9 +278,12 @@ class CatchCamMJX(CatchMJX):
         v_init = V_MEAN + G * t_hat
         sp = z * SIG_PX_F / cam_b[2]
         Pc = jp.diag(jp.array([sp ** 2, sp ** 2, (z * SIG_R_F / jp.maximum(meas[2], 2.0)) ** 2]))
-        P_init = jp.zeros((6, 6)).at[:3, :3].set(cam_b[1] @ Pc @ cam_b[1].T).at[3:, 3:].set(
+        P_init = jp.zeros((self.nx, self.nx)).at[:3, :3].set(cam_b[1] @ Pc @ cam_b[1].T).at[3:6, 3:6].set(
             jp.diag(jp.array([1.5, 0.8, 2.0]) ** 2))
         x_init = jp.concatenate([p_init, v_init])
+        if self.nx == 9:
+            P_init = P_init.at[6:9, 6:9].set(jp.eye(3) * (S_PRIOR if self.mag else A_SIDE_PRIOR) ** 2)
+            x_init = jp.concatenate([x_init, jp.zeros(3)])
 
         # is this detection clearly outside the catcher? (catcher position is known from the arm's kinematics)
         uvr_cup, z_cup = project(cup_c, *cam_b, BALL_R)
@@ -296,7 +340,7 @@ class CatchCamMJX(CatchMJX):
         if self.incup_latch:
             bp = jp.where(info["c_incup"], c, bp)
             bv = jp.where(info["c_incup"], info["c_cupv"], bv)
-        P, t, vP, miss = self._predict(bp, bv, c)
+        P, t, vP, miss = self._predict_acc(bp, bv, c, G + self._a_side(info))
         k1, k2 = jax.random.split(info["c_noise_key"])
         q = data.qpos[:7] + jax.random.normal(k1, (7,)) * 0.002
         qd = data.qvel[:7] + jax.random.normal(k2, (7,)) * 0.03
@@ -307,7 +351,7 @@ class CatchCamMJX(CatchMJX):
         # the ball estimate, and give it recent actions so it can sense the arm's lag.
         lock = info["c_init"].astype(jp.float32)
         t_lock = jp.where(info["c_init"], data.time - info["c_tinit"], 0.0)
-        sd = jp.sqrt(jp.clip(jp.diag(info["c_P"]), 0.0, 100.0))
+        sd = jp.sqrt(jp.clip(jp.diag(info["c_P"])[:6], 0.0, 100.0))
         sd = jp.concatenate([jp.minimum(sd[:3], 1.0) * 10, jp.minimum(sd[3:], 10.0)])
         age = jp.minimum(data.time - info["c_tx"], 1.0) * lock
         return jp.concatenate([q, qd * 0.2, info["c_target"], c, z, x, bp - c, bv * 0.2, bp,
@@ -364,7 +408,7 @@ class CatchCamMJX(CatchMJX):
         v0 = (pt - p0 - 0.5 * G * T ** 2) / T
         v0 = v0 + c_drag * jp.linalg.norm(v0) * v0 * T / 2
         d = U(kd[9], 0.0, 1.0) ** self.dpow if self.mixed else jp.array(1.0 if self.fixed_d is None else self.fixed_d)
-        spin = jax.random.normal(kd[1], (3,)) * 0.3 * d
+        spin = jax.random.normal(kd[1], (3,)) * (SPIN_S if self.spin_model == "magnus" else 0.3) * d
 
         info = {"c_mc": U(kd[2], *self.mass_range), "c_mb": mb, "c_diff": d,
                 "c_kp": 1 + d * U(kd[3], -0.25, 0.25, (7,)), "c_kv": 1 + d * U(kd[4], -0.3, 0.4, (7,)),
@@ -387,7 +431,7 @@ class CatchCamMJX(CatchMJX):
         ball = jp.concatenate([data.qpos[self.adr:self.adr + 3], data.qvel[self.vadr:self.vadr + 3]])
         info.update({
             "c_rball": BALL_R + d * U(jax.random.fold_in(k_dr, 99), -0.0008, 0.0008), "c_cam_key": k_cam2, "c_last_n": jp.full((self.n_cams,), -1, jp.int32),
-            "c_x": jp.concatenate([P_MEAN, V_MEAN]), "c_P": jp.eye(6), "c_tx": jp.array(0.0),
+            "c_x": jp.concatenate([P_MEAN, V_MEAN, jp.zeros(self.nx - 6)]), "c_P": jp.eye(self.nx), "c_tx": jp.array(0.0),
             "c_init": jp.array(False), "c_nrej": jp.array(0, jp.int32), "c_tinit": jp.array(0.0),
             "c_hist": jp.tile(ball, (H, 1)), "c_dbg": jp.zeros(11),
             "c_incup": jp.array(False), "c_cupv": jp.zeros(3), "c_away": jp.array(False),
@@ -416,7 +460,7 @@ class CatchCamMJX(CatchMJX):
             data, tf = carry
             tf = tf + alpha * (target - tf)          # the arm controller's command smoothing
             v = data.qvel[self.vadr:self.vadr + 3]
-            f = mb * (-c_drag * jp.linalg.norm(v) * v + spin)
+            f = mb * (-c_drag * jp.linalg.norm(v) * v + (jp.cross(spin, v) if self.spin_model == "magnus" else spin))
             data = data.replace(ctrl=tf, xfrc_applied=data.xfrc_applied.at[self.ball_body, :3].set(f))
             return (mjx.step(mx, data), tf), None
 

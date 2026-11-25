@@ -17,10 +17,13 @@ import catch.cam_env as ce  # noqa: E402
 from watch_policy import load_policy, newest_params  # noqa: E402
 
 STEPS = 260
+TRACKER = "ekf6"
+SPIN_MODEL = "const"
 
 
-def make_env(catcher, cams=2, difficulty="full", lat=None, noise=True, fix=()):
-    env = ce.CatchCamMJX(catcher, difficulty=difficulty, n_cams=cams, incup_latch=True, arm="fit", obs="v2", contact="stiff")
+def make_env(catcher, cams=2, difficulty="full", lat=None, noise=True, fix=(), tracker=None, spin_model=None):
+    env = ce.CatchCamMJX(catcher, difficulty=difficulty, n_cams=cams, incup_latch=True, arm="fit", obs="v2", contact="stiff",
+                         tracker=tracker or TRACKER, spin_model=spin_model or SPIN_MODEL)
     orig = env._sample_cam
 
     def sample(*args, **kw):
@@ -70,7 +73,7 @@ def run(env, policy, n, seed, trace):
                 bp, bv = d.qpos[env.adr:env.adr + 3], d.qvel[env.vadr:env.vadr + 3]
                 ep, ev = env._ball_now(st2.info, d.time)
                 Pt, tt, _, _ = env._predict(bp, bv, cup)            # true predicted closest point to the catcher
-                Pe, te, _, _ = env._predict(ep, ev, cup)            # tracker's prediction
+                Pe, te, _, _ = env._predict_acc(ep, ev, cup, ce.G + env._a_side(st2.info))   # tracker's prediction
                 out = out + (jp.linalg.norm(bp - cup), jp.linalg.norm(Pe - Pt), tt, st2.info["c_init"].astype(jp.float32),
                              alive.astype(jp.float32))
             return (st2, alive & (st2.done < 0.5)), out
@@ -117,7 +120,12 @@ def main():
     ap.add_argument("--run", default="e2_stereo_ft_s"); ap.add_argument("--catcher", default="e2")
     ap.add_argument("--n", type=int, default=2048); ap.add_argument("--seed", type=int, default=1234)
     ap.add_argument("--only", default=None, help="comma-separated condition names")
+    ap.add_argument("--tracker", default="ekf6", choices=["ekf6", "spin", "magnus"])
+    ap.add_argument("--spin_model", default="const", choices=["const", "magnus"])
+    ap.add_argument("--tag", default="", help="suffix for the output file (diagnose<tag>.json)")
     a = ap.parse_args()
+    global TRACKER, SPIN_MODEL
+    TRACKER, SPIN_MODEL = a.tracker, a.spin_model
     path, label = newest_params(ROOT / "runs/rl" / a.run, "best")
     env0 = make_env(a.catcher)
     policy = load_policy(path, env0.observation_size, env0.action_size)
@@ -141,7 +149,7 @@ def main():
              ("all_but_fps", "arm + calib + ball fixed, perfect detector, latency 20 ms, 30 fps", dict(fix=("arm", "calib", "ball"), noise=False, lat=0.02), 30.0)]
     if a.only:
         keep = set(a.only.split(",")); conds = [c for c in conds if c[0] in keep]
-    out_f = ROOT / "runs/rl" / a.run / "diagnose.json"
+    out_f = ROOT / "runs/rl" / a.run / f"diagnose{a.tag}.json"
     results = json.loads(out_f.read_text()) if out_f.exists() else {}
     results["_policy"] = label
     for name, desc, kw, fps in conds:
