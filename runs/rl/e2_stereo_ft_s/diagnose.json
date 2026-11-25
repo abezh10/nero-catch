@@ -1,0 +1,161 @@
+{
+ "_policy": "best: step 52,428,800 (eval 43.0%)",
+ "base": {
+  "desc": "full realism: 2 cams, 30 fps, latency 50-130 ms (as trained)",
+  "caught": 0.4296875,
+  "reached": 0.61865234375,
+  "breakdown": {
+   "n": 2048,
+   "caught": 0.4296875,
+   "bounced_out": 0.18896484375,
+   "missed": 0.38134765625,
+   "missed_closest_mm_quartiles": [
+    72.18724822998047,
+    92.66136932373047,
+    145.32057189941406
+   ],
+   "missed_closest_mm_hist": {
+    "60-100": 0.5531370038412292,
+    "100-200": 0.2740076824583867,
+    "200-400": 0.13060179257362356,
+    "400-10000": 0.04225352112676056
+   },
+   "tracker_impact_err_mm_median_by_time_before_arrival": {
+    "caught": {
+     "0.40s": 101.2359390258789,
+     "0.30s": 77.41098022460938,
+     "0.20s": 49.186485290527344,
+     "0.10s": 31.874000549316406
+    },
+    "bounced_out": {
+     "0.40s": 115.74760437011719,
+     "0.30s": 80.99195861816406,
+     "0.20s": 54.721439361572266,
+     "0.10s": 38.19154357910156
+    },
+    "missed": {
+     "0.40s": 149.42584228515625,
+     "0.30s": 125.84134674072266,
+     "0.20s": 101.96524810791016,
+     "0.10s": 66.20162963867188
+    }
+   },
+   "never_locked": 0.0,
+   "lock_time_s_median": 0.09
+  }
+ },
+ "cam1": {
+  "desc": "1 camera, 30 fps",
+  "caught": 0.16455078125,
+  "reached": 0.267578125
+ },
+ "fps60": {
+  "desc": "2 cams, 60 fps",
+  "caught": 0.42236328125,
+  "reached": 0.6220703125
+ },
+ "cam1_fps60": {
+  "desc": "1 camera, 60 fps",
+  "caught": 0.18701171875,
+  "reached": 0.28662109375
+ },
+ "fps120": {
+  "desc": "2 cams, 120 fps",
+  "caught": 0.46435546875,
+  "reached": 0.642578125
+ },
+ "lat50": {
+  "desc": "2 cams, 30 fps, latency fixed at 50 ms",
+  "caught": 0.47314453125,
+  "reached": 0.6484375
+ },
+ "lat20": {
+  "desc": "2 cams, 30 fps, latency fixed at 20 ms",
+  "caught": 0.5009765625,
+  "reached": 0.6728515625
+ },
+ "fps60_lat20": {
+  "desc": "2 cams, 60 fps, latency 20 ms",
+  "caught": 0.51025390625,
+  "reached": 0.69921875
+ },
+ "noise0": {
+  "desc": "2 cams, 30 fps, perfect detector (no pixel noise/dropouts/outliers)",
+  "caught": 0.48974609375,
+  "reached": 0.69189453125
+ },
+ "ideal": {
+  "desc": "difficulty 0: ideal sensing + nominal arm",
+  "caught": 0.94482421875,
+  "reached": 0.986328125,
+  "breakdown": {
+   "n": 2048,
+   "caught": 0.94482421875,
+   "bounced_out": 0.04150390625,
+   "missed": 0.013671875,
+   "missed_closest_mm_quartiles": [
+    66.76717758178711,
+    73.73843383789062,
+    79.70074462890625
+   ],
+   "missed_closest_mm_hist": {
+    "60-100": 0.8928571428571429,
+    "100-200": 0.07142857142857142,
+    "200-400": 0.03571428571428571,
+    "400-10000": 0.0
+   },
+   "tracker_impact_err_mm_median_by_time_before_arrival": {
+    "caught": {
+     "0.40s": 26.105066299438477,
+     "0.30s": 13.41650390625,
+     "0.20s": 8.146723747253418,
+     "0.10s": 5.4921112060546875
+    },
+    "bounced_out": {
+     "0.40s": 27.539966583251953,
+     "0.30s": 15.334527969360352,
+     "0.20s": 7.9343671798706055,
+     "0.10s": 6.001034736633301
+    },
+    "missed": {
+     "0.40s": 44.9201774597168,
+     "0.30s": 26.915184020996094,
+     "0.20s": 13.38658332824707,
+     "0.10s": 11.52259635925293
+    }
+   },
+   "never_locked": 0.0,
+   "lock_time_s_median": 0.05
+  }
+ },
+ "arm_nominal": {
+  "desc": "full realism, but the arm exactly as measured (no servo/delay/speed variation)",
+  "caught": 0.4375,
+  "reached": 0.61962890625
+ },
+ "calib_perfect": {
+  "desc": "full realism, but camera calibration and latency known exactly",
+  "caught": 0.474609375,
+  "reached": 0.65673828125
+ },
+ "ball_nominal": {
+  "desc": "full realism, but no spin and drag as the tracker assumes",
+  "caught": 0.68701171875,
+  "reached": 0.8359375
+ },
+ "all_but_fps": {
+  "desc": "arm + calib + ball fixed, perfect detector, latency 20 ms, 30 fps",
+  "caught": 0.86279296875,
+  "reached": 0.9560546875
+ },
+ "spin0": {
+  "desc": "full realism, but no spin/side force",
+  "caught": 0.7236328125,
+  "reached": 0.8486328125
+ },
+ "drag_nominal": {
+  "desc": "full realism, but drag as the tracker assumes",
+  "caught": 0.4169921875,
+  "reached": 0.6005859375
+ }
+}

@@ -1,0 +1,21 @@
+e2_stereo_ft_s best: step 52,428,800 (eval 43.0%) | 2048 throws per condition
+  base         caught  43.0%  reached  61.9%   full realism: 2 cams, 30 fps, latency 50-130 ms (as trained)   [60s]
+      {"n": 2048, "caught": 0.4296875, "bounced_out": 0.18896484375, "missed": 0.38134765625, "missed_closest_mm_quartiles": [72.18724822998047, 92.66136932373047, 145.32057189941406], "missed_closest_mm_hist": {"60-100": 0.5531370038412292, "100-200": 0.2740076824583867, "200-400": 0.13060179257362356, "400-10000": 0.04225352112676056}, "tracker_impact_err_mm_median_by_time_before_arrival": {"caught": {"0.40s": 101.2359390258789, "0.30s": 77.41098022460938, "0.20s": 49.186485290527344, "0.10s": 31.874000549316406}, "bounced_out": {"0.40s": 115.74760437011719, "0.30s": 80.99195861816406, "0.20s": 54.721439361572266, "0.10s": 38.19154357910156}, "missed": {"0.40s": 149.42584228515625, "0.30s": 125.84134674072266, "0.20s": 101.96524810791016, "0.10s": 66.20162963867188}}, "never_locked": 0.0, "lock_time_s_median": 0.09}
+  cam1         caught  16.5%  reached  26.8%   1 camera, 30 fps   [55s]
+  fps60        caught  42.2%  reached  62.2%   2 cams, 60 fps   [59s]
+  cam1_fps60   caught  18.7%  reached  28.7%   1 camera, 60 fps   [56s]
+  fps120       caught  46.4%  reached  64.3%   2 cams, 120 fps   [61s]
+  lat50        caught  47.3%  reached  64.8%   2 cams, 30 fps, latency fixed at 50 ms   [61s]
+  lat20        caught  50.1%  reached  67.3%   2 cams, 30 fps, latency fixed at 20 ms   [61s]
+  fps60_lat20  caught  51.0%  reached  69.9%   2 cams, 60 fps, latency 20 ms   [60s]
+  noise0       caught  49.0%  reached  69.2%   2 cams, 30 fps, perfect detector (no pixel noise/dropouts/outliers)   [60s]
+  ideal        caught  94.5%  reached  98.6%   difficulty 0: ideal sensing + nominal arm   [61s]
+      {"n": 2048, "caught": 0.94482421875, "bounced_out": 0.04150390625, "missed": 0.013671875, "missed_closest_mm_quartiles": [66.76717758178711, 73.73843383789062, 79.70074462890625], "missed_closest_mm_hist": {"60-100": 0.8928571428571429, "100-200": 0.07142857142857142, "200-400": 0.03571428571428571, "400-10000": 0.0}, "tracker_impact_err_mm_median_by_time_before_arrival": {"caught": {"0.40s": 26.105066299438477, "0.30s": 13.41650390625, "0.20s": 8.146723747253418, "0.10s": 5.4921112060546875}, "bounced_out": {"0.40s": 27.539966583251953, "0.30s": 15.334527969360352, "0.20s": 7.9343671798706055, "0.10s": 6.001034736633301}, "missed": {"0.40s": 44.9201774597168, "0.30s": 26.915184020996094, "0.20s": 13.38658332824707, "0.10s": 11.52259635925293}}, "never_locked": 0.0, "lock_time_s_median": 0.05}
+e2_stereo_ft_s best: step 52,428,800 (eval 43.0%) | 2048 throws per condition
+  arm_nominal  caught  43.8%  reached  62.0%   full realism, but the arm exactly as measured (no servo/delay/speed variation)   [58s]
+  calib_perfect caught  47.5%  reached  65.7%   full realism, but camera calibration and latency known exactly   [59s]
+  ball_nominal caught  68.7%  reached  83.6%   full realism, but no spin and drag as the tracker assumes   [61s]
+  all_but_fps  caught  86.3%  reached  95.6%   arm + calib + ball fixed, perfect detector, latency 20 ms, 30 fps   [61s]
+e2_stereo_ft_s best: step 52,428,800 (eval 43.0%) | 2048 throws per condition
+  spin0        caught  72.4%  reached  84.9%   full realism, but no spin/side force   [58s]
+  drag_nominal caught  41.7%  reached  60.1%   full realism, but drag as the tracker assumes   [60s]
