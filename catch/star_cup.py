@@ -74,6 +74,16 @@ def surface(u, theta, s):
     return jp.stack([r * jp.cos(theta), r * jp.sin(theta), z], axis=-1)
 
 
+def inside(u, X):
+    """Is a ball centre at X (cup frame) inside the cup: above the floor, below the rim at its angle, within the wall?"""
+    R, H, rf = split(u)
+    r = jp.sqrt(X[0] ** 2 + X[1] ** 2); th = jp.arctan2(X[1], X[0])
+    s = (X[2] - Z_FLOOR) / (_per(H, th) - Z_FLOOR)
+    P = surface(u, th, jp.clip(s, 0.0, 1.0))
+    r_wall = jp.sqrt(P[0] ** 2 + P[1] ** 2)
+    return (s >= 0.0) & (s <= 1.0) & (r <= r_wall)
+
+
 def _m2q(m):
     t = jp.trace(m)
     qs = jp.stack([jp.array([1 + t, m[2, 1] - m[1, 2], m[0, 2] - m[2, 0], m[1, 0] - m[0, 1]]),
@@ -96,9 +106,9 @@ def tiles(u):
         f = lambda tt, sv: surface(u, tt, sv)
         P, Tt = jax.jvp(lambda tt: f(tt, s), (t,), (jp.float32(1.0),))
         _, Ts = jax.jvp(lambda sv: f(t, sv), (s,), (jp.float32(1.0),))
-        x = Tt / jp.linalg.norm(Tt)
+        x = -Tt / jp.linalg.norm(Tt)                    # clockwise tangent, so (x, y, n) is right-handed
         y = Ts - (Ts @ x) * x; y = y / jp.linalg.norm(y)
-        n = jp.cross(y, x)                              # inward (ball side) for theta CCW / s up
+        n = jp.cross(x, y)                              # = (Ts x Tt) direction: inward (ball side)
         Rm = jp.stack([x, y, n], axis=1)
         hx = jp.linalg.norm(Tt) * dth / 2 * 1.15 + 0.001
         hy = jp.linalg.norm(Ts) * ds / 2 * 1.10 + 0.001

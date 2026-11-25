@@ -112,7 +112,7 @@ def deform_geoms(geoms, field: Field, eps=1e-4):
         y = jy - (jy @ x) * x; y /= np.linalg.norm(y)
         z = np.cross(x, y)
         if z @ ez < 0:                                      # keep the ball side (cannot flip for a 1-1 map)
-            z = -z
+            z, x = -z, -x                                   # (flip x too: stay right-handed)
         Rn = np.column_stack([x, y, z])
         out.append((name, typ, [hx * sx, hy * sy, ht], F0 - z * ht, mat_to_quat(Rn)))
     return out

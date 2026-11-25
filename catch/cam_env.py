@@ -557,7 +557,13 @@ class CatchCamMJX(CatchMJX):
         info["c_incup"] = (info["c_incup"] & ~info["c_away"]) | (entered & ~info["c_away"])
         info["c_cupv"] = cup_v
         dist = jp.linalg.norm(bp - c)
-        held = (dist < 0.035) & (jp.linalg.norm(bv - cup_v) < 0.4)
+        if self.star:     # general catchers: held = ball centre inside the cup (not just near one rest point)
+            Xc = data.xmat[self.cup_body].T @ (bp - data.xpos[self.cup_body])
+            in_cup = SC.inside(info["c_star"], Xc)
+            held = in_cup & (jp.linalg.norm(bv - cup_v) < 0.4)
+        else:
+            in_cup = dist < 0.06
+            held = (dist < 0.035) & (jp.linalg.norm(bv - cup_v) < 0.4)
         hold = jp.where(held, info["c_hold"] + 1, 0)
         info["c_hold"] = hold
 
@@ -581,8 +587,8 @@ class CatchCamMJX(CatchMJX):
         reward = jp.where(bad, 0.0, reward)
 
         obs = self._obs(data, info)
-        first_reach = (dist < 0.06) & (~info["c_reached"])
-        info["c_reached"] = info["c_reached"] | (dist < 0.06)
+        first_reach = ((dist < 0.06) | in_cup) & (~info["c_reached"])
+        info["c_reached"] = info["c_reached"] | (dist < 0.06) | in_cup
         metrics = {"caught": (hold == 50).astype(jp.float32), "reached": first_reach.astype(jp.float32),
                    "intercept_r": r_intercept, "hold_r": r_hold}
         return state.replace(pipeline_state=data, obs=obs, reward=reward, done=done, metrics=metrics, info=info)

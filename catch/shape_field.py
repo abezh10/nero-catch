@@ -77,7 +77,8 @@ def deform_tiles(coef_mm, pos, quat, size, z_top=Z_TOP):
         x = jx / sx
         y = jy - (jy @ x) * x; y = y / jp.linalg.norm(y)
         z = jp.cross(x, y)
-        z = jp.where(z @ ez < 0, -z, z)
+        flip = z @ ez < 0                     # keep the ball side; flip x too so the frame stays right-handed
+        z = jp.where(flip, -z, z); x = jp.where(flip, -x, x)
         Rn = jp.stack([x, y, z], axis=1)
         return F0 - z * s[2], _m2q(Rn), jp.array([s[0] * sx, s[1] * sy, s[2]])
     return jax.vmap(one)(pos, quat, size)
