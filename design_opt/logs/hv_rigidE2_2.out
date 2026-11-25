@@ -1,0 +1,4 @@
+hv_rigidE2_2 stiff liner=None err 0.0 cm: best 0.90 at tilt 15 aim -20; top-3 mean 0.79; grid mean 0.26
+hv_rigidE2_2 stiff liner=None err 1.5 cm: best 0.63 at tilt 15 aim -20; top-3 mean 0.57; grid mean 0.25
+hv_rigidE2_2 stiff liner=None err 3.0 cm: best 0.40 at tilt 30 aim -20; top-3 mean 0.36; grid mean 0.17
+[345s]
