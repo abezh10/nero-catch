@@ -93,6 +93,8 @@ def main():
     ap.add_argument("--ntrain", type=int, default=500)
     ap.add_argument("--start", default="rigidE2_2")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--scan", action="store_true", help="one-parameter-at-a-time scan around the start, then exit")
+    ap.add_argument("--steps", type=float, nargs="*", default=[-0.10, -0.05, 0.05, 0.10], help="scan steps (unit range)")
     a = ap.parse_args()
     _init(a.rec, None)
     rng = np.random.default_rng(0)
@@ -104,6 +106,23 @@ def main():
     f0, s0, _, _ = score_p(dict(base), f"{a.run}_start", tr, _REC)
     print(f"[{a.run}] usable {len(_REC.usable)}/{_REC.n}  train {len(tr)}  holdout {len(ho)} | start {a.start}: "
           f"replay {s0*100:.1f}% (fitness {f0:.3f})", flush=True)
+    if a.scan:
+        u0 = np.clip(to_u(base), 0, 1)
+        jobs, tags = [], []
+        for j, k in enumerate(KEYS):
+            for d in a.steps:
+                u = u0.copy(); u[j] = u0[j] + d
+                if 0 <= u[j] <= 1:
+                    jobs.append((u, f"{a.run}_s{j}_{len(jobs)}")); tags.append((k, d))
+        with Pool(a.workers, initializer=_init, initargs=(a.rec, tr)) as pool:
+            out = pool.map(_eval, jobs)
+        res = {}
+        for (k, d), o in zip(tags, out):
+            res.setdefault(k, []).append((d, o["s"], o["p"][k]))
+        for k, v in res.items():
+            print(f"[{a.run}] SCAN {k:11s} start {base[k]:7.2f} | " + "  ".join(f"{pv:7.2f}: {s*100:5.1f}%" for d, s, pv in v), flush=True)
+        (HERE / "logs" / f"replay_{a.run}_scan.json").write_text(json.dumps(dict(start=base, s0=s0, res=res), indent=1))
+        return
     es = CMA(np.clip(to_u(base), 0, 1), a.sigma, a.lam, a.seed)
     log = HERE / "logs" / f"replay_{a.run}.jsonl"; log.parent.mkdir(exist_ok=True)
     best = dict(f=f0, s=s0, p=base, gen=-1)
