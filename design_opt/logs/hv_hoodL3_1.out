@@ -1,0 +1,4 @@
+hv_hoodL3_1  stiff liner=None err 0.0 cm: best 0.67 at tilt 0 aim -20; top-3 mean 0.64; grid mean 0.21
+hv_hoodL3_1  stiff liner=None err 1.5 cm: best 0.65 at tilt 15 aim -20; top-3 mean 0.62; grid mean 0.24
+hv_hoodL3_1  stiff liner=None err 3.0 cm: best 0.38 at tilt 0 aim -20; top-3 mean 0.33; grid mean 0.15
+[291s]

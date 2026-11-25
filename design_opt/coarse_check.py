@@ -7,7 +7,8 @@ from hood_gen import hc
 from fasteval import ROOT, aim_errors, evaluate, make_throws
 from objective import load
 key = sys.argv[1] if len(sys.argv) > 1 else "hood_hoodB_2"
-p = hc.Params(**json.load(open(HERE / "logs/hood_top.json"))[key]["p"])
+tops = {**json.load(open(HERE / "logs/hood_top.json")), **json.load(open(HERE / "logs/round2_top.json"))}
+p = hc.Params(**tops[key]["p"])
 throws, errs = make_throws(60, seed=99), aim_errors(60, seed=321)
 for st, pts in ((18, 24), (14, 18), (12, 16), (10, 14)):
     sc, info = hg.write_scene(p, f"coarse_{st}x{pts}", stations=st, points=pts)

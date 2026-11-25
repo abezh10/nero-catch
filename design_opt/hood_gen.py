@@ -89,10 +89,36 @@ def _tile(a, b, c, d, wall):
     return [hx, hy, wall / 2], c0, mat_to_quat(np.column_stack([ex, ey, n])), 4 * hx * hy
 
 
+def _floating_fn(p, stations=90, points=96):
+    """Points of the shell that the window cut has separated from the floor (e.g. a dome 'lid' above the window when the
+    hood's back is inside the cut plane). Such a piece would fall off the printed part, so it must not collide."""
+    from scipy import ndimage
+    from scipy.spatial import cKDTree
+    G = inner_grid(p, stations, points)
+    S, M, _ = G.shape
+    keep = ~_removed_fn(p)(G.reshape(-1, 3)).reshape(S, M)
+    lab, n = ndimage.label(keep)
+    if n <= 1:
+        return lambda P: np.zeros(len(np.atleast_2d(P)), bool)
+    for i in range(S):                       # the ring wraps around: merge labels across the seam
+        a, b = lab[i, 0], lab[i, -1]
+        if a and b and a != b:
+            lab[lab == b] = a
+    main = np.bincount(lab[:3].ravel())[1:].argmax() + 1      # the component holding the bottom rows (floor)
+    floating = ((lab != main) & (lab != 0)).ravel()      # label 0 = cut away by the window (already removed)
+    tree = cKDTree(G.reshape(-1, 3))
+    if not floating[keep.ravel()].any():
+        return lambda P: np.zeros(len(np.atleast_2d(P)), bool)
+    return lambda P: floating[tree.query(np.atleast_2d(P))[1]]
+
+
 def collision(p, stations=18, points=24, depth=2):
     """[(name, type, size_m, pos_m, quat)] boxes + floor disc; also returns total inner area (mm^2)."""
     G = inner_grid(p, stations, points)
-    removed = _removed_fn(p)
+    cut, floating = _removed_fn(p), _floating_fn(p)
+
+    def removed(P):
+        return cut(P) | floating(P)
     S, M, _ = G.shape
     geoms, area = [], 0.0
 

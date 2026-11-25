@@ -1,0 +1,19 @@
+<mujoco model="nero_catch_scene">
+  <include file="nero_catcher_e2.xml"/>
+  <option timestep="0.002" integrator="implicitfast"/>
+  <visual><global offwidth="1280" offheight="720"/></visual>
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.25 0.27 0.3" rgb2="0.3 0.32 0.35" width="512" height="512"/>
+    <material name="grid" texture="grid" texrepeat="8 8" reflectance="0.1"/>
+  </asset>
+  <worldbody>
+    <light pos="0 0 3" dir="0 0 -1" directional="true"/>
+    <geom name="floor" type="plane" size="8 8 0.05" material="grid" contype="2" conaffinity="1"/>
+    <body name="ball" pos="0 0 1.2">
+      <freejoint name="ball"/>
+      <geom name="ball" type="sphere" size="0.0335" mass="0.0577" rgba="0.8 0.95 0.2 1"
+            contype="1" conaffinity="1" solref="-20000 -28" friction="0.8 0.01 0.001"/>
+    </body>
+    <camera name="side" pos="1.6 -1.6 1.0" xyaxes="0.707 0.707 0 -0.25 0.25 0.93"/>
+  </worldbody>
+</mujoco>

@@ -30,3 +30,14 @@
 [h1c_stereo_ft_s]    99.1 min  step   52,428,800  train catch  21.0%  reach  66.0%
 [h1c_stereo_ft_s]    99.8 min  step   52,428,800  EVAL catch  23.1%  reach  42.6%
 [h1c_stereo_ft_s]   103.7 min  step   55,050,240  train catch  18.0%  reach  65.0%
+[h1c_stereo_ft_s]   107.7 min  step   57,671,680  train catch  23.0%  reach  58.0%
+[h1c_stereo_ft_s]   110.3 min  step   58,982,400  EVAL catch  23.7%  reach  43.7%
+[h1c_stereo_ft_s]   112.2 min  step   60,293,120  train catch  24.0%  reach  66.0%
+[h1c_stereo_ft_s]   116.1 min  step   62,914,560  train catch  27.0%  reach  58.0%
+[h1c_stereo_ft_s]   120.0 min  step   65,536,000  train catch  22.0%  reach  60.0%
+[h1c_stereo_ft_s]   120.7 min  step   65,536,000  EVAL catch  24.9%  reach  44.6%
+[h1c_stereo_ft_s]   124.6 min  step   68,157,440  train catch  22.0%  reach  64.0%
+[h1c_stereo_ft_s]   128.5 min  step   70,778,880  train catch  27.0%  reach  69.0%
+[h1c_stereo_ft_s]   131.1 min  step   72,089,600  EVAL catch  24.7%  reach  44.4%
+[h1c_stereo_ft_s]   133.0 min  step   73,400,320  train catch  25.0%  reach  67.0%
+[h1c_stereo_ft_s]   136.9 min  step   76,021,760  train catch  27.0%  reach  61.0%

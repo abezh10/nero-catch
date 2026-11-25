@@ -1,0 +1,4 @@
+hv_hoodB_2nolid stiff liner=None err 0.0 cm: best 0.07 at tilt 15 aim 20; top-3 mean 0.07; grid mean 0.02
+hv_hoodB_2nolid stiff liner=None err 1.5 cm: best 0.20 at tilt 0 aim 20; top-3 mean 0.19; grid mean 0.08
+hv_hoodB_2nolid stiff liner=None err 3.0 cm: best 0.22 at tilt 0 aim -20; top-3 mean 0.20; grid mean 0.08
+[251s]

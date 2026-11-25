@@ -348,8 +348,15 @@ def window_outline(p: Params, m: int = 240) -> np.ndarray:
     W, zb, zt = p.opening_half_width, p.z_sill, p.z_top
     rb = min(p.opening_bottom_corner, W - 1, (zt - zb) / 2 - 1)
     rt = min(p.opening_top_corner, W - 1, (zt - zb) / 2 - 1)
-    def bottom(u): return zb + p.sill_arch * (u / W) ** 2
-    def top(u): return zt - p.top_arch * (u / W) ** 2
+    W0 = W                                    # arch curves are defined over the nominal half width
+    def bottom(u): return zb + p.sill_arch * (u / W0) ** 2
+    def top(u): return zt - p.top_arch * (u / W0) ** 2
+    # If the arches are deep enough for the sill to rise past the top edge, the outline would cross itself (an invalid
+    # cutter in CAD). End the window just before the edges meet (3 mm still open) with small corners; arch curves kept.
+    arch = p.sill_arch + p.top_arch
+    if arch > 0 and (zt - zb) - arch < rb + rt + 1.0:
+        W = W * min(1.0, math.sqrt(max((zt - zb) - 3.0, 1.0) / arch))
+        rb, rt = min(rb, 1.0), min(rt, 1.0)
     pts = []
     # bottom edge (left -> right), right side, top edge (right -> left), left side
     for u in np.linspace(-W + rb, W - rb, m // 4):
@@ -579,6 +586,14 @@ def build(p: Params):
     cutter = cq.Solid.extrudeLinear(cq.Face.makeFromWires(wire), cq.Vector(-300, 0, 0))
     cutter = cutter.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), p.opening_yaw)
     body = body.cut(cq.Workplane("XY").add(cutter), clean=CLEAN_CUTS)
+
+    # A deep window can cut the dome's top off as a separate 'lid' (when the hood's back is inside the cut plane).
+    # It would fall off the print, so keep only the main solid.
+    solids = body.val().Solids()
+    if len(solids) > 1:
+        solids = sorted(solids, key=lambda s: -s.Volume())
+        print(f"  (window cut leaves {len(solids) - 1} loose piece(s), {sum(s.Volume() for s in solids[1:]) / 1e3:.1f} cm3: removed)")
+        body = cq.Workplane("XY").add(solids[0])
 
     if p.edge_round > 0:
         body = _round_window_edges(p, body)

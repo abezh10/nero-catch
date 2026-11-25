@@ -1,0 +1,4 @@
+[e2_stereo_ft_s] starting from runs/rl/v2t_stereo_v2c_s_r/params_best.pkl
+[e2_stereo_ft_s] PPO on e2: 4096 envs, 150,000,000 steps, devices [CudaDevice(id=0)]
+W1124 22:20:27.019515     507 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+W1124 22:20:27.748403     507 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
