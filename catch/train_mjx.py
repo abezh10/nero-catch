@@ -65,10 +65,37 @@ def priv_restore(env, restore, name, n_envs=256, n_steps=260):
     return (new_norm, pol_params) + tuple(restore[2:])
 
 
+def extend_obs_restore(restore, n_new, name):
+    """Checkpoint with n_old inputs -> n_new inputs (new inputs appended, e.g. the catcher shape code):
+    first-layer weights for the new inputs start at 0 (the restored policy behaves exactly as before), and the
+    normalizer gets mean 0 / std 1 for them (they are already unit-scaled; brax's running stats share one huge
+    sample count, so they would barely move from whatever they start at)."""
+    norm = restore[0]
+    n_old = norm.mean.shape[-1]
+    k = n_new - n_old
+    cnt = float(norm.count.hi) * 2.0 ** 32 + float(norm.count.lo) if hasattr(norm.count, "hi") else float(norm.count)
+    dt = norm.mean.dtype
+    new_norm = norm.replace(mean=jnp.concatenate([norm.mean, jnp.zeros(k, dt)]),
+                            summed_variance=jnp.concatenate([norm.summed_variance, jnp.full(k, cnt, dt)]),
+                            std=jnp.concatenate([norm.std, jnp.ones(k, dt)]))
+
+    def pad(p):
+        p = jax.tree_util.tree_map(lambda x: x, p)
+        h0 = dict(p["params"]["hidden_0"])
+        h0["kernel"] = jnp.concatenate([h0["kernel"], jnp.zeros((k, h0["kernel"].shape[1]), h0["kernel"].dtype)])
+        return {"params": dict(p["params"], hidden_0=h0)}
+    print(f"[{name}] restore: observation {n_old} -> {n_new} inputs (new ones start with zero weight)", flush=True)
+    return (new_norm, pad(restore[1]), pad(restore[2])) + tuple(restore[3:])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--catcher", default="v1")
     ap.add_argument("--fps", type=float, default=30.0, help="cam env: camera frame rate")
+    ap.add_argument("--shape_amp", type=float, default=0.0,
+                    help="cam env: shape-conditioned training - each throw gets a random free-form catcher (radial "
+                         "displacement field, coefficients ~ N(0, amp mm)); the policy sees the shape code")
+    ap.add_argument("--shape_zero_frac", type=float, default=0.2, help="fraction of throws on the unmodified catcher")
     ap.add_argument("--spin_model", default="const", choices=["const", "magnus"],
                     help="cam env ball physics: const = constant side push; magnus = spin vector x velocity (realistic)")
     ap.add_argument("--tracker", default="ekf6", choices=["ekf6", "spin", "magnus"],
@@ -105,7 +132,8 @@ def main():
 
     if a.env == "cam":
         from catch.cam_env import CatchCamMJX
-        kw = dict(n_cams=a.cams, incup_latch=True, arm=a.arm, obs=a.obs, priv=a.priv, contact=a.contact, tracker=a.tracker, spin_model=a.spin_model, fps=a.fps)
+        kw = dict(n_cams=a.cams, incup_latch=True, arm=a.arm, obs=a.obs, priv=a.priv, contact=a.contact, tracker=a.tracker, spin_model=a.spin_model, fps=a.fps,
+                  shape_amp=a.shape_amp, shape_zero_frac=a.shape_zero_frac)
         env = CatchCamMJX(a.catcher, difficulty=a.difficulty, dpow=a.dpow, **kw)
         eval_env = CatchCamMJX(a.catcher, difficulty="full", **kw)
     else:
@@ -116,6 +144,8 @@ def main():
         with open(a.restore, "rb") as f:
             restore = pickle.load(f)
         print(f"[{name}] starting from {a.restore}", flush=True)
+        if not a.priv and restore[0].mean.shape[-1] < env.observation_size:
+            restore = extend_obs_restore(restore, env.observation_size, name)
         if a.priv and not isinstance(restore[0].mean, dict):
             restore = priv_restore(env, restore, name)
             a.fresh_critic = True

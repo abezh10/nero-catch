@@ -25,6 +25,7 @@ from brax.envs import base
 from mujoco import mjx
 
 from catch.mjx_env import G, Q_READY, RHO, CatchMJX
+from catch import shape_field as SF
 
 W_PX, H_PX, FPS = 1920.0, 1080.0, 30.0
 H = 20                                       # true-state history (control steps) for delayed frames
@@ -111,7 +112,8 @@ class CatchCamMJX(CatchMJX):
                  cam_az=CAM_AZ, cam_el=CAM_EL, cam_roll=CAM_ROLL, randomize: bool = True,
                  difficulty: str = "full", obs_lag: float = 0.0, incup_latch: bool = False, n_cams: int = 1,
                  arm: str = "fit", obs: str = "v1", dpow: float = 1.0, priv: bool = False, contact: str = "soft",
-                 tracker: str = "ekf6", spin_model: str = "const", fps: float = FPS, **kw):
+                 tracker: str = "ekf6", spin_model: str = "const", fps: float = FPS,
+                 shape_amp: float = 0.0, shape_zero_frac: float = 0.2, shape_coef=None, **kw):
         super().__init__(catcher, randomize=True, **kw)
         if mass_range is None:   # catcher + mounting hardware, per design (v3: printed part 120 g + bolts)
             mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140), "h1": (0.140, 0.165), "h1c": (0.140, 0.165), "e2": (0.120, 0.165)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%; h1/h1c: hood optimizer winner hoodB_2, est. 142 g + 10 g, +-8% (h1c = same part, 12x16 collision grid, ~2x faster MJX); e2: round-2 rigid winner rigidE2_2, 119 g calibrated / ~150 g solid print + 8 g
@@ -121,6 +123,17 @@ class CatchCamMJX(CatchMJX):
         self.m_cup0 = float(m.body_mass[self.cup_body])
         self.I_cup0 = jp.array(m.body_inertia[self.cup_body])
         self.fps = float(fps)     # camera frame rate (both cameras)
+        # Shape-conditioned training: each throw gets its own catcher shape = this catcher + a random radial
+        # displacement field (catch/shape_field.py, 8 x 6 B-spline coefficients ~ N(0, shape_amp mm); a fraction
+        # shape_zero_frac keep the base shape). The policy sees the coefficients / shape_amp. shape_coef (8 x 6 mm)
+        # fixes one shape for every throw (evaluation of a design).
+        self.shape_amp = float(shape_amp)
+        self.shape_zero_frac = float(shape_zero_frac)
+        self.shape_coef = None if shape_coef is None else jp.asarray(shape_coef, jp.float32)
+        if self.shape_amp > 0 or self.shape_coef is not None:
+            ids, sp, sq, ss = SF.base_tiles(self.mj_model, int(self.mj_model.body("cup").id))
+            self.sh_ids = jp.array(ids); self.sh_pos, self.sh_quat, self.sh_size = jp.array(sp), jp.array(sq), jp.array(ss)
+        self.shape_on = self.shape_amp > 0 or self.shape_coef is not None
         self.tracker = tracker    # "ekf6": position + velocity; "spin": + the spin push estimated from the path's curve
         self.nx = 9 if tracker in ("spin", "magnus") else 6
         self.mag = tracker == "magnus"
@@ -165,6 +178,15 @@ class CatchCamMJX(CatchMJX):
         mx = self.mx
         mc, mb = info["c_mc"], info["c_mb"]
         kp, kv = self.kp0 * info["c_kp"], self.kv0 * info["c_kv"]
+        if self.shape_on:
+            ids = self.sh_ids
+            sz = info["c_gsize"]
+            mx = mx.replace(geom_pos=mx.geom_pos.at[ids].set(info["c_gpos"]),
+                            geom_quat=mx.geom_quat.at[ids].set(info["c_gquat"]),
+                            geom_size=mx.geom_size.at[ids].set(sz),
+                            geom_rbound=mx.geom_rbound.at[ids].set(jp.linalg.norm(sz, axis=-1)))
+            if hasattr(mx, "geom_aabb"):
+                mx = mx.replace(geom_aabb=mx.geom_aabb.at[ids, 3:].set(sz))
         return mx.replace(
             body_mass=mx.body_mass.at[self.cup_body].set(mc).at[self.ball_body].set(mb),
             body_inertia=mx.body_inertia.at[self.cup_body].set(self.I_cup0 * mc / self.m_cup0),
@@ -307,6 +329,8 @@ class CatchCamMJX(CatchMJX):
     # ------------------------------------------------------------------ observation
     def _obs(self, data, info):
         o = self._obs_policy(data, info)
+        if self.shape_on:      # shape code for the policy (unit scale)
+            o = jp.concatenate([o, jp.ravel(info["c_ffd"]) / max(self.shape_amp, 1.0)])
         o = jp.where(jp.isfinite(o), o, 0.0)
         if not self.priv:
             return o
@@ -361,7 +385,7 @@ class CatchCamMJX(CatchMJX):
 
     @property
     def observation_size(self):
-        n = 48 if self.obs_ver == "v1" else 70
+        n = (48 if self.obs_ver == "v1" else 70) + (SF.NT * SF.NZ if self.shape_on else 0)
         if not self.priv:
             return n
         return {"state": (n,), "privileged_state": (n + self.n_priv_extra,)}
@@ -418,6 +442,15 @@ class CatchCamMJX(CatchMJX):
                 "c_adelay": jp.where(U(kd[10], 0.0, 1.0) < d, jax.random.randint(kd[8], (), 0, 3), 0),
                 "c_abuf": jp.zeros((3, 7)), "c_spin": spin, "c_cdrag": c_drag,
                 "c_tau": self.tau0 * (1 + d * U(kd[11], -0.15, 0.15, (7,))), "c_tf": q0}
+        if self.shape_on:
+            ks = jax.random.split(jax.random.fold_in(k_dr, 7))
+            if self.shape_coef is not None:
+                coef = self.shape_coef
+            else:
+                coef = jax.random.normal(ks[0], (SF.NT, SF.NZ)) * self.shape_amp
+                coef = jp.where(jax.random.uniform(ks[1]) < self.shape_zero_frac, 0.0, coef)
+            gp, gq, gs = SF.deform_tiles(coef, self.sh_pos, self.sh_quat, self.sh_size)
+            info.update(c_ffd=coef, c_gpos=gp, c_gquat=gq, c_gsize=gs)
         mx = self._model(info)
         data = mjx.make_data(mx)
         qpos = data.qpos.at[:7].set(q0).at[self.adr:self.adr + 3].set(p0).at[self.adr + 3:self.adr + 7].set(

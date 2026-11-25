@@ -196,8 +196,10 @@ TEMPLATE = ROOT / "models" / "nero_catcher_v3.xml"
 SCENE_TEMPLATE = ROOT / "models" / "scene_v3.xml"
 
 
-def write_mjcf(p, name, stl_path=None, mass_kg=None):
+def write_mjcf(p, name, stl_path=None, mass_kg=None, deform=None):
     geoms, p = collision(p)
+    if deform is not None:                                 # free-form layer (design_opt/ffd.py): re-laid tiles
+        geoms = deform(geoms)
     rest, rim = rest_and_rim(p)
     if mass_kg is None:
         mass_kg = mass_cal_g(p) / 1000 + 0.008            # calibrated print mass + screws/inserts
