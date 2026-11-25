@@ -3,7 +3,7 @@
 Every CMA-ES generation evaluates its whole population in ONE batch: lam designs x n throws, each env reset with
 its design (the policy sees the design code and adapts). Same throws for every design within a generation
 (common random numbers), new throws each generation. Fitness = full-realism catch rate - mass penalty
-(0.05 per 100 g above 100 g). The best designs are re-scored on 2048 held-out throws at the end.
+(0.05 per 100 g above 100 g; hard cap 250 g). The best designs are re-scored on 2048 held-out throws at the end.
 
     python scripts/star_search.py --run star_sc1 --gens 60 --lam 16 --n 192
 Log: runs/star_search/<tag>.jsonl, best design: runs/star_search/<tag>_best.json  ({"u": [...57]})
@@ -55,6 +55,7 @@ def main():
     ap.add_argument("--start", default=None, help="JSON with 'u' to start from (default: the middle of the space)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--mass_pen", type=float, default=0.05)
+    ap.add_argument("--mass_cap", type=float, default=250.0, help="hard limit (g): heavier designs score -1")
     ap.add_argument("--n_final", type=int, default=2048)
     a = ap.parse_args()
     tag = a.tag or f"{a.run}_s{a.seed}"
@@ -76,7 +77,7 @@ def main():
             keys = jax.random.split(jax.random.PRNGKey(int(rng.integers(1 << 30))), a.n)
             c = np.asarray(run(keys, jp.asarray(U, jp.float32)))
             m = mass_g(U)
-            f = c - a.mass_pen * np.maximum(0, m - 100) / 100
+            f = c - a.mass_pen * np.maximum(0, m - 100) / 100 - 1.0 * (m > a.mass_cap)
             es.tell(X, -f + 0.5 * np.sum((X - U) ** 2, axis=1))
             for i in range(len(U)):
                 rec = dict(gen=g, u=U[i].tolist(), catch=float(c[i]), mass_g=float(m[i]), f=float(f[i]))
@@ -96,7 +97,7 @@ def main():
     m = mass_g(cand)
     for name, u, ci, mi in zip(("cma_mean", "best_sample"), cand, c, m):
         print(f"[{tag}] HOLDOUT {name}: catch {ci*100:.1f}%  mass {mi:.0f} g", flush=True)
-    k = int(np.argmax(c - a.mass_pen * np.maximum(0, m - 100) / 100))
+    k = int(np.argmax(c - a.mass_pen * np.maximum(0, m - 100) / 100 - 1.0 * (m > a.mass_cap)))
     (out / f"{tag}_best.json").write_text(json.dumps(dict(u=cand[k].tolist(), catch=float(c[k]), mass_g=float(m[k]),
                                                            which=("cma_mean", "best_sample")[k], policy=label)))
 

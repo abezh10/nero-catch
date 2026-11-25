@@ -1,0 +1,21 @@
+[star_sc1_s] starting from runs/rl/e2_60m_s/params_best.pkl
+[star_sc1_s] restore: observation 70 -> 127 inputs (new ones start with zero weight)
+[star_sc1_s] PPO on star: 4096 envs, 150,000,000 steps, devices [CudaDevice(id=0)]
+[star_sc1_s]     2.4 min  step            0  EVAL catch   5.1%  reach  36.0%
+[star_sc1_s]     7.6 min  step    2,621,440  train catch   4.0%  reach  48.0%
+[star_sc1_s]    12.3 min  step    5,242,880  train catch   8.0%  reach  45.0%
+[star_sc1_s]    14.2 min  step    5,242,880  EVAL catch   7.1%  reach  43.6%
+[star_sc1_s]    19.8 min  step    7,864,320  train catch   9.0%  reach  50.0%
+[star_sc1_s]    24.5 min  step   10,485,760  train catch   7.0%  reach  57.0%
+[star_sc1_s]    25.1 min  step   10,485,760  EVAL catch   7.8%  reach  49.3%
+[star_sc1_s]    30.0 min  step   13,107,200  train catch   4.0%  reach  62.0%
+[star_sc1_s]    34.9 min  step   15,728,640  train catch   8.0%  reach  66.0%
+[star_sc1_s]    35.5 min  step   15,728,640  EVAL catch  14.3%  reach  65.6%
+[star_sc1_s]    40.4 min  step   18,350,080  train catch   8.0%  reach  79.0%
+[star_sc1_s]    45.3 min  step   20,971,520  train catch  10.0%  reach  81.0%
+[star_sc1_s]    45.9 min  step   20,971,520  EVAL catch  15.2%  reach  72.5%
+[star_sc1_s]    50.8 min  step   23,592,960  train catch  12.0%  reach  73.0%
+[star_sc1_s]    55.6 min  step   26,214,400  train catch  15.0%  reach  68.0%
+[star_sc1_s]    56.2 min  step   26,214,400  EVAL catch  18.8%  reach  69.0%
+[star_sc1_s]    61.1 min  step   28,835,840  train catch   7.0%  reach  73.0%
+STOPPED at 26M for the design search (best eval 18.8% avg over random designs)

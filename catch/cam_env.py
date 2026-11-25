@@ -32,6 +32,7 @@ W_PX, H_PX, FPS = 1920.0, 1080.0, 30.0
 H = 20                                       # true-state history (control steps) for delayed frames
 CAM_POS = (-1.2, -0.6, 1.2)                  # nominal mount: behind-right of the arm base, 1.2 m high
 CAM_AZ, CAM_EL = np.deg2rad(16.0), np.deg2rad(1.0)    # looking toward the thrower
+CAM3_POS, CAM3_AZ, CAM3_EL = (1.2, -2.8, 1.0), np.deg2rad(90.0), np.deg2rad(8.0)   # optional side camera: looks across the flight path
 CAM_ROLL = np.pi / 2                          # webcam on its side (portrait): 70 deg vertical view
 HFOV = np.deg2rad(70.0)
 BALL_R = 0.0335                              # radius the tracker assumes
@@ -112,10 +113,10 @@ class CatchCamMJX(CatchMJX):
     def __init__(self, catcher: str = "v2t", mass_range=None, cam_pos=CAM_POS,
                  cam_az=CAM_AZ, cam_el=CAM_EL, cam_roll=CAM_ROLL, randomize: bool = True,
                  difficulty: str = "full", obs_lag: float = 0.0, incup_latch: bool = False, n_cams: int = 1,
-                 arm: str = "fit", obs: str = "v1", dpow: float = 1.0, priv: bool = False, contact: str = "soft",
+                 arm: str = "fit", obs: str = "v1", sense: str = "cam", dpow: float = 1.0, priv: bool = False, contact: str = "soft",
                  tracker: str = "ekf6", spin_model: str = "const", fps: float = FPS,
                  shape_amp: float = 0.0, shape_zero_frac: float = 0.2, shape_coef=None,
-                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, **kw):
+                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, cushion: float = 0.0, **kw):
         super().__init__(catcher, randomize=True, **kw)
         if mass_range is None:   # catcher + mounting hardware, per design (v3: printed part 120 g + bolts)
             mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140), "h1": (0.140, 0.165), "h1c": (0.140, 0.165), "e2": (0.120, 0.165)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%; h1/h1c: hood optimizer winner hoodB_2, est. 142 g + 10 g, +-8% (h1c = same part, 12x16 collision grid, ~2x faster MJX); e2: round-2 rigid winner rigidE2_2, 119 g calibrated / ~150 g solid print + 8 g
@@ -153,6 +154,8 @@ class CatchCamMJX(CatchMJX):
         self.mag = tracker == "magnus"
         self.spin_model = spin_model   # ball physics: "const" = constant side push; "magnus" = s x v (turns with the ball)
         self.dpow = dpow    # mixed difficulty: d = U**dpow (< 1 skews training toward realistic throws)
+        self.cushion = float(cushion)  # reward for matching the ball's velocity while it is at/in the cup (soft catch)
+        self.sense = sense  # "cam" = tracker estimate (real); "perfect" = true ball state (ceiling analysis only)
         self.priv = priv    # True: obs = {"state": policy obs, "privileged_state": policy obs + true state for the critic}
         self.obs_ver = obs  # "v1": original 48-dim layout; "v2": no release time, + tracker lock/uncertainty, action history
         self.arm = arm      # "fit": measured real-arm response (command filter + stiff servo); "legacy": old guess
@@ -176,6 +179,8 @@ class CatchCamMJX(CatchMJX):
         self.cams = [(tuple(cam_pos), float(cam_az), float(cam_el), float(cam_roll))]
         if n_cams >= 2:
             self.cams.append(((cam_pos[0], -cam_pos[1], cam_pos[2]), -float(cam_az), float(cam_el), float(cam_roll)))
+        if n_cams >= 3:   # side view: sees depth along the throw, the stereo pair's weakest direction
+            self.cams.append((CAM3_POS, float(CAM3_AZ), float(CAM3_EL), float(cam_roll)))
         self.n_cams = len(self.cams)
         self.dr = randomize
         # "full": every throw at realistic difficulty. "mixed": each throw draws a difficulty d in [0, 1] that
@@ -390,10 +395,16 @@ class CatchCamMJX(CatchMJX):
     def _obs_policy(self, data, info):
         bp, bv = self._ball_now(info, data.time - self.obs_lag)
         c, z, x = self._cup(data)
-        if self.incup_latch:
-            bp = jp.where(info["c_incup"], c, bp)
-            bv = jp.where(info["c_incup"], info["c_cupv"], bv)
-        P, t, vP, miss = self._predict_acc(bp, bv, c, G + self._a_side(info))
+        if self.sense == "perfect":            # oracle: true ball state + true spin push, no lag
+            bp, bv = data.qpos[self.adr:self.adr + 3], data.qvel[self.vadr:self.vadr + 3]
+            side = (jp.cross(info["c_spin"], bv) if self.spin_model == "magnus" else info["c_spin"]) \
+                - info["c_cdrag"] * jp.linalg.norm(bv) * bv
+            P, t, vP, miss = self._predict_acc(bp, bv, c, G + side)
+        else:
+            if self.incup_latch:
+                bp = jp.where(info["c_incup"], c, bp)
+                bv = jp.where(info["c_incup"], info["c_cupv"], bv)
+            P, t, vP, miss = self._predict_acc(bp, bv, c, G + self._a_side(info))
         k1, k2 = jax.random.split(info["c_noise_key"])
         q = data.qpos[:7] + jax.random.normal(k1, (7,)) * 0.002
         qd = data.qvel[:7] + jax.random.normal(k2, (7,)) * 0.03
@@ -407,6 +418,8 @@ class CatchCamMJX(CatchMJX):
         sd = jp.sqrt(jp.clip(jp.diag(info["c_P"])[:6], 0.0, 100.0))
         sd = jp.concatenate([jp.minimum(sd[:3], 1.0) * 10, jp.minimum(sd[3:], 10.0)])
         age = jp.minimum(data.time - info["c_tx"], 1.0) * lock
+        if self.sense == "perfect":
+            lock, t_lock, sd, age = jp.float32(1.0), data.time, jp.zeros(6), jp.float32(0.0)
         return jp.concatenate([q, qd * 0.2, info["c_target"], c, z, x, bp - c, bv * 0.2, bp,
                                jp.array([t_lock]), P - c, jp.array([t]), vP * 0.2, jp.array([miss]),
                                jp.array([lock, age]), sd, info["c_abuf"][0], info["c_abuf"][1]])
@@ -574,10 +587,15 @@ class CatchCamMJX(CatchMJX):
         vhat = v_star / (jp.linalg.norm(v_star) + 1e-6)
         r_align = 0.2 * jp.maximum(0.0, z @ (-vhat)) * jp.exp(-(miss / 0.15) ** 2) * (~held)
         r_hold = 2.0 * held
+        if self.cushion > 0:      # soft catch: near/in the cup, move with the ball so it doesn't bounce out
+            near = (dist < 0.08) | in_cup
+            reward_c = self.cushion * near * jp.exp(-(jp.linalg.norm(bv - cup_v) / 1.5) ** 2) * (~held)
+        else:
+            reward_c = 0.0
         p_act = 0.01 * jp.sum((a - info["c_prev_a"]) ** 2)
         p_vel = 0.0005 * jp.sum(data.qvel[:7] ** 2)
         p_low = jp.where(c[2] < 0.15, 1.0, 0.0)
-        reward = r_intercept + r_near + r_align + r_hold - p_act - p_vel - p_low
+        reward = r_intercept + r_near + r_align + r_hold + reward_c - p_act - p_vel - p_low
         info["c_prev_a"] = a
 
         bad = jp.any(~jp.isfinite(data.qpos)) | jp.any(~jp.isfinite(data.qvel))
