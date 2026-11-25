@@ -1,0 +1,9 @@
+[star_spec_priv_s] starting from runs/rl/star_spec_s/params_best.pkl
+[star_spec_priv_s] privileged critic: 95 extra inputs, normalizer stats from 66,560 samples (|mean| max 9.15, std range 0.250-16.56)
+[star_spec_priv_s] PPO on star: 4096 envs, 60,000,000 steps, devices [CudaDevice(id=0)]
+[star_spec_priv_s]     2.3 min  step            0  EVAL catch  83.1%  reach  87.7%
+[star_spec_priv_s]     7.6 min  step    2,621,440  train catch  33.0%  reach  56.0%
+[star_spec_priv_s]    12.3 min  step    5,242,880  train catch  62.0%  reach  80.0%
+[star_spec_priv_s]    17.3 min  step    5,898,240  EVAL catch  68.5%  reach  72.2%
+EXIT 143
+STOPPED by hand at ~6M: privileged critic dropped the policy 83 -> 68.5% (same pattern as e2_stereo_pc_s)
