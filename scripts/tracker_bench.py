@@ -47,6 +47,7 @@ def main():
     ap.add_argument("--spin_model", default="const", choices=["const", "magnus"], help="ball physics")
     ap.add_argument("--magnus_grid", action="store_true", help="tune the magnus tracker")
     ap.add_argument("--fps", type=float, default=60.0, help="camera frame rate")
+    ap.add_argument("--set", nargs="*", default=[], help="tracker:K=V,K=V  e.g. magnus:SIGMA_A_SPIN=0.8,S_PRIOR=0.04")
     a = ap.parse_args()
     path, label = newest_params(ROOT / "runs/rl" / a.run, "best")
     env0 = dg.make_env(a.catcher)
@@ -54,6 +55,9 @@ def main():
     out_f = ROOT / "runs" / "tracker_bench.json"
     allres = json.loads(out_f.read_text()) if out_f.exists() else {}
     jobs = [(v, {}) for v in a.variants]
+    for s in a.set:
+        tr, _, kv = s.partition(":")
+        jobs.append((tr, {k: float(v) for k, v in (p.split("=") for p in kv.split(",") if p)}))
     if a.grid:
         for sa, sw, pr in itertools.product((0.3, 0.5, 0.8), (0.0, 0.2, 0.5), (0.2, 0.35, 0.5)):
             jobs.append(("spin", dict(SIGMA_A_SPIN=sa, SIGMA_AW=sw, A_SIDE_PRIOR=pr)))

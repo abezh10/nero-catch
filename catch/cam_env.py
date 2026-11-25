@@ -83,12 +83,12 @@ def ballistic(x, dt, c, n=4, magnus=False):
     return jp.concatenate([p, v, x[6:]])
 
 
-SIGMA_A_SPIN = 0.5      # 9-state tracker: remaining unmodelled acceleration (drag error) once spin is a state, m/s^2
+SIGMA_A_SPIN = 2.0      # 9-state trackers: remaining unmodelled acceleration once spin is a state, m/s^2 (tuned: tracker_bench 60 fps)
 SIGMA_AW = 0.4          # 9-state tracker: how fast the spin push may drift (random walk), m/s^2 per sqrt(s)
 A_SIDE_PRIOR = 0.35     # 9-state tracker: prior std of the spin push per axis, m/s^2
 SPIN_S = 0.06           # "magnus" spin physics: std of the spin vector s per axis (1/s); |s x v| ~ 0.5 m/s^2 at 6 m/s
 SIGMA_SW = 0.02         # magnus tracker: spin-vector random walk, 1/s per sqrt(s)
-S_PRIOR = 0.07          # magnus tracker: prior std of the spin vector per axis, 1/s
+S_PRIOR = 0.03          # magnus tracker: prior std of the spin vector per axis, 1/s (tuned)
 
 
 def ekf_predict(x, P, dt, c, magnus=False):
