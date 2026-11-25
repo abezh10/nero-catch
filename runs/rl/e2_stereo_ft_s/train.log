@@ -2,3 +2,32 @@
 [e2_stereo_ft_s] PPO on e2: 4096 envs, 150,000,000 steps, devices [CudaDevice(id=0)]
 W1124 22:20:27.019515     507 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
 W1124 22:20:27.748403     507 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+[e2_stereo_ft_s]     4.8 min  step            0  EVAL catch  24.2%  reach  46.6%
+[e2_stereo_ft_s]    10.9 min  step    2,621,440  train catch  14.0%  reach  61.0%
+[e2_stereo_ft_s]    15.0 min  step    5,242,880  train catch  31.0%  reach  67.0%
+[e2_stereo_ft_s]    20.3 min  step    6,553,600  EVAL catch  29.9%  reach  50.5%
+[e2_stereo_ft_s]    24.3 min  step    7,864,320  train catch  47.0%  reach  79.0%
+[e2_stereo_ft_s]    28.5 min  step   10,485,760  train catch  42.0%  reach  75.0%
+[e2_stereo_ft_s]    32.7 min  step   13,107,200  train catch  47.0%  reach  72.0%
+[e2_stereo_ft_s]    33.3 min  step   13,107,200  EVAL catch  38.7%  reach  55.4%
+[e2_stereo_ft_s]    37.5 min  step   15,728,640  train catch  55.0%  reach  81.0%
+[e2_stereo_ft_s]    41.6 min  step   18,350,080  train catch  50.0%  reach  72.0%
+[e2_stereo_ft_s]    44.4 min  step   19,660,800  EVAL catch  40.7%  reach  56.3%
+[e2_stereo_ft_s]    46.5 min  step   20,971,520  train catch  54.0%  reach  70.0%
+[e2_stereo_ft_s]    50.7 min  step   23,592,960  train catch  48.0%  reach  70.0%
+[e2_stereo_ft_s]    54.9 min  step   26,214,400  train catch  50.0%  reach  77.0%
+[e2_stereo_ft_s]    55.4 min  step   26,214,400  EVAL catch  41.7%  reach  58.3%
+[e2_stereo_ft_s]    59.6 min  step   28,835,840  train catch  60.0%  reach  79.0%
+[e2_stereo_ft_s]    63.8 min  step   31,457,280  train catch  55.0%  reach  78.0%
+[e2_stereo_ft_s]    66.5 min  step   32,768,000  EVAL catch  38.5%  reach  54.8%
+[e2_stereo_ft_s]    68.5 min  step   34,078,720  train catch  43.0%  reach  75.0%
+[e2_stereo_ft_s]    72.7 min  step   36,700,160  train catch  47.0%  reach  67.0%
+[e2_stereo_ft_s]    76.9 min  step   39,321,600  train catch  51.0%  reach  75.0%
+[e2_stereo_ft_s]    77.5 min  step   39,321,600  EVAL catch  41.0%  reach  58.1%
+[e2_stereo_ft_s]    81.7 min  step   41,943,040  train catch  56.0%  reach  79.0%
+[e2_stereo_ft_s]    85.8 min  step   44,564,480  train catch  58.0%  reach  81.0%
+[e2_stereo_ft_s]    88.5 min  step   45,875,200  EVAL catch  41.1%  reach  58.6%
+[e2_stereo_ft_s]    90.5 min  step   47,185,920  train catch  55.0%  reach  77.0%
+[e2_stereo_ft_s]    94.7 min  step   49,807,360  train catch  61.0%  reach  83.0%
+[e2_stereo_ft_s]    98.7 min  step   52,428,800  train catch  60.0%  reach  71.0%
+[e2_stereo_ft_s]    99.3 min  step   52,428,800  EVAL catch  43.0%  reach  61.7%

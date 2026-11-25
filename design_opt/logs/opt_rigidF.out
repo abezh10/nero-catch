@@ -1,0 +1,32 @@
+[rigidF] gen  0  best-in-gen 0.392  overall 0.392  sigma 0.093  178s
+[rigidF] gen  1  best-in-gen 0.428  overall 0.428  sigma 0.090  187s
+[rigidF] gen  2  best-in-gen 0.495  overall 0.495  sigma 0.085  187s
+[rigidF] gen  3  best-in-gen 0.482  overall 0.495  sigma 0.080  175s
+[rigidF] gen  4  best-in-gen 0.502  overall 0.502  sigma 0.080  182s
+[rigidF] gen  5  best-in-gen 0.505  overall 0.505  sigma 0.074  183s
+[rigidF] gen  6  best-in-gen 0.487  overall 0.505  sigma 0.072  194s
+[rigidF] gen  7  best-in-gen 0.521  overall 0.521  sigma 0.070  186s
+[rigidF] gen  8  best-in-gen 0.505  overall 0.521  sigma 0.071  189s
+[rigidF] gen  9  best-in-gen 0.525  overall 0.525  sigma 0.070  187s
+[rigidF] gen 10  best-in-gen 0.516  overall 0.525  sigma 0.068  176s
+[rigidF] gen 11  best-in-gen 0.502  overall 0.525  sigma 0.068  180s
+[rigidF] gen 12  best-in-gen 0.501  overall 0.525  sigma 0.068  187s
+[rigidF] gen 13  best-in-gen 0.527  overall 0.527  sigma 0.064  177s
+[rigidF] gen 14  best-in-gen 0.536  overall 0.536  sigma 0.060  181s
+[rigidF] gen 15  best-in-gen 0.528  overall 0.536  sigma 0.052  177s
+[rigidF] gen 16  best-in-gen 0.510  overall 0.536  sigma 0.049  187s
+[rigidF] gen 17  best-in-gen 0.516  overall 0.536  sigma 0.047  187s
+[rigidF] gen 18  best-in-gen 0.522  overall 0.536  sigma 0.043  184s
+[rigidF] gen 19  best-in-gen 0.522  overall 0.536  sigma 0.041  182s
+[rigidF] gen 20  best-in-gen 0.517  overall 0.536  sigma 0.042  184s
+[rigidF] gen 21  best-in-gen 0.516  overall 0.536  sigma 0.040  194s
+[rigidF] gen 22  best-in-gen 0.529  overall 0.536  sigma 0.038  175s
+[rigidF] gen 23  best-in-gen 0.524  overall 0.536  sigma 0.037  181s
+[rigidF] gen 24  best-in-gen 0.530  overall 0.536  sigma 0.038  183s
+[rigidF] gen 25  best-in-gen 0.517  overall 0.536  sigma 0.037  182s
+[rigidF] gen 26  best-in-gen 0.513  overall 0.536  sigma 0.035  192s
+[rigidF] gen 27  best-in-gen 0.528  overall 0.536  sigma 0.032  180s
+[rigidF] gen 28  best-in-gen 0.534  overall 0.536  sigma 0.032  179s
+[rigidF] gen 29  best-in-gen 0.521  overall 0.536  sigma 0.033  196s
+BEST {"u": [0.18039606486956794, 0.9772975320791819, 0.9644303886692784, 0.8062037513338459, 0.944021028174563, 0.39727392232508746, 0.06279122607352879, 0.0, 0.0, 0.4692401934149012, 0.47475850263071306], "p": {"z_rim": 76.23564583826112, "r_mouth": 74.1146037510881, "r_floor": 33.07519010540124, "belly_h": 0.7546528135003845, "belly_r": 85.80157711309222, "lip": 7.150930601851575, "hood_h": 8.162859389558742, "hood_wrap": 60.0, "hood_lean": -50.0, "hood_bulge": 17.539215473192094, "roof": 19.114603751088097, "cap": false}, "f": 0.5359444444444444, "s": 0.5444444444444444, "mass_g": 117.0, "rest_mm": 53.5999999999998, "res": {"0/-15/1.5": 20, "0/0/1.5": 15, "0/15/1.5": 9, "15/-15/1.5": 22, "15/0/1.5": 14, "15/15/1.5": 5, "30/-15/1.5": 15, "30/0/1.5": 4, "30/15/1.5": 3, "0/-15/3": 12, "0/0/3": 11, "0/15/3": 10, "15/-15/3": 15, "15/0/3": 11, "15/15/3": 3, "30/-15/3": 14, "30/0/3": 5, "30/15/3": 6}, "gen": 14}
+ROUND3 DONE

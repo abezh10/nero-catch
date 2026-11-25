@@ -27,3 +27,15 @@ Held-out static catch test (`design_opt/hood_validate.sh`): 60 throws the optimi
 
 Mass is the simulator's estimate, scaled so that the printed v3 comes out at 120 g; weigh the real print.
 Window edges are left sharp where OCC's fillet failed, so round them in CAD or sand them after printing.
+
+## Round 3 (with the detached-piece fix)
+
+hoodM (fresh search, detached pieces dropped in both simulator and CAD), held-out top-3 at 0 / 1.5 / 3 cm aim error:
+
+| Design | Held-out | Sim mass | Solid PLA | Notes |
+|---|---|---|---|---|
+| hoodM_2 | 0.68 / 0.60 / 0.38 | 193 g | ~284 g | One solid (`hoodM_2.step/.stl`), 210 mm tall. Ties rigidE2_2 (0.79 / 0.57 / 0.36, ~150 g) within noise at almost twice the weight. |
+| hoodM_1 | 0.68 / 0.46 / 0.28 | 134 g | | |
+| hoodM_3 | 0.62 / 0.46 / 0.24 | 126 g | | |
+
+The hood simulator's mass estimate is low for these tall designs (calibrated on v3); weigh prints.

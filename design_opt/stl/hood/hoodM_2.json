@@ -1,0 +1,87 @@
+{
+  "volume_cm3": 224.86,
+  "mass_kg": 0.2788205637520956,
+  "com_m": [
+    -0.005562370930350649,
+    8.468600294475933e-05,
+    0.11826671126838924
+  ],
+  "inertia_about_com_kgm2": [
+    [
+      0.0014410829402212986,
+      2.8141753470120886e-07,
+      8.712086893846965e-05
+    ],
+    [
+      2.8141753470120886e-07,
+      0.0013818922617899521,
+      -1.441031736847282e-06
+    ],
+    [
+      8.712086893846965e-05,
+      -1.441031736847282e-06,
+      0.0010228604455556607
+    ]
+  ],
+  "metrics": {
+    "opening_area_mm2": 986.0,
+    "capture_area_mm2": 0.0,
+    "capture_equiv_radius_mm": 0.0,
+    "aim_point_mm": {
+      "u": NaN,
+      "z": NaN
+    },
+    "p_enter": 0.0,
+    "p_enter_upper": 0.0,
+    "sigma_mm": 25.0,
+    "largest_ball_through_opening_mm": 12.0,
+    "throat_depth_mm": -19.9,
+    "ball_seat_z_mm": 91.0,
+    "sill_above_ball_mm": 51.1,
+    "max_outer_width_mm": 156.9
+  },
+  "params": {
+    "total_height": 234.18276538420122,
+    "wall": 3.0,
+    "funnel_top_at": 0.32498201164489915,
+    "waist_at": 0.37498201164489914,
+    "belly_at": 0.6767127626675533,
+    "neck_radius": 20.2,
+    "funnel_top_radius": 35.93237209012045,
+    "waist_radius": 36.0,
+    "belly_radius": 72.57903293403447,
+    "hood_flare": 0.17790641786723294,
+    "dome_exponent": 1.5,
+    "profile_fillet": 10.0,
+    "hood_back_scale": 1.1755876389286977,
+    "hood_front_scale": 0.9379675878640132,
+    "hood_width_scale": 1.0805717019515395,
+    "hood_lean": -40.0,
+    "hood_squareness": 4.0,
+    "opening_sill_at": 0.75,
+    "opening_top_at": 0.9829193237451203,
+    "opening_half_width": 45.596479349272485,
+    "opening_cut_x": 37.48149208313298,
+    "opening_top_corner": 5.0,
+    "opening_bottom_corner": 3.0,
+    "sill_arch": -0.7158493605675886,
+    "top_arch": 0.0,
+    "opening_yaw": 0.0,
+    "edge_round": 1.2,
+    "lip_depth": 0.0,
+    "lip_at": 0.39655848122207576,
+    "hub_radius": 19.5,
+    "hub_height": 17.0,
+    "floor_thickness": 3.0,
+    "hub_flat": 18.1,
+    "pin_hole_d": 5.2,
+    "pin_hole_z": 7.8,
+    "pin_holes": 2,
+    "pin_hole_angle": 45.0,
+    "density": 1240.0,
+    "fill_factor": 1.0,
+    "sigma_mm": 25.0,
+    "stations": 40,
+    "section_points": 48
+  }
+}
