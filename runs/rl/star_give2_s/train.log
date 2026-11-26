@@ -1,0 +1,10 @@
+[star_give2_s] starting from runs/rl/star_spec3_s/params_best.pkl
+[star_give2_s] PPO on star: 4096 envs, 40,000,000 steps, devices [CudaDevice(id=0)]
+W1125 16:21:51.410315     626 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+[star_give2_s]     2.3 min  step            0  EVAL catch  84.8%  reach  90.0%
+[star_give2_s]     7.3 min  step    2,621,440  train catch  55.0%  reach  72.0%
+[star_give2_s]    11.8 min  step    5,242,880  train catch  80.0%  reach  93.0%
+[star_give2_s]    14.7 min  step    5,898,240  EVAL catch  83.5%  reach  88.3%
+[star_give2_s]    19.4 min  step    7,864,320  train catch  65.0%  reach  82.0%
+EXIT 143
+STOPPED by hand at ~6M: the arm cannot give - max cup speed along the ball path at catch poses 0.41 m/s vs 6.4 m/s ball (scripts/give_feasibility.py); policy unchanged (cup +0.17 m/s)

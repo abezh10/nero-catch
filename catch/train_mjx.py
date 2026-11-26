@@ -106,6 +106,8 @@ def main():
     ap.add_argument("--sense", default="cam", choices=["cam", "perfect"],
                     help="cam env: perfect = policy sees the true ball state (TEACHER for teacher-student only)")
     ap.add_argument("--calib", type=float, default=1.0, help="cam env: scale on camera calibration errors")
+    ap.add_argument("--cushion_mode", default="match", choices=["match", "give"],
+                    help="cushion reward: match = v1 Gaussian velocity match; give = move with the ball before entry + cradle")
     ap.add_argument("--spin_model", default="const", choices=["const", "magnus"],
                     help="cam env ball physics: const = constant side push; magnus = spin vector x velocity (realistic)")
     ap.add_argument("--tracker", default="ekf6", choices=["ekf6", "spin", "magnus"],
@@ -143,7 +145,7 @@ def main():
     if a.env == "cam":
         from catch.cam_env import CatchCamMJX
         kw = dict(n_cams=a.cams, incup_latch=True, arm=a.arm, obs=a.obs, priv=a.priv, contact=a.contact, tracker=a.tracker, spin_model=a.spin_model, fps=a.fps,
-                  shape_amp=a.shape_amp, shape_zero_frac=a.shape_zero_frac, cushion=a.cushion,
+                  shape_amp=a.shape_amp, shape_zero_frac=a.shape_zero_frac, cushion=a.cushion, cushion_mode=a.cushion_mode,
                   sense=a.sense, calib=a.calib)
         if a.catcher == "star":
             kw.update(star_spread=a.star_spread)

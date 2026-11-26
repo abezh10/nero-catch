@@ -116,7 +116,7 @@ class CatchCamMJX(CatchMJX):
                  arm: str = "fit", obs: str = "v1", sense: str = "cam", dpow: float = 1.0, priv: bool = False, contact: str = "soft",
                  tracker: str = "ekf6", spin_model: str = "const", fps: float = FPS,
                  shape_amp: float = 0.0, shape_zero_frac: float = 0.2, shape_coef=None,
-                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, cushion: float = 0.0, calib: float = 1.0, hold_r: float = 0.035, **kw):
+                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, hold_r: float = 0.035, **kw):
         super().__init__(catcher, randomize=True, **kw)
         if mass_range is None:   # catcher + mounting hardware, per design (v3: printed part 120 g + bolts)
             mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140), "h1": (0.140, 0.165), "h1c": (0.140, 0.165), "e2": (0.120, 0.165)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%; h1/h1c: hood optimizer winner hoodB_2, est. 142 g + 10 g, +-8% (h1c = same part, 12x16 collision grid, ~2x faster MJX); e2: round-2 rigid winner rigidE2_2, 119 g calibrated / ~150 g solid print + 8 g
@@ -154,6 +154,7 @@ class CatchCamMJX(CatchMJX):
         self.mag = tracker == "magnus"
         self.spin_model = spin_model   # ball physics: "const" = constant side push; "magnus" = s x v (turns with the ball)
         self.dpow = dpow    # mixed difficulty: d = U**dpow (< 1 skews training toward realistic throws)
+        self.cushion_mode = cushion_mode   # "match" (v1, Gaussian) or "give" (give-and-cradle)
         self.cushion = float(cushion)  # reward for matching the ball's velocity while it is at/in the cup (soft catch)
         self.calib = float(calib)   # scale on camera calibration errors (pose/focal/timing); 1 = checkerboard + arm-target
         self.hold_r = float(hold_r)  # non-star catchers: held = ball within hold_r of cup_center (+ moving with it)
@@ -594,7 +595,19 @@ class CatchCamMJX(CatchMJX):
         vhat = v_star / (jp.linalg.norm(v_star) + 1e-6)
         r_align = 0.2 * jp.maximum(0.0, z @ (-vhat)) * jp.exp(-(miss / 0.15) ** 2) * (~held)
         r_hold = 2.0 * held
-        if self.cushion > 0:      # soft catch: near/in the cup, move with the ball so it doesn't bounce out
+        if self.cushion > 0 and self.cushion_mode == "give":
+            # "give and cradle": just before entry, move the cup WITH the ball (along its direction, up to 1.5 m/s,
+            # about what the real arm can do); once inside, reward the relative speed falling - linear shape, so
+            # there is a signal at real 5-7 m/s impacts (the Gaussian "match" version below is ~0 there)
+            # give window = the last 0.25 s before the predicted arrival (~25 control steps; the ball covers its
+            # last 20 cm in ~3 steps, too short for the arm to accelerate), only while the cup is on target,
+            # along the ball's predicted arrival direction
+            dhat = v_star / (jp.linalg.norm(v_star) + 1e-6)
+            window = in_flight & (t_star < 0.25) & ~in_cup
+            r_give = jp.clip(cup_v @ dhat, 0.0, 1.5) / 1.5 * window * jp.exp(-(miss / 0.05) ** 2)
+            r_cradle = jp.clip(1.0 - jp.linalg.norm(bv - cup_v) / 6.0, 0.0, 1.0) * (in_cup & ~held)
+            reward_c = self.cushion * (r_give + r_cradle)
+        elif self.cushion > 0:    # "match" (v1): near/in the cup, move with the ball -- in practice no signal at real speeds
             near = (dist < 0.08) | in_cup
             reward_c = self.cushion * near * jp.exp(-(jp.linalg.norm(bv - cup_v) / 1.5) ** 2) * (~held)
         else:
