@@ -341,3 +341,24 @@ def smoothed_j(u, k=0.25, it=3):
         R = R + k * ((jp.roll(R, 1, 0) - 2 * R + jp.roll(R, -1, 0)) + (Rp[:, :-2] - 2 * R + Rp[:, 2:]))
         H = H + k * (jp.roll(H, 1) - 2 * H + jp.roll(H, -1))
     return u.at[:NT * NS].set(jp.clip(R.ravel(), 0, 1)).at[NT * NS:NT * NS + NT].set(jp.clip(H, 0, 1))
+
+
+def lowpass(u, keep=2):
+    """Keep only angular Fourier modes 0..keep of every wall row and of the rim height (the 8-angle grid holds
+    modes 0..4): removes wiggles around the cup, keeps front/back asymmetry (mode 1) and ovality (mode 2), and the
+    up-the-wall profile unchanged."""
+    u = np.array(u, np.float32)
+    R = u[:NT * NS].reshape(NT, NS); H = u[NT * NS:NT * NS + NT]
+    F = np.fft.rfft(R, axis=0); F[keep + 1:] = 0; R = np.fft.irfft(F, n=NT, axis=0)
+    G = np.fft.rfft(H); G[keep + 1:] = 0; H = np.fft.irfft(G, n=NT)
+    u[:NT * NS] = np.clip(R.ravel(), 0, 1); u[NT * NS:NT * NS + NT] = np.clip(H, 0, 1)
+    return u
+
+
+def wiggle(u, keep=2):
+    """Share of the wall/rim code's angular variation in modes above `keep` (0 = no wiggles)."""
+    u = np.asarray(u, np.float32)
+    R = u[:NT * NS].reshape(NT, NS); H = u[NT * NS:NT * NS + NT]
+    P = np.abs(np.fft.rfft(R, axis=0)) ** 2; Q = np.abs(np.fft.rfft(H)) ** 2
+    hi = P[keep + 1:].sum() + Q[keep + 1:].sum(); tot = P[1:].sum() + Q[1:].sum()
+    return float(hi / max(tot, 1e-9))

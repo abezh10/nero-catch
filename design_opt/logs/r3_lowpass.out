@@ -1,0 +1,10 @@
+== r3_best
+[cam    ] catch  86.7% | sticky cup: within 6 cm  90.7%  within 8 cm  90.7%  ever inside  90.9%  | miss >15 cm  6.1%   [119s]
+== r3_lp3
+[cam    ] catch  85.1% | sticky cup: within 6 cm  90.4%  within 8 cm  90.4%  ever inside  90.5%  | miss >15 cm  6.2%   [122s]
+== r3_lp2
+[cam    ] catch  79.9% | sticky cup: within 6 cm  89.4%  within 8 cm  89.4%  ever inside  89.5%  | miss >15 cm  7.0%   [115s]
+== r3_amp1.5
+[cam    ] catch  84.3% | sticky cup: within 6 cm  90.0%  within 8 cm  90.1%  ever inside  90.2%  | miss >15 cm  6.2%   [120s]
+== r3_amp2.0
+[cam    ] catch  83.4% | sticky cup: within 6 cm  89.1%  within 8 cm  89.1%  ever inside  89.4%  | miss >15 cm  6.7%   [118s]
