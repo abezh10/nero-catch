@@ -116,7 +116,7 @@ class CatchCamMJX(CatchMJX):
                  arm: str = "fit", obs: str = "v1", sense: str = "cam", dpow: float = 1.0, priv: bool = False, contact: str = "soft",
                  tracker: str = "ekf6", spin_model: str = "const", fps: float = FPS,
                  shape_amp: float = 0.0, shape_zero_frac: float = 0.2, shape_coef=None,
-                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, hold_r: float = 0.035, **kw):
+                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, det: float = 1.0, hold_r: float = 0.035, **kw):
         super().__init__(catcher, randomize=True, **kw)
         if mass_range is None:   # catcher + mounting hardware, per design (v3: printed part 120 g + bolts)
             mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140), "h1": (0.140, 0.165), "h1c": (0.140, 0.165), "e2": (0.120, 0.165)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%; h1/h1c: hood optimizer winner hoodB_2, est. 142 g + 10 g, +-8% (h1c = same part, 12x16 collision grid, ~2x faster MJX); e2: round-2 rigid winner rigidE2_2, 119 g calibrated / ~150 g solid print + 8 g
@@ -139,16 +139,18 @@ class CatchCamMJX(CatchMJX):
         self.shape_on = self.shape_amp > 0 or self.shape_coef is not None
         # From-scratch "star cup" family (catch/star_cup.py, catcher "star"): every throw gets its own design
         # (57-number code, random prior unless star_code fixes one design); the policy sees the code.
-        self.star = catcher == "star"
+        self.star = catcher in ("star", "star_rib")
+        self.star_rib = catcher == "star_rib"     # + internal ribs (69-number code)
         if self.star:
             ids, _, _, _ = SF.base_tiles(self.mj_model, int(self.mj_model.body("cup").id))
-            assert len(ids) == SC.NTT * SC.NST, len(ids)
+            assert len(ids) == SC.n_tiles(self.star_rib), len(ids)
             self.st_ids = jp.array(ids)
             self.st_floor = int(self.mj_model.geom("cup_col_floor").id)
             self.st_site = int(self.mj_model.site("cup_center").id)
-            self.star_code = None if star_code is None else jp.asarray(star_code, jp.float32)
+            pad = lambda c: None if c is None else jp.asarray(SC.pad_code(c, self.star_rib), jp.float32)
+            self.star_code = pad(star_code)
             self.star_spread, self.star_gpc = float(star_spread), float(star_g_per_cm3)
-            self.star_center = None if star_center is None else jp.asarray(star_center, jp.float32)
+            self.star_center = pad(star_center) if self.star else (None if star_center is None else jp.asarray(star_center, jp.float32))
         self.tracker = tracker    # "ekf6": position + velocity; "spin": + the spin push estimated from the path's curve
         self.nx = 9 if tracker in ("spin", "magnus") else 6
         self.mag = tracker == "magnus"
@@ -156,6 +158,7 @@ class CatchCamMJX(CatchMJX):
         self.dpow = dpow    # mixed difficulty: d = U**dpow (< 1 skews training toward realistic throws)
         self.cushion_mode = cushion_mode   # "match" (v1, Gaussian) or "give" (give-and-cradle)
         self.cushion = float(cushion)  # reward for matching the ball's velocity while it is at/in the cup (soft catch)
+        self.det = float(det)       # scale on ball-detector errors (pixel noise, size bias, dropouts, outliers)
         self.calib = float(calib)   # scale on camera calibration errors (pose/focal/timing); 1 = checkerboard + arm-target
         self.hold_r = float(hold_r)  # non-star catchers: held = ball within hold_r of cup_center (+ moving with it)
         self.sense = sense  # "cam" = tracker estimate (real); "perfect" = true ball state (ceiling analysis only)
@@ -433,7 +436,7 @@ class CatchCamMJX(CatchMJX):
 
     @property
     def observation_size(self):
-        n = (48 if self.obs_ver == "v1" else 70) + (SF.NT * SF.NZ if self.shape_on else 0) + (SC.N_CODE if self.star else 0)
+        n = (48 if self.obs_ver == "v1" else 70) + (SF.NT * SF.NZ if self.shape_on else 0) + ((SC.N_CODE_RIB if self.star_rib else SC.N_CODE) if self.star else 0)
         if not self.priv:
             return n
         return {"state": (n,), "privileged_state": (n + self.n_priv_extra,)}
@@ -453,7 +456,7 @@ class CatchCamMJX(CatchMJX):
         e = np.deg2rad(0.15) * dc
         lat = 0.05 + d * U(kc[9], 0.0, 0.08)
         ro = U(kc[10], 0.015, 0.030)
-        sn = 0.3 + 0.7 * d
+        sn = (0.3 + 0.7 * d) * self.det
         return {"c_cpos": cpos, "c_cR": look_rot(az, el, roll), "c_cf": cf,
                 "c_bpos": cpos + dc * U(kc[5], -0.01, 0.01, (3,)),
                 "c_bR": look_rot(az + U(kc[6], -1, 1) * e, el + U(kc[7], -1, 1) * e, roll + U(kc[8], -1, 1) * e),
@@ -462,7 +465,7 @@ class CatchCamMJX(CatchMJX):
                 "c_exp": 0.002 + d * U(kc[13], 0.0, 0.004), "c_ro": ro, "c_ro_b": ro * (1 + dc * U(kc[14], -0.1, 0.1)),
                 "c_phase": U(kc[15], 0.0, 1.0 / self.fps),
                 "c_sig_c": sn * U(kc[17], 0.3, 1.5), "c_sig_r": sn * U(kc[18], 0.3, 1.0),
-                "c_rbias": d * U(kc[19], -0.6, 0.6), "c_pdrop": d * U(kc[20], 0.02, 0.15), "c_pout": 0.01 * d}
+                "c_rbias": d * self.det * U(kc[19], -0.6, 0.6), "c_pdrop": d * self.det * U(kc[20], 0.02, 0.15), "c_pout": 0.01 * d * self.det}
 
     # ------------------------------------------------------------------ API
     def reset(self, rng: jax.Array, star_u=None) -> base.State:
@@ -507,9 +510,13 @@ class CatchCamMJX(CatchMJX):
             elif self.star_code is not None:
                 u = self.star_code
             elif self.star_center is not None:       # later co-design rounds: designs near the current best
-                u = jp.clip(self.star_center + self.star_spread * jax.random.normal(ks[0], (SC.N_CODE,)), 0, 1)
+                u = jp.clip(self.star_center + self.star_spread * jax.random.normal(ks[0], self.star_center.shape), 0, 1)
+                if self.star_rib:                    # ribs: explore the whole rib range around the current wall
+                    u = u.at[SC.N_CODE:].set(SC.random_rib(jax.random.fold_in(ks[0], 7)))
             else:
                 u = SC.random_code(ks[0], self.star_spread)
+                if self.star_rib:
+                    u = jp.concatenate([u, SC.random_rib(jax.random.fold_in(ks[0], 7))])
             gp, gq, gs, fp, fs = SC.tiles(u)
             m_cup = SC.mass_g(u, self.star_gpc) / 1000 + 0.008
             info.update(c_star=u, c_gpos=gp, c_gquat=gq, c_gsize=gs, c_fsize=fs, c_rest=SC.rest_point(u),

@@ -147,7 +147,7 @@ def main():
         kw = dict(n_cams=a.cams, incup_latch=True, arm=a.arm, obs=a.obs, priv=a.priv, contact=a.contact, tracker=a.tracker, spin_model=a.spin_model, fps=a.fps,
                   shape_amp=a.shape_amp, shape_zero_frac=a.shape_zero_frac, cushion=a.cushion, cushion_mode=a.cushion_mode,
                   sense=a.sense, calib=a.calib)
-        if a.catcher == "star":
+        if a.catcher in ("star", "star_rib"):
             kw.update(star_spread=a.star_spread)
             if a.star_center:
                 kw.update(star_center=json.loads(Path(a.star_center).read_text())["u"])

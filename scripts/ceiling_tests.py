@@ -110,11 +110,12 @@ def main():
     ap.add_argument("--tag", default=None)
     ap.add_argument("--cams", type=int, default=2)
     ap.add_argument("--calib", type=float, default=1.0)
+    ap.add_argument("--det", type=float, default=1.0)
     ap.add_argument("--hold_r", type=float, default=0.035)
     ap.add_argument("--senses", default="cam,perfect")
     ap.add_argument("--no_reach", action="store_true")
     a = ap.parse_args()
-    kw = dict(n_cams=a.cams, calib=a.calib, hold_r=a.hold_r, incup_latch=True, arm="fit", obs="v2", contact="stiff", tracker="magnus", spin_model="magnus", fps=60.0)
+    kw = dict(n_cams=a.cams, calib=a.calib, det=a.det, hold_r=a.hold_r, incup_latch=True, arm="fit", obs="v2", contact="stiff", tracker="magnus", spin_model="magnus", fps=60.0)
     u = jp.asarray(json.loads(Path(a.design).read_text())["u"], jp.float32) if a.design else None
     keys = jax.random.split(jax.random.PRNGKey(2024), a.n)
     path, label = newest_params(ROOT / "runs/rl" / a.run, "best")

@@ -79,12 +79,16 @@ def plot_sections(us, labels, path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--template", action="store_true")
+    ap.add_argument("--template_rib", action="store_true")
     ap.add_argument("--check", type=int, default=0)
     ap.add_argument("--export", nargs=2, default=None)
     a = ap.parse_args()
     if a.template:
         u = np.full(sc.N_CODE, 0.5)
         scene, info = write_model(u, "star")
+        print("template", scene, info)
+    if a.template_rib:
+        scene, info = write_model(np.full(sc.N_CODE_RIB, 0.5), "star_rib")
         print("template", scene, info)
     if a.check:
         keys = jax.random.split(jax.random.PRNGKey(0), a.check)

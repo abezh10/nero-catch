@@ -1,0 +1,366 @@
+<mujoco model="nero_catcher">
+  <compiler angle="radian" meshdir="assets" autolimits="true"/>
+  <default>
+    <default class="nero">
+      <joint armature="0.01" damping="0.1" frictionloss="0.05"/>
+      <geom contype="2" conaffinity="1" group="3"/>
+      <default class="visual"><geom type="mesh" contype="0" conaffinity="0" group="2" rgba="0.82 0.82 0.85 1"/></default>
+      <default class="cup_col"><geom group="3" rgba="0.9 0.4 0.1 0.5" friction="0.6 0.005 0.0001"/></default>
+    </default>
+  </default>
+  <asset>
+    <mesh name="base_link" file="nero/base_link.stl"/>
+    <mesh name="base_link_hull" file="nero/base_link.stl" maxhullvert="64"/>
+    <mesh name="link1" file="nero/link1.stl"/>
+    <mesh name="link1_hull" file="nero/link1.stl" maxhullvert="64"/>
+    <mesh name="link2" file="nero/link2.stl"/>
+    <mesh name="link2_hull" file="nero/link2.stl" maxhullvert="64"/>
+    <mesh name="link3" file="nero/link3.stl"/>
+    <mesh name="link3_hull" file="nero/link3.stl" maxhullvert="64"/>
+    <mesh name="link4" file="nero/link4.stl"/>
+    <mesh name="link4_hull" file="nero/link4.stl" maxhullvert="64"/>
+    <mesh name="link5" file="nero/link5.stl"/>
+    <mesh name="link5_hull" file="nero/link5.stl" maxhullvert="64"/>
+    <mesh name="link6" file="nero/link6.stl"/>
+    <mesh name="link6_hull" file="nero/link6.stl" maxhullvert="64"/>
+    <mesh name="link7" file="nero/link7.stl"/>
+    <mesh name="link7_hull" file="nero/link7.stl" maxhullvert="64"/>
+    <mesh name="flange" file="nero/flange.stl"/>
+  </asset>
+  <worldbody>
+    <body name="base_link" childclass="nero">
+      <inertial pos="-0.00319466 -5.46761e-05 0.0432176" mass="1.06458" fullinertia="0.0010266 0.00114399 0.000908729 1.8622e-06 -2.95298e-06 -7.87635e-07"/>
+      <geom class="visual" mesh="base_link"/>
+      <geom type="mesh" mesh="base_link_hull" name="base_link_col"/>
+      <body name="link1" pos="0 0 0.138" quat="1 0 0 0" gravcomp="1">
+        <joint name="joint1" axis="0 0 1" range="-2.70526 2.70526"/>
+        <inertial pos="-0.000768106 -5.71803e-05 -0.00686373" mass="0.767105" fullinertia="0.000666895 0.000545012 0.000515095 2.73938e-06 1.46328e-05 1.83168e-06"/>
+        <geom class="visual" mesh="link1"/>
+        <geom type="mesh" mesh="link1_hull" name="link1_col"/>
+        <body name="link2" pos="0 0 0" quat="1.89469e-08 1.89469e-08 0.707107 -0.707107" gravcomp="1">
+          <joint name="joint2" axis="0 0 1" range="-1.74 1.74"/>
+          <inertial pos="0.000796867 -0.0789033 0.00111849" mass="0.693819" fullinertia="0.00201094 0.000635442 0.00181944 -2.39943e-05 -7.28247e-07 5.83128e-05"/>
+          <geom class="visual" mesh="link2"/>
+          <geom type="mesh" mesh="link2_hull" name="link2_col"/>
+          <body name="link3" pos="0 -0.31 0" quat="-1.37922e-08 1.37922e-08 -0.707107 0.707107" gravcomp="1">
+            <joint name="joint3" axis="0 0 1" range="-2.75 2.75"/>
+            <inertial pos="0.000145134 -0.00121379 -0.0486114" mass="0.672465" fullinertia="0.0034323 0.00338663 0.000288536 -2.69767e-07 3.05078e-06 -3.55022e-05"/>
+            <geom class="visual" mesh="link3"/>
+            <geom type="mesh" mesh="link3_hull" name="link3_col"/>
+            <body name="link4" pos="0 0 0" quat="-1.37922e-08 1.37922e-08 -0.707107 0.707107" gravcomp="1">
+              <joint name="joint4" axis="0 0 1" range="-1.01 2.14"/>
+              <inertial pos="-0.000313346 -0.0567519 0.000760561" mass="0.484514" fullinertia="0.000503867 0.000235021 0.000401495 -5.29675e-06 6.13474e-08 1.81593e-05"/>
+              <geom class="visual" mesh="link4"/>
+              <geom type="mesh" mesh="link4_hull" name="link4_col"/>
+              <body name="link5" pos="0 -0.27001 0" quat="0.5 0.5 -0.5 0.5" gravcomp="1">
+                <joint name="joint5" axis="0 0 1" range="-2.75 2.75"/>
+                <inertial pos="0.00265591 0.00201196 -0.116209" mass="0.583684" fullinertia="0.000895377 0.000858661 0.000217749 6.48218e-06 -1.46335e-05 -4.03519e-05"/>
+                <geom class="visual" mesh="link5"/>
+                <geom type="mesh" mesh="link5_hull" name="link5_col"/>
+                <body name="link6" pos="0 0 0" quat="0.5 0.5 -0.5 0.5" gravcomp="1">
+                  <joint name="joint6" axis="0 0 1" range="-0.733038 0.872665"/>
+                  <inertial pos="9.50151e-05 0.00107831 -0.00019111" mass="0.314041" fullinertia="6.02721e-05 4.69951e-05 5.75677e-05 -2.46509e-07 1.57013e-07 4.17087e-08"/>
+                  <geom class="visual" mesh="link6"/>
+                  <geom type="mesh" mesh="link6_hull" name="link6_col"/>
+                  <body name="link7" pos="0 -0.0235 0" quat="0.707107 0.707107 0 0" gravcomp="1">
+                    <joint name="joint7" axis="0 0 1" range="-1.5708 1.5708"/>
+                    <inertial pos="-0.00014 -0.0001 -0.00275" mass="0.001" fullinertia="1.1e-07 1.1e-07 2e-07 0 0 0"/>
+                    <geom class="visual" mesh="link7"/>
+                    <geom type="mesh" mesh="link7_hull" name="link7_col"/>
+                    <body name="flange_link" pos="0.031 0 -0.0235" quat="0.499998 -0.5 0.500002 -0.5" gravcomp="1">
+                      <inertial pos="0.000253201 -0.000322696 -0.010082901" mass="0.04771096" diaginertia="36.14107e-06 17.824164e-06 26.95944e-06"/>
+                      <geom class="visual" mesh="flange"/>
+                      <body name="cup" pos="0 0 0.01" gravcomp="1">
+                        <inertial pos="2.90352e-10 -2.45753e-10 0.0132085" mass="0.2257" fullinertia="0.0010916 0.0010916 0.000729366 2.63332e-11 -6.54386e-12 1.43322e-11"/>
+                        <geom class="cup_col" name="cup_col_w0" type="box" size="0.00754881 0.0290573 0.0015" pos="0.0434635 0.00572208 0.0242323" quat="0.747081 0.0844601 -0.0740696 -0.655172"/>
+                        <geom class="cup_col" name="cup_col_w1" type="box" size="0.0105589 0.00726389 0.0015" pos="0.0644439 0.0084842 0.0370833" quat="0.531631 0.531631 -0.466228 -0.466228"/>
+                        <geom class="cup_col" name="cup_col_w2" type="box" size="0.0105589 0.00726389 0.0015" pos="0.0644439 0.0084842 0.0484722" quat="0.531631 0.531631 -0.466228 -0.466228"/>
+                        <geom class="cup_col" name="cup_col_w3" type="box" size="0.0105589 0.00726389 0.0015" pos="0.0644439 0.0084842 0.0598611" quat="0.531631 0.531631 -0.466228 -0.466228"/>
+                        <geom class="cup_col" name="cup_col_w4" type="box" size="0.0105589 0.00726389 0.0015" pos="0.0644439 0.0084842 0.07125" quat="0.531631 0.531631 -0.466228 -0.466228"/>
+                        <geom class="cup_col" name="cup_col_w5" type="box" size="0.0105589 0.00726389 0.0015" pos="0.0644439 0.0084842 0.0826389" quat="0.531631 0.531631 -0.466228 -0.466228"/>
+                        <geom class="cup_col" name="cup_col_w6" type="box" size="0.0105589 0.00726389 0.0015" pos="0.0644439 0.0084842 0.0940278" quat="0.531631 0.531631 -0.466228 -0.466228"/>
+                        <geom class="cup_col" name="cup_col_w7" type="box" size="0.0105589 0.00726389 0.0015" pos="0.0644439 0.0084842 0.105417" quat="0.531631 0.531631 -0.466228 -0.466228"/>
+                        <geom class="cup_col" name="cup_col_w8" type="box" size="0.0105589 0.00726389 0.0015" pos="0.0644439 0.0084842 0.116806" quat="0.531631 0.531631 -0.466228 -0.466228"/>
+                        <geom class="cup_col" name="cup_col_w9" type="box" size="0.00754881 0.0290573 0.0015" pos="0.0405015 0.0167763 0.0242323" quat="0.826206 0.0934056 -0.0624116 -0.552054"/>
+                        <geom class="cup_col" name="cup_col_w10" type="box" size="0.010559 0.00726389 0.0015" pos="0.0600522 0.0248744 0.0370833" quat="0.587938 0.587938 -0.392847 -0.392847"/>
+                        <geom class="cup_col" name="cup_col_w11" type="box" size="0.010559 0.00726389 0.0015" pos="0.0600522 0.0248744 0.0484722" quat="0.587938 0.587938 -0.392847 -0.392847"/>
+                        <geom class="cup_col" name="cup_col_w12" type="box" size="0.010559 0.00726389 0.0015" pos="0.0600522 0.0248744 0.0598611" quat="0.587938 0.587938 -0.392847 -0.392847"/>
+                        <geom class="cup_col" name="cup_col_w13" type="box" size="0.010559 0.00726389 0.0015" pos="0.0600522 0.0248744 0.07125" quat="0.587938 0.587938 -0.392847 -0.392847"/>
+                        <geom class="cup_col" name="cup_col_w14" type="box" size="0.010559 0.00726389 0.0015" pos="0.0600522 0.0248744 0.0826389" quat="0.587938 0.587938 -0.392847 -0.392847"/>
+                        <geom class="cup_col" name="cup_col_w15" type="box" size="0.010559 0.00726389 0.0015" pos="0.0600522 0.0248744 0.0940278" quat="0.587938 0.587938 -0.392847 -0.392847"/>
+                        <geom class="cup_col" name="cup_col_w16" type="box" size="0.010559 0.00726389 0.0015" pos="0.0600522 0.0248744 0.105417" quat="0.587938 0.587938 -0.392847 -0.392848"/>
+                        <geom class="cup_col" name="cup_col_w17" type="box" size="0.010559 0.00726389 0.0015" pos="0.0600522 0.0248744 0.116806" quat="0.587938 0.587938 -0.392847 -0.392847"/>
+                        <geom class="cup_col" name="cup_col_w18" type="box" size="0.00754881 0.0290573 0.0015" pos="0.0347795 0.0266872 0.0242323" quat="0.891196 0.100753 -0.0496858 -0.439489"/>
+                        <geom class="cup_col" name="cup_col_w19" type="box" size="0.010559 0.00726389 0.0015" pos="0.051568 0.0395695 0.0370833" quat="0.634185 0.634185 -0.312745 -0.312745"/>
+                        <geom class="cup_col" name="cup_col_w20" type="box" size="0.010559 0.00726389 0.0015" pos="0.051568 0.0395695 0.0484722" quat="0.634185 0.634185 -0.312745 -0.312745"/>
+                        <geom class="cup_col" name="cup_col_w21" type="box" size="0.010559 0.00726389 0.0015" pos="0.051568 0.0395695 0.0598611" quat="0.634185 0.634185 -0.312745 -0.312745"/>
+                        <geom class="cup_col" name="cup_col_w22" type="box" size="0.010559 0.00726389 0.0015" pos="0.051568 0.0395695 0.07125" quat="0.634185 0.634185 -0.312745 -0.312745"/>
+                        <geom class="cup_col" name="cup_col_w23" type="box" size="0.010559 0.00726389 0.0015" pos="0.051568 0.0395695 0.0826389" quat="0.634185 0.634185 -0.312745 -0.312745"/>
+                        <geom class="cup_col" name="cup_col_w24" type="box" size="0.010559 0.00726389 0.0015" pos="0.051568 0.0395695 0.0940278" quat="0.634185 0.634185 -0.312745 -0.312745"/>
+                        <geom class="cup_col" name="cup_col_w25" type="box" size="0.010559 0.00726389 0.0015" pos="0.051568 0.0395695 0.105417" quat="0.634185 0.634185 -0.312745 -0.312745"/>
+                        <geom class="cup_col" name="cup_col_w26" type="box" size="0.010559 0.00726389 0.0015" pos="0.051568 0.0395695 0.116806" quat="0.634185 0.634185 -0.312745 -0.312745"/>
+                        <geom class="cup_col" name="cup_col_w27" type="box" size="0.00754881 0.0290573 0.0015" pos="0.0266872 0.0347795 0.0242323" quat="0.940936 0.106376 -0.0361098 -0.319405"/>
+                        <geom class="cup_col" name="cup_col_w28" type="box" size="0.010559 0.00726389 0.0015" pos="0.0395695 0.051568 0.0370833" quat="0.669581 0.669581 -0.227292 -0.227292"/>
+                        <geom class="cup_col" name="cup_col_w29" type="box" size="0.010559 0.00726389 0.0015" pos="0.0395695 0.051568 0.0484722" quat="0.669581 0.669581 -0.227292 -0.227292"/>
+                        <geom class="cup_col" name="cup_col_w30" type="box" size="0.010559 0.00726389 0.0015" pos="0.0395695 0.051568 0.0598611" quat="0.669581 0.669581 -0.227292 -0.227292"/>
+                        <geom class="cup_col" name="cup_col_w31" type="box" size="0.010559 0.00726389 0.0015" pos="0.0395695 0.051568 0.07125" quat="0.669581 0.669581 -0.227292 -0.227292"/>
+                        <geom class="cup_col" name="cup_col_w32" type="box" size="0.010559 0.00726389 0.0015" pos="0.0395695 0.051568 0.0826389" quat="0.669581 0.669581 -0.227292 -0.227292"/>
+                        <geom class="cup_col" name="cup_col_w33" type="box" size="0.010559 0.00726389 0.0015" pos="0.0395695 0.051568 0.0940278" quat="0.669581 0.669581 -0.227292 -0.227292"/>
+                        <geom class="cup_col" name="cup_col_w34" type="box" size="0.010559 0.00726389 0.0015" pos="0.0395695 0.051568 0.105417" quat="0.669581 0.669581 -0.227292 -0.227292"/>
+                        <geom class="cup_col" name="cup_col_w35" type="box" size="0.010559 0.00726389 0.0015" pos="0.0395695 0.051568 0.116806" quat="0.669581 0.669581 -0.227292 -0.227292"/>
+                        <geom class="cup_col" name="cup_col_w36" type="box" size="0.00754881 0.0290573 0.0015" pos="0.0167763 0.0405015 0.0242323" quat="0.974577 0.110179 -0.021916 -0.193855"/>
+                        <geom class="cup_col" name="cup_col_w37" type="box" size="0.010559 0.00726389 0.0015" pos="0.0248744 0.0600522 0.0370833" quat="0.69352 0.69352 -0.13795 -0.13795"/>
+                        <geom class="cup_col" name="cup_col_w38" type="box" size="0.010559 0.00726389 0.0015" pos="0.0248744 0.0600522 0.0484722" quat="0.69352 0.69352 -0.13795 -0.13795"/>
+                        <geom class="cup_col" name="cup_col_w39" type="box" size="0.010559 0.00726389 0.0015" pos="0.0248744 0.0600522 0.0598611" quat="0.69352 0.69352 -0.13795 -0.13795"/>
+                        <geom class="cup_col" name="cup_col_w40" type="box" size="0.010559 0.00726389 0.0015" pos="0.0248744 0.0600522 0.07125" quat="0.69352 0.69352 -0.13795 -0.13795"/>
+                        <geom class="cup_col" name="cup_col_w41" type="box" size="0.010559 0.00726389 0.0015" pos="0.0248744 0.0600522 0.0826389" quat="0.69352 0.69352 -0.13795 -0.13795"/>
+                        <geom class="cup_col" name="cup_col_w42" type="box" size="0.010559 0.00726389 0.0015" pos="0.0248744 0.0600522 0.0940278" quat="0.69352 0.69352 -0.13795 -0.13795"/>
+                        <geom class="cup_col" name="cup_col_w43" type="box" size="0.010559 0.00726389 0.0015" pos="0.0248744 0.0600522 0.105417" quat="0.69352 0.69352 -0.13795 -0.13795"/>
+                        <geom class="cup_col" name="cup_col_w44" type="box" size="0.010559 0.00726389 0.0015" pos="0.0248744 0.0600522 0.116806" quat="0.69352 0.69352 -0.13795 -0.13795"/>
+                        <geom class="cup_col" name="cup_col_w45" type="box" size="0.00754881 0.0290573 0.0015" pos="0.00572207 0.0434635 0.0242323" quat="0.991543 0.112097 -0.00734725 -0.0649891"/>
+                        <geom class="cup_col" name="cup_col_w46" type="box" size="0.010559 0.00726389 0.0015" pos="0.0084842 0.0644439 0.0370833" quat="0.705593 0.705593 -0.046247 -0.0462469"/>
+                        <geom class="cup_col" name="cup_col_w47" type="box" size="0.010559 0.00726389 0.0015" pos="0.0084842 0.0644439 0.0484722" quat="0.705593 0.705593 -0.046247 -0.0462469"/>
+                        <geom class="cup_col" name="cup_col_w48" type="box" size="0.010559 0.00726389 0.0015" pos="0.0084842 0.0644439 0.0598611" quat="0.705593 0.705593 -0.046247 -0.0462469"/>
+                        <geom class="cup_col" name="cup_col_w49" type="box" size="0.010559 0.00726389 0.0015" pos="0.0084842 0.0644439 0.07125" quat="0.705593 0.705593 -0.046247 -0.0462469"/>
+                        <geom class="cup_col" name="cup_col_w50" type="box" size="0.010559 0.00726389 0.0015" pos="0.0084842 0.0644439 0.0826389" quat="0.705593 0.705593 -0.046247 -0.0462469"/>
+                        <geom class="cup_col" name="cup_col_w51" type="box" size="0.010559 0.00726389 0.0015" pos="0.0084842 0.0644439 0.0940278" quat="0.705593 0.705593 -0.046247 -0.0462469"/>
+                        <geom class="cup_col" name="cup_col_w52" type="box" size="0.010559 0.00726389 0.0015" pos="0.0084842 0.0644439 0.105417" quat="0.705593 0.705593 -0.046247 -0.0462469"/>
+                        <geom class="cup_col" name="cup_col_w53" type="box" size="0.010559 0.00726389 0.0015" pos="0.0084842 0.0644439 0.116806" quat="0.705593 0.705593 -0.046247 -0.0462469"/>
+                        <geom class="cup_col" name="cup_col_w54" type="box" size="0.00754881 0.0290573 0.0015" pos="-0.00572208 0.0434635 0.0242323" quat="0.991543 0.112097 0.00734725 0.0649891"/>
+                        <geom class="cup_col" name="cup_col_w55" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0084842 0.0644439 0.0370833" quat="0.705593 0.705593 0.046247 0.046247"/>
+                        <geom class="cup_col" name="cup_col_w56" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0084842 0.0644439 0.0484722" quat="0.705593 0.705593 0.046247 0.046247"/>
+                        <geom class="cup_col" name="cup_col_w57" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0084842 0.0644439 0.0598611" quat="0.705593 0.705593 0.046247 0.046247"/>
+                        <geom class="cup_col" name="cup_col_w58" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0084842 0.0644439 0.07125" quat="0.705593 0.705593 0.046247 0.046247"/>
+                        <geom class="cup_col" name="cup_col_w59" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0084842 0.0644439 0.0826389" quat="0.705593 0.705593 0.046247 0.046247"/>
+                        <geom class="cup_col" name="cup_col_w60" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0084842 0.0644439 0.0940278" quat="0.705593 0.705593 0.046247 0.046247"/>
+                        <geom class="cup_col" name="cup_col_w61" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0084842 0.0644439 0.105417" quat="0.705593 0.705593 0.046247 0.046247"/>
+                        <geom class="cup_col" name="cup_col_w62" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0084842 0.0644439 0.116806" quat="0.705593 0.705593 0.046247 0.046247"/>
+                        <geom class="cup_col" name="cup_col_w63" type="box" size="0.00754881 0.0290573 0.0015" pos="-0.0167763 0.0405015 0.0242323" quat="0.974577 0.110179 0.0219161 0.193855"/>
+                        <geom class="cup_col" name="cup_col_w64" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0248744 0.0600522 0.0370833" quat="0.69352 0.69352 0.13795 0.13795"/>
+                        <geom class="cup_col" name="cup_col_w65" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0248744 0.0600522 0.0484722" quat="0.69352 0.69352 0.13795 0.13795"/>
+                        <geom class="cup_col" name="cup_col_w66" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0248744 0.0600522 0.0598611" quat="0.69352 0.69352 0.13795 0.13795"/>
+                        <geom class="cup_col" name="cup_col_w67" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0248744 0.0600522 0.07125" quat="0.69352 0.69352 0.13795 0.13795"/>
+                        <geom class="cup_col" name="cup_col_w68" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0248744 0.0600522 0.0826389" quat="0.69352 0.69352 0.13795 0.13795"/>
+                        <geom class="cup_col" name="cup_col_w69" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0248744 0.0600522 0.0940278" quat="0.69352 0.69352 0.13795 0.13795"/>
+                        <geom class="cup_col" name="cup_col_w70" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0248744 0.0600522 0.105417" quat="0.69352 0.69352 0.13795 0.13795"/>
+                        <geom class="cup_col" name="cup_col_w71" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0248744 0.0600522 0.116806" quat="0.69352 0.69352 0.13795 0.13795"/>
+                        <geom class="cup_col" name="cup_col_w72" type="box" size="0.00754881 0.0290573 0.0015" pos="-0.0266872 0.0347795 0.0242323" quat="0.940936 0.106376 0.0361099 0.319405"/>
+                        <geom class="cup_col" name="cup_col_w73" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0395695 0.051568 0.0370833" quat="0.669581 0.669581 0.227292 0.227292"/>
+                        <geom class="cup_col" name="cup_col_w74" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0395695 0.051568 0.0484722" quat="0.669581 0.669581 0.227292 0.227292"/>
+                        <geom class="cup_col" name="cup_col_w75" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0395695 0.051568 0.0598611" quat="0.669581 0.669581 0.227292 0.227292"/>
+                        <geom class="cup_col" name="cup_col_w76" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0395695 0.051568 0.07125" quat="0.669581 0.669581 0.227292 0.227292"/>
+                        <geom class="cup_col" name="cup_col_w77" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0395695 0.051568 0.0826389" quat="0.669581 0.669581 0.227292 0.227292"/>
+                        <geom class="cup_col" name="cup_col_w78" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0395695 0.051568 0.0940278" quat="0.669581 0.669581 0.227292 0.227292"/>
+                        <geom class="cup_col" name="cup_col_w79" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0395695 0.051568 0.105417" quat="0.669581 0.669581 0.227292 0.227292"/>
+                        <geom class="cup_col" name="cup_col_w80" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0395695 0.051568 0.116806" quat="0.669581 0.669581 0.227292 0.227292"/>
+                        <geom class="cup_col" name="cup_col_w81" type="box" size="0.00754881 0.0290573 0.0015" pos="-0.0347795 0.0266872 0.0242323" quat="0.891196 0.100753 0.0496858 0.439489"/>
+                        <geom class="cup_col" name="cup_col_w82" type="box" size="0.010559 0.00726389 0.0015" pos="-0.051568 0.0395695 0.0370833" quat="0.634185 0.634185 0.312745 0.312745"/>
+                        <geom class="cup_col" name="cup_col_w83" type="box" size="0.010559 0.00726389 0.0015" pos="-0.051568 0.0395695 0.0484722" quat="0.634185 0.634185 0.312745 0.312745"/>
+                        <geom class="cup_col" name="cup_col_w84" type="box" size="0.010559 0.00726389 0.0015" pos="-0.051568 0.0395695 0.0598611" quat="0.634185 0.634185 0.312745 0.312745"/>
+                        <geom class="cup_col" name="cup_col_w85" type="box" size="0.010559 0.00726389 0.0015" pos="-0.051568 0.0395695 0.07125" quat="0.634185 0.634185 0.312745 0.312745"/>
+                        <geom class="cup_col" name="cup_col_w86" type="box" size="0.010559 0.00726389 0.0015" pos="-0.051568 0.0395695 0.0826389" quat="0.634185 0.634185 0.312745 0.312745"/>
+                        <geom class="cup_col" name="cup_col_w87" type="box" size="0.010559 0.00726389 0.0015" pos="-0.051568 0.0395695 0.0940278" quat="0.634185 0.634185 0.312745 0.312745"/>
+                        <geom class="cup_col" name="cup_col_w88" type="box" size="0.010559 0.00726389 0.0015" pos="-0.051568 0.0395695 0.105417" quat="0.634185 0.634185 0.312745 0.312745"/>
+                        <geom class="cup_col" name="cup_col_w89" type="box" size="0.010559 0.00726389 0.0015" pos="-0.051568 0.0395695 0.116806" quat="0.634185 0.634185 0.312745 0.312745"/>
+                        <geom class="cup_col" name="cup_col_w90" type="box" size="0.00754881 0.0290573 0.0015" pos="-0.0405015 0.0167763 0.0242323" quat="0.826206 0.0934056 0.0624116 0.552054"/>
+                        <geom class="cup_col" name="cup_col_w91" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0600522 0.0248744 0.0370833" quat="0.587938 0.587938 0.392848 0.392848"/>
+                        <geom class="cup_col" name="cup_col_w92" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0600522 0.0248744 0.0484722" quat="0.587938 0.587938 0.392848 0.392848"/>
+                        <geom class="cup_col" name="cup_col_w93" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0600522 0.0248744 0.0598611" quat="0.587938 0.587938 0.392848 0.392848"/>
+                        <geom class="cup_col" name="cup_col_w94" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0600522 0.0248744 0.07125" quat="0.587938 0.587938 0.392848 0.392848"/>
+                        <geom class="cup_col" name="cup_col_w95" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0600522 0.0248744 0.0826389" quat="0.587938 0.587938 0.392848 0.392848"/>
+                        <geom class="cup_col" name="cup_col_w96" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0600522 0.0248744 0.0940278" quat="0.587938 0.587938 0.392848 0.392848"/>
+                        <geom class="cup_col" name="cup_col_w97" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0600522 0.0248744 0.105417" quat="0.587938 0.587938 0.392848 0.392848"/>
+                        <geom class="cup_col" name="cup_col_w98" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0600522 0.0248744 0.116806" quat="0.587938 0.587938 0.392848 0.392848"/>
+                        <geom class="cup_col" name="cup_col_w99" type="box" size="0.00754881 0.0290573 0.0015" pos="-0.0434635 0.00572207 0.0242323" quat="0.747081 0.0844601 0.0740696 0.655172"/>
+                        <geom class="cup_col" name="cup_col_w100" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0644439 0.0084842 0.0370833" quat="0.531631 0.531631 0.466228 0.466228"/>
+                        <geom class="cup_col" name="cup_col_w101" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0644439 0.0084842 0.0484722" quat="0.531631 0.531631 0.466228 0.466228"/>
+                        <geom class="cup_col" name="cup_col_w102" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0644439 0.0084842 0.0598611" quat="0.531631 0.531631 0.466228 0.466228"/>
+                        <geom class="cup_col" name="cup_col_w103" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0644439 0.0084842 0.07125" quat="0.531631 0.531631 0.466228 0.466228"/>
+                        <geom class="cup_col" name="cup_col_w104" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0644439 0.0084842 0.0826389" quat="0.531631 0.531631 0.466228 0.466228"/>
+                        <geom class="cup_col" name="cup_col_w105" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0644439 0.0084842 0.0940278" quat="0.531631 0.531631 0.466228 0.466228"/>
+                        <geom class="cup_col" name="cup_col_w106" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0644439 0.0084842 0.105417" quat="0.531631 0.531631 0.466228 0.466228"/>
+                        <geom class="cup_col" name="cup_col_w107" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0644439 0.0084842 0.116806" quat="0.531631 0.531631 0.466228 0.466228"/>
+                        <geom class="cup_col" name="cup_col_w108" type="box" size="0.00754881 0.0290573 0.0015" pos="-0.0434635 -0.00572208 0.0242323" quat="0.655172 0.0740696 0.0844601 0.747081"/>
+                        <geom class="cup_col" name="cup_col_w109" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0644439 -0.00848421 0.0370833" quat="0.466228 0.466228 0.531631 0.531631"/>
+                        <geom class="cup_col" name="cup_col_w110" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0644439 -0.00848421 0.0484722" quat="0.466228 0.466228 0.531631 0.531631"/>
+                        <geom class="cup_col" name="cup_col_w111" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0644439 -0.00848421 0.0598611" quat="0.466228 0.466228 0.531631 0.531631"/>
+                        <geom class="cup_col" name="cup_col_w112" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0644439 -0.00848421 0.07125" quat="0.466228 0.466228 0.531631 0.531631"/>
+                        <geom class="cup_col" name="cup_col_w113" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0644439 -0.00848421 0.0826389" quat="0.466228 0.466228 0.531631 0.531631"/>
+                        <geom class="cup_col" name="cup_col_w114" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0644439 -0.00848421 0.0940278" quat="0.466228 0.466228 0.531631 0.531631"/>
+                        <geom class="cup_col" name="cup_col_w115" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0644439 -0.00848421 0.105417" quat="0.466228 0.466228 0.531631 0.531631"/>
+                        <geom class="cup_col" name="cup_col_w116" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0644439 -0.00848421 0.116806" quat="0.466228 0.466228 0.531631 0.531631"/>
+                        <geom class="cup_col" name="cup_col_w117" type="box" size="0.00754881 0.0290573 0.0015" pos="-0.0405015 -0.0167763 0.0242323" quat="0.552054 0.0624116 0.0934056 0.826206"/>
+                        <geom class="cup_col" name="cup_col_w118" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0600522 -0.0248744 0.0370833" quat="0.392847 0.392847 0.587938 0.587938"/>
+                        <geom class="cup_col" name="cup_col_w119" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0600522 -0.0248744 0.0484722" quat="0.392848 0.392847 0.587938 0.587938"/>
+                        <geom class="cup_col" name="cup_col_w120" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0600522 -0.0248744 0.0598611" quat="0.392847 0.392847 0.587938 0.587938"/>
+                        <geom class="cup_col" name="cup_col_w121" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0600522 -0.0248744 0.07125" quat="0.392847 0.392847 0.587938 0.587938"/>
+                        <geom class="cup_col" name="cup_col_w122" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0600522 -0.0248744 0.0826389" quat="0.392847 0.392847 0.587938 0.587938"/>
+                        <geom class="cup_col" name="cup_col_w123" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0600522 -0.0248744 0.0940278" quat="0.392847 0.392848 0.587938 0.587938"/>
+                        <geom class="cup_col" name="cup_col_w124" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0600522 -0.0248744 0.105417" quat="0.392848 0.392847 0.587938 0.587938"/>
+                        <geom class="cup_col" name="cup_col_w125" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0600522 -0.0248744 0.116806" quat="0.392848 0.392847 0.587938 0.587938"/>
+                        <geom class="cup_col" name="cup_col_w126" type="box" size="0.00754881 0.0290573 0.0015" pos="-0.0347794 -0.0266872 0.0242323" quat="0.439489 0.0496858 0.100753 0.891196"/>
+                        <geom class="cup_col" name="cup_col_w127" type="box" size="0.010559 0.00726389 0.0015" pos="-0.051568 -0.0395695 0.0370833" quat="0.312745 0.312745 0.634185 0.634185"/>
+                        <geom class="cup_col" name="cup_col_w128" type="box" size="0.010559 0.00726389 0.0015" pos="-0.051568 -0.0395695 0.0484722" quat="0.312745 0.312745 0.634185 0.634185"/>
+                        <geom class="cup_col" name="cup_col_w129" type="box" size="0.010559 0.00726389 0.0015" pos="-0.051568 -0.0395695 0.0598611" quat="0.312745 0.312745 0.634185 0.634185"/>
+                        <geom class="cup_col" name="cup_col_w130" type="box" size="0.010559 0.00726389 0.0015" pos="-0.051568 -0.0395695 0.07125" quat="0.312745 0.312745 0.634185 0.634185"/>
+                        <geom class="cup_col" name="cup_col_w131" type="box" size="0.010559 0.00726389 0.0015" pos="-0.051568 -0.0395695 0.0826389" quat="0.312745 0.312745 0.634185 0.634185"/>
+                        <geom class="cup_col" name="cup_col_w132" type="box" size="0.010559 0.00726389 0.0015" pos="-0.051568 -0.0395695 0.0940278" quat="0.312745 0.312745 0.634185 0.634185"/>
+                        <geom class="cup_col" name="cup_col_w133" type="box" size="0.010559 0.00726389 0.0015" pos="-0.051568 -0.0395695 0.105417" quat="0.312745 0.312745 0.634185 0.634185"/>
+                        <geom class="cup_col" name="cup_col_w134" type="box" size="0.010559 0.00726389 0.0015" pos="-0.051568 -0.0395695 0.116806" quat="0.312745 0.312745 0.634185 0.634185"/>
+                        <geom class="cup_col" name="cup_col_w135" type="box" size="0.00754881 0.0290573 0.0015" pos="-0.0266872 -0.0347795 0.0242323" quat="0.319405 0.0361099 0.106376 0.940936"/>
+                        <geom class="cup_col" name="cup_col_w136" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0395695 -0.051568 0.0370833" quat="0.227292 0.227292 0.669581 0.669581"/>
+                        <geom class="cup_col" name="cup_col_w137" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0395695 -0.051568 0.0484722" quat="0.227292 0.227292 0.669581 0.669581"/>
+                        <geom class="cup_col" name="cup_col_w138" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0395695 -0.051568 0.0598611" quat="0.227292 0.227292 0.669581 0.669581"/>
+                        <geom class="cup_col" name="cup_col_w139" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0395695 -0.051568 0.07125" quat="0.227292 0.227292 0.669581 0.669581"/>
+                        <geom class="cup_col" name="cup_col_w140" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0395695 -0.051568 0.0826389" quat="0.227292 0.227292 0.669581 0.669581"/>
+                        <geom class="cup_col" name="cup_col_w141" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0395695 -0.051568 0.0940278" quat="0.227292 0.227292 0.669581 0.669581"/>
+                        <geom class="cup_col" name="cup_col_w142" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0395695 -0.051568 0.105417" quat="0.227292 0.227292 0.669581 0.669581"/>
+                        <geom class="cup_col" name="cup_col_w143" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0395695 -0.051568 0.116806" quat="0.227292 0.227292 0.669581 0.669581"/>
+                        <geom class="cup_col" name="cup_col_w144" type="box" size="0.00754881 0.0290573 0.0015" pos="-0.0167763 -0.0405015 0.0242323" quat="0.193855 0.021916 0.110179 0.974577"/>
+                        <geom class="cup_col" name="cup_col_w145" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0248744 -0.0600522 0.0370833" quat="0.13795 0.13795 0.69352 0.69352"/>
+                        <geom class="cup_col" name="cup_col_w146" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0248744 -0.0600522 0.0484722" quat="0.13795 0.13795 0.69352 0.69352"/>
+                        <geom class="cup_col" name="cup_col_w147" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0248744 -0.0600522 0.0598611" quat="0.13795 0.13795 0.69352 0.69352"/>
+                        <geom class="cup_col" name="cup_col_w148" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0248744 -0.0600522 0.07125" quat="0.13795 0.13795 0.69352 0.69352"/>
+                        <geom class="cup_col" name="cup_col_w149" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0248744 -0.0600522 0.0826389" quat="0.13795 0.13795 0.69352 0.69352"/>
+                        <geom class="cup_col" name="cup_col_w150" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0248744 -0.0600522 0.0940278" quat="0.13795 0.13795 0.69352 0.69352"/>
+                        <geom class="cup_col" name="cup_col_w151" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0248744 -0.0600522 0.105417" quat="0.13795 0.13795 0.69352 0.69352"/>
+                        <geom class="cup_col" name="cup_col_w152" type="box" size="0.010559 0.00726389 0.0015" pos="-0.0248744 -0.0600522 0.116806" quat="0.13795 0.13795 0.69352 0.69352"/>
+                        <geom class="cup_col" name="cup_col_w153" type="box" size="0.00754881 0.0290573 0.0015" pos="-0.00572207 -0.0434635 0.0242323" quat="0.064989 0.00734724 0.112097 0.991543"/>
+                        <geom class="cup_col" name="cup_col_w154" type="box" size="0.010559 0.00726389 0.0015" pos="-0.00848418 -0.0644439 0.0370833" quat="0.0462469 0.0462469 0.705593 0.705593"/>
+                        <geom class="cup_col" name="cup_col_w155" type="box" size="0.010559 0.00726389 0.0015" pos="-0.00848418 -0.0644439 0.0484722" quat="0.0462469 0.0462469 0.705593 0.705593"/>
+                        <geom class="cup_col" name="cup_col_w156" type="box" size="0.010559 0.00726389 0.0015" pos="-0.00848418 -0.0644439 0.0598611" quat="0.0462469 0.0462469 0.705593 0.705593"/>
+                        <geom class="cup_col" name="cup_col_w157" type="box" size="0.010559 0.00726389 0.0015" pos="-0.00848418 -0.0644439 0.07125" quat="0.0462469 0.0462469 0.705593 0.705593"/>
+                        <geom class="cup_col" name="cup_col_w158" type="box" size="0.010559 0.00726389 0.0015" pos="-0.00848418 -0.0644439 0.0826389" quat="0.0462469 0.0462469 0.705593 0.705593"/>
+                        <geom class="cup_col" name="cup_col_w159" type="box" size="0.010559 0.00726389 0.0015" pos="-0.00848418 -0.0644439 0.0940278" quat="0.0462469 0.0462469 0.705593 0.705593"/>
+                        <geom class="cup_col" name="cup_col_w160" type="box" size="0.010559 0.00726389 0.0015" pos="-0.00848418 -0.0644439 0.105417" quat="0.0462469 0.0462469 0.705593 0.705593"/>
+                        <geom class="cup_col" name="cup_col_w161" type="box" size="0.010559 0.00726389 0.0015" pos="-0.00848418 -0.0644439 0.116806" quat="0.0462469 0.0462469 0.705593 0.705593"/>
+                        <geom class="cup_col" name="cup_col_w162" type="box" size="0.00754881 0.0290573 0.0015" pos="0.00572209 -0.0434635 0.0242323" quat="0.0649892 0.00734727 -0.112097 -0.991543"/>
+                        <geom class="cup_col" name="cup_col_w163" type="box" size="0.010559 0.00726389 0.0015" pos="0.00848422 -0.0644439 0.0370833" quat="0.0462471 0.0462471 -0.705593 -0.705593"/>
+                        <geom class="cup_col" name="cup_col_w164" type="box" size="0.010559 0.00726389 0.0015" pos="0.00848422 -0.0644439 0.0484722" quat="0.0462471 0.0462471 -0.705593 -0.705593"/>
+                        <geom class="cup_col" name="cup_col_w165" type="box" size="0.010559 0.00726389 0.0015" pos="0.00848422 -0.0644439 0.0598611" quat="0.0462471 0.0462471 -0.705593 -0.705593"/>
+                        <geom class="cup_col" name="cup_col_w166" type="box" size="0.010559 0.00726389 0.0015" pos="0.00848422 -0.0644439 0.07125" quat="0.046247 0.0462471 -0.705593 -0.705593"/>
+                        <geom class="cup_col" name="cup_col_w167" type="box" size="0.010559 0.00726389 0.0015" pos="0.00848422 -0.0644439 0.0826389" quat="0.046247 0.0462471 -0.705593 -0.705593"/>
+                        <geom class="cup_col" name="cup_col_w168" type="box" size="0.010559 0.00726389 0.0015" pos="0.00848422 -0.0644439 0.0940278" quat="0.046247 0.0462471 -0.705593 -0.705593"/>
+                        <geom class="cup_col" name="cup_col_w169" type="box" size="0.010559 0.00726389 0.0015" pos="0.00848422 -0.0644439 0.105417" quat="0.046247 0.0462471 -0.705593 -0.705593"/>
+                        <geom class="cup_col" name="cup_col_w170" type="box" size="0.010559 0.00726389 0.0015" pos="0.00848422 -0.0644439 0.116806" quat="0.046247 0.0462471 -0.705593 -0.705593"/>
+                        <geom class="cup_col" name="cup_col_w171" type="box" size="0.00754881 0.0290573 0.0015" pos="0.0167763 -0.0405015 0.0242323" quat="0.193856 0.0219161 -0.110179 -0.974577"/>
+                        <geom class="cup_col" name="cup_col_w172" type="box" size="0.010559 0.00726389 0.0015" pos="0.0248744 -0.0600522 0.0370833" quat="0.13795 0.13795 -0.69352 -0.69352"/>
+                        <geom class="cup_col" name="cup_col_w173" type="box" size="0.010559 0.00726389 0.0015" pos="0.0248744 -0.0600522 0.0484722" quat="0.13795 0.13795 -0.69352 -0.69352"/>
+                        <geom class="cup_col" name="cup_col_w174" type="box" size="0.010559 0.00726389 0.0015" pos="0.0248744 -0.0600522 0.0598611" quat="0.13795 0.13795 -0.69352 -0.69352"/>
+                        <geom class="cup_col" name="cup_col_w175" type="box" size="0.010559 0.00726389 0.0015" pos="0.0248744 -0.0600522 0.07125" quat="0.13795 0.13795 -0.69352 -0.69352"/>
+                        <geom class="cup_col" name="cup_col_w176" type="box" size="0.010559 0.00726389 0.0015" pos="0.0248744 -0.0600522 0.0826389" quat="0.13795 0.13795 -0.69352 -0.69352"/>
+                        <geom class="cup_col" name="cup_col_w177" type="box" size="0.010559 0.00726389 0.0015" pos="0.0248744 -0.0600522 0.0940278" quat="0.13795 0.13795 -0.69352 -0.69352"/>
+                        <geom class="cup_col" name="cup_col_w178" type="box" size="0.010559 0.00726389 0.0015" pos="0.0248744 -0.0600522 0.105417" quat="0.13795 0.13795 -0.69352 -0.69352"/>
+                        <geom class="cup_col" name="cup_col_w179" type="box" size="0.010559 0.00726389 0.0015" pos="0.0248744 -0.0600522 0.116806" quat="0.13795 0.13795 -0.69352 -0.69352"/>
+                        <geom class="cup_col" name="cup_col_w180" type="box" size="0.00754881 0.0290573 0.0015" pos="0.0266872 -0.0347795 0.0242323" quat="0.319405 0.0361099 -0.106376 -0.940936"/>
+                        <geom class="cup_col" name="cup_col_w181" type="box" size="0.010559 0.00726389 0.0015" pos="0.0395695 -0.051568 0.0370833" quat="0.227292 0.227292 -0.669581 -0.669581"/>
+                        <geom class="cup_col" name="cup_col_w182" type="box" size="0.010559 0.00726389 0.0015" pos="0.0395695 -0.051568 0.0484722" quat="0.227292 0.227292 -0.669581 -0.669581"/>
+                        <geom class="cup_col" name="cup_col_w183" type="box" size="0.010559 0.00726389 0.0015" pos="0.0395695 -0.051568 0.0598611" quat="0.227292 0.227292 -0.669581 -0.669581"/>
+                        <geom class="cup_col" name="cup_col_w184" type="box" size="0.010559 0.00726389 0.0015" pos="0.0395695 -0.051568 0.07125" quat="0.227292 0.227292 -0.669581 -0.669581"/>
+                        <geom class="cup_col" name="cup_col_w185" type="box" size="0.010559 0.00726389 0.0015" pos="0.0395695 -0.051568 0.0826389" quat="0.227292 0.227292 -0.669581 -0.669581"/>
+                        <geom class="cup_col" name="cup_col_w186" type="box" size="0.010559 0.00726389 0.0015" pos="0.0395695 -0.051568 0.0940278" quat="0.227292 0.227292 -0.669581 -0.669581"/>
+                        <geom class="cup_col" name="cup_col_w187" type="box" size="0.010559 0.00726389 0.0015" pos="0.0395695 -0.051568 0.105417" quat="0.227292 0.227292 -0.669581 -0.669581"/>
+                        <geom class="cup_col" name="cup_col_w188" type="box" size="0.010559 0.00726389 0.0015" pos="0.0395695 -0.051568 0.116806" quat="0.227292 0.227292 -0.669581 -0.669581"/>
+                        <geom class="cup_col" name="cup_col_w189" type="box" size="0.00754881 0.0290573 0.0015" pos="0.0347795 -0.0266872 0.0242323" quat="0.439489 0.0496858 -0.100753 -0.891196"/>
+                        <geom class="cup_col" name="cup_col_w190" type="box" size="0.010559 0.00726389 0.0015" pos="0.051568 -0.0395695 0.0370833" quat="0.312745 0.312745 -0.634185 -0.634185"/>
+                        <geom class="cup_col" name="cup_col_w191" type="box" size="0.010559 0.00726389 0.0015" pos="0.051568 -0.0395695 0.0484722" quat="0.312745 0.312745 -0.634185 -0.634185"/>
+                        <geom class="cup_col" name="cup_col_w192" type="box" size="0.010559 0.00726389 0.0015" pos="0.051568 -0.0395695 0.0598611" quat="0.312745 0.312745 -0.634185 -0.634185"/>
+                        <geom class="cup_col" name="cup_col_w193" type="box" size="0.010559 0.00726389 0.0015" pos="0.051568 -0.0395695 0.07125" quat="0.312745 0.312745 -0.634185 -0.634185"/>
+                        <geom class="cup_col" name="cup_col_w194" type="box" size="0.010559 0.00726389 0.0015" pos="0.051568 -0.0395695 0.0826389" quat="0.312745 0.312745 -0.634185 -0.634185"/>
+                        <geom class="cup_col" name="cup_col_w195" type="box" size="0.010559 0.00726389 0.0015" pos="0.051568 -0.0395695 0.0940278" quat="0.312745 0.312745 -0.634185 -0.634185"/>
+                        <geom class="cup_col" name="cup_col_w196" type="box" size="0.010559 0.00726389 0.0015" pos="0.051568 -0.0395695 0.105417" quat="0.312745 0.312745 -0.634185 -0.634185"/>
+                        <geom class="cup_col" name="cup_col_w197" type="box" size="0.010559 0.00726389 0.0015" pos="0.051568 -0.0395695 0.116806" quat="0.312745 0.312745 -0.634185 -0.634185"/>
+                        <geom class="cup_col" name="cup_col_w198" type="box" size="0.00754881 0.0290573 0.0015" pos="0.0405015 -0.0167763 0.0242323" quat="0.552054 0.0624116 -0.0934056 -0.826206"/>
+                        <geom class="cup_col" name="cup_col_w199" type="box" size="0.010559 0.00726389 0.0015" pos="0.0600522 -0.0248744 0.0370833" quat="0.392847 0.392848 -0.587938 -0.587938"/>
+                        <geom class="cup_col" name="cup_col_w200" type="box" size="0.010559 0.00726389 0.0015" pos="0.0600522 -0.0248744 0.0484722" quat="0.392848 0.392847 -0.587938 -0.587938"/>
+                        <geom class="cup_col" name="cup_col_w201" type="box" size="0.010559 0.00726389 0.0015" pos="0.0600522 -0.0248744 0.0598611" quat="0.392848 0.392848 -0.587938 -0.587938"/>
+                        <geom class="cup_col" name="cup_col_w202" type="box" size="0.010559 0.00726389 0.0015" pos="0.0600522 -0.0248744 0.07125" quat="0.392848 0.392848 -0.587938 -0.587938"/>
+                        <geom class="cup_col" name="cup_col_w203" type="box" size="0.010559 0.00726389 0.0015" pos="0.0600522 -0.0248744 0.0826389" quat="0.392847 0.392848 -0.587938 -0.587938"/>
+                        <geom class="cup_col" name="cup_col_w204" type="box" size="0.010559 0.00726389 0.0015" pos="0.0600522 -0.0248744 0.0940278" quat="0.392847 0.392848 -0.587938 -0.587938"/>
+                        <geom class="cup_col" name="cup_col_w205" type="box" size="0.010559 0.00726389 0.0015" pos="0.0600522 -0.0248744 0.105417" quat="0.392848 0.392847 -0.587938 -0.587938"/>
+                        <geom class="cup_col" name="cup_col_w206" type="box" size="0.010559 0.00726389 0.0015" pos="0.0600522 -0.0248744 0.116806" quat="0.392848 0.392847 -0.587938 -0.587938"/>
+                        <geom class="cup_col" name="cup_col_w207" type="box" size="0.00754881 0.0290573 0.0015" pos="0.0434635 -0.00572208 0.0242323" quat="0.655172 0.0740696 -0.0844601 -0.747081"/>
+                        <geom class="cup_col" name="cup_col_w208" type="box" size="0.010559 0.00726389 0.0015" pos="0.0644439 -0.00848421 0.0370833" quat="0.466228 0.466228 -0.531631 -0.531631"/>
+                        <geom class="cup_col" name="cup_col_w209" type="box" size="0.010559 0.00726389 0.0015" pos="0.0644439 -0.00848421 0.0484722" quat="0.466228 0.466228 -0.531631 -0.531631"/>
+                        <geom class="cup_col" name="cup_col_w210" type="box" size="0.010559 0.00726389 0.0015" pos="0.0644439 -0.00848421 0.0598611" quat="0.466228 0.466228 -0.531631 -0.531631"/>
+                        <geom class="cup_col" name="cup_col_w211" type="box" size="0.010559 0.00726389 0.0015" pos="0.0644439 -0.00848421 0.07125" quat="0.466228 0.466228 -0.531631 -0.531631"/>
+                        <geom class="cup_col" name="cup_col_w212" type="box" size="0.010559 0.00726389 0.0015" pos="0.0644439 -0.00848421 0.0826389" quat="0.466228 0.466228 -0.531631 -0.531631"/>
+                        <geom class="cup_col" name="cup_col_w213" type="box" size="0.010559 0.00726389 0.0015" pos="0.0644439 -0.00848421 0.0940278" quat="0.466228 0.466228 -0.531631 -0.531631"/>
+                        <geom class="cup_col" name="cup_col_w214" type="box" size="0.010559 0.00726389 0.0015" pos="0.0644439 -0.00848421 0.105417" quat="0.466228 0.466228 -0.531631 -0.531631"/>
+                        <geom class="cup_col" name="cup_col_w215" type="box" size="0.010559 0.00726389 0.0015" pos="0.0644439 -0.00848421 0.116806" quat="0.466228 0.466228 -0.531631 -0.531631"/>
+                        <geom class="cup_col" name="cup_col_w216" type="box" size="0.0105589 0.0015 0.006" pos="0.0580446 0.00764172 0.0872979" quat="0.566278 0.494563 -0.43372 -0.496613"/>
+                        <geom class="cup_col" name="cup_col_w217" type="box" size="0.010559 0.0015 0.006" pos="0.054089 0.0224044 0.0872979" quat="0.626255 0.546943 -0.365456 -0.41845"/>
+                        <geom class="cup_col" name="cup_col_w218" type="box" size="0.010559 0.0015 0.006" pos="0.0464473 0.0356402 0.0872979" quat="0.675516 0.589966 -0.290939 -0.333127"/>
+                        <geom class="cup_col" name="cup_col_w219" type="box" size="0.010559 0.0015 0.006" pos="0.0356402 0.0464473 0.0872979" quat="0.713218 0.622894 -0.211444 -0.242105"/>
+                        <geom class="cup_col" name="cup_col_w220" type="box" size="0.010559 0.0015 0.006" pos="0.0224044 0.054089 0.0872979" quat="0.738718 0.645163 -0.128331 -0.14694"/>
+                        <geom class="cup_col" name="cup_col_w221" type="box" size="0.010559 0.0015 0.006" pos="0.00764172 0.0580446 0.0872979" quat="0.751577 0.656395 -0.0430224 -0.0492609"/>
+                        <geom class="cup_col" name="cup_col_w222" type="box" size="0.010559 0.0015 0.006" pos="-0.00764172 0.0580446 0.0872979" quat="0.751577 0.656395 0.0430224 0.049261"/>
+                        <geom class="cup_col" name="cup_col_w223" type="box" size="0.010559 0.0015 0.006" pos="-0.0224044 0.054089 0.0872979" quat="0.738718 0.645164 0.128331 0.14694"/>
+                        <geom class="cup_col" name="cup_col_w224" type="box" size="0.010559 0.0015 0.006" pos="-0.0356402 0.0464473 0.0872979" quat="0.713218 0.622894 0.211444 0.242105"/>
+                        <geom class="cup_col" name="cup_col_w225" type="box" size="0.010559 0.0015 0.006" pos="-0.0464473 0.0356402 0.0872979" quat="0.675516 0.589966 0.290939 0.333127"/>
+                        <geom class="cup_col" name="cup_col_w226" type="box" size="0.010559 0.0015 0.006" pos="-0.054089 0.0224044 0.0872979" quat="0.626254 0.546943 0.365456 0.41845"/>
+                        <geom class="cup_col" name="cup_col_w227" type="box" size="0.010559 0.0015 0.006" pos="-0.0580446 0.00764171 0.0872979" quat="0.566278 0.494562 0.43372 0.496613"/>
+                        <geom class="cup_col" name="cup_col_w228" type="box" size="0.010559 0.0015 0.006" pos="-0.0580446 -0.00764172 0.0872979" quat="0.496613 0.43372 0.494563 0.566278"/>
+                        <geom class="cup_col" name="cup_col_w229" type="box" size="0.010559 0.0015 0.006" pos="-0.054089 -0.0224044 0.0872979" quat="0.41845 0.365456 0.546943 0.626255"/>
+                        <geom class="cup_col" name="cup_col_w230" type="box" size="0.010559 0.0015 0.006" pos="-0.0464473 -0.0356403 0.0872979" quat="0.333127 0.290939 0.589966 0.675516"/>
+                        <geom class="cup_col" name="cup_col_w231" type="box" size="0.010559 0.0015 0.006" pos="-0.0356402 -0.0464473 0.0872979" quat="0.242105 0.211444 0.622894 0.713218"/>
+                        <geom class="cup_col" name="cup_col_w232" type="box" size="0.010559 0.0015 0.006" pos="-0.0224044 -0.054089 0.0872979" quat="0.14694 0.128331 0.645164 0.738718"/>
+                        <geom class="cup_col" name="cup_col_w233" type="box" size="0.010559 0.0015 0.006" pos="-0.0076417 -0.0580446 0.0872979" quat="0.0492609 0.0430223 0.656395 0.751577"/>
+                        <geom class="cup_col" name="cup_col_w234" type="box" size="0.010559 0.0015 0.006" pos="0.00764173 -0.0580446 0.0872979" quat="0.049261 0.0430225 -0.656395 -0.751577"/>
+                        <geom class="cup_col" name="cup_col_w235" type="box" size="0.010559 0.0015 0.006" pos="0.0224044 -0.054089 0.0872979" quat="0.14694 0.128331 -0.645163 -0.738718"/>
+                        <geom class="cup_col" name="cup_col_w236" type="box" size="0.010559 0.0015 0.006" pos="0.0356402 -0.0464473 0.0872979" quat="0.242105 0.211444 -0.622894 -0.713218"/>
+                        <geom class="cup_col" name="cup_col_w237" type="box" size="0.010559 0.0015 0.006" pos="0.0464473 -0.0356402 0.0872979" quat="0.333127 0.290939 -0.589966 -0.675515"/>
+                        <geom class="cup_col" name="cup_col_w238" type="box" size="0.010559 0.0015 0.006" pos="0.054089 -0.0224044 0.0872979" quat="0.41845 0.365456 -0.546943 -0.626255"/>
+                        <geom class="cup_col" name="cup_col_w239" type="box" size="0.010559 0.0015 0.006" pos="0.0580446 -0.00764172 0.0872979" quat="0.496613 0.43372 -0.494563 -0.566278"/>
+                        <geom class="cup_col" name="cup_col_w240" type="box" size="0.0105589 0.0015 0.006" pos="0.0580446 0.00764172 0.0872979" quat="0.566278 0.494563 -0.43372 -0.496613"/>
+                        <geom class="cup_col" name="cup_col_w241" type="box" size="0.010559 0.0015 0.006" pos="0.054089 0.0224044 0.0872979" quat="0.626255 0.546943 -0.365456 -0.41845"/>
+                        <geom class="cup_col" name="cup_col_w242" type="box" size="0.010559 0.0015 0.006" pos="0.0464473 0.0356402 0.0872979" quat="0.675516 0.589966 -0.290939 -0.333127"/>
+                        <geom class="cup_col" name="cup_col_w243" type="box" size="0.010559 0.0015 0.006" pos="0.0356402 0.0464473 0.0872979" quat="0.713218 0.622894 -0.211444 -0.242105"/>
+                        <geom class="cup_col" name="cup_col_w244" type="box" size="0.010559 0.0015 0.006" pos="0.0224044 0.054089 0.0872979" quat="0.738718 0.645163 -0.128331 -0.14694"/>
+                        <geom class="cup_col" name="cup_col_w245" type="box" size="0.010559 0.0015 0.006" pos="0.00764172 0.0580446 0.0872979" quat="0.751577 0.656395 -0.0430224 -0.0492609"/>
+                        <geom class="cup_col" name="cup_col_w246" type="box" size="0.010559 0.0015 0.006" pos="-0.00764172 0.0580446 0.0872979" quat="0.751577 0.656395 0.0430224 0.049261"/>
+                        <geom class="cup_col" name="cup_col_w247" type="box" size="0.010559 0.0015 0.006" pos="-0.0224044 0.054089 0.0872979" quat="0.738718 0.645164 0.128331 0.14694"/>
+                        <geom class="cup_col" name="cup_col_w248" type="box" size="0.010559 0.0015 0.006" pos="-0.0356402 0.0464473 0.0872979" quat="0.713218 0.622894 0.211444 0.242105"/>
+                        <geom class="cup_col" name="cup_col_w249" type="box" size="0.010559 0.0015 0.006" pos="-0.0464473 0.0356402 0.0872979" quat="0.675516 0.589966 0.290939 0.333127"/>
+                        <geom class="cup_col" name="cup_col_w250" type="box" size="0.010559 0.0015 0.006" pos="-0.054089 0.0224044 0.0872979" quat="0.626254 0.546943 0.365456 0.41845"/>
+                        <geom class="cup_col" name="cup_col_w251" type="box" size="0.010559 0.0015 0.006" pos="-0.0580446 0.00764171 0.0872979" quat="0.566278 0.494562 0.43372 0.496613"/>
+                        <geom class="cup_col" name="cup_col_w252" type="box" size="0.010559 0.0015 0.006" pos="-0.0580446 -0.00764172 0.0872979" quat="0.496613 0.43372 0.494563 0.566278"/>
+                        <geom class="cup_col" name="cup_col_w253" type="box" size="0.010559 0.0015 0.006" pos="-0.054089 -0.0224044 0.0872979" quat="0.41845 0.365456 0.546943 0.626255"/>
+                        <geom class="cup_col" name="cup_col_w254" type="box" size="0.010559 0.0015 0.006" pos="-0.0464473 -0.0356403 0.0872979" quat="0.333127 0.290939 0.589966 0.675516"/>
+                        <geom class="cup_col" name="cup_col_w255" type="box" size="0.010559 0.0015 0.006" pos="-0.0356402 -0.0464473 0.0872979" quat="0.242105 0.211444 0.622894 0.713218"/>
+                        <geom class="cup_col" name="cup_col_w256" type="box" size="0.010559 0.0015 0.006" pos="-0.0224044 -0.054089 0.0872979" quat="0.14694 0.128331 0.645164 0.738718"/>
+                        <geom class="cup_col" name="cup_col_w257" type="box" size="0.010559 0.0015 0.006" pos="-0.0076417 -0.0580446 0.0872979" quat="0.0492609 0.0430223 0.656395 0.751577"/>
+                        <geom class="cup_col" name="cup_col_w258" type="box" size="0.010559 0.0015 0.006" pos="0.00764173 -0.0580446 0.0872979" quat="0.049261 0.0430225 -0.656395 -0.751577"/>
+                        <geom class="cup_col" name="cup_col_w259" type="box" size="0.010559 0.0015 0.006" pos="0.0224044 -0.054089 0.0872979" quat="0.14694 0.128331 -0.645163 -0.738718"/>
+                        <geom class="cup_col" name="cup_col_w260" type="box" size="0.010559 0.0015 0.006" pos="0.0356402 -0.0464473 0.0872979" quat="0.242105 0.211444 -0.622894 -0.713218"/>
+                        <geom class="cup_col" name="cup_col_w261" type="box" size="0.010559 0.0015 0.006" pos="0.0464473 -0.0356402 0.0872979" quat="0.333127 0.290939 -0.589966 -0.675515"/>
+                        <geom class="cup_col" name="cup_col_w262" type="box" size="0.010559 0.0015 0.006" pos="0.054089 -0.0224044 0.0872979" quat="0.41845 0.365456 -0.546943 -0.626255"/>
+                        <geom class="cup_col" name="cup_col_w263" type="box" size="0.010559 0.0015 0.006" pos="0.0580446 -0.00764172 0.0872979" quat="0.496613 0.43372 -0.494563 -0.566278"/>
+                        <geom class="cup_col" name="cup_col_floor" type="cylinder" size="0.0315 0.0025" pos="0 0 0.0175" quat="1 0 0 0"/>
+                        <site name="cup_center" pos="0 0 0.0535" size="0.004" rgba="0 1 0 1"/>
+                        <site name="cup_rim" pos="0 0 0.1080" size="0.004" rgba="1 0 0 1"/>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="joint1" joint="joint1" kp="80" dampratio="1" ctrlrange="-2.70526 2.70526" forcerange="-30 30"/>
+    <position name="joint2" joint="joint2" kp="80" dampratio="1" ctrlrange="-1.74 1.74" forcerange="-30 30"/>
+    <position name="joint3" joint="joint3" kp="60" dampratio="1" ctrlrange="-2.75 2.75" forcerange="-30 30"/>
+    <position name="joint4" joint="joint4" kp="60" dampratio="1" ctrlrange="-1.01 2.14" forcerange="-30 30"/>
+    <position name="joint5" joint="joint5" kp="30" dampratio="1" ctrlrange="-2.75 2.75" forcerange="-10 10"/>
+    <position name="joint6" joint="joint6" kp="20" dampratio="1" ctrlrange="-0.733038 0.872665" forcerange="-10 10"/>
+    <position name="joint7" joint="joint7" kp="20" dampratio="1" ctrlrange="-1.5708 1.5708" forcerange="-10 10"/>
+  </actuator>
+  <custom>
+    <numeric name="joint_max_vel" data="3.14 3.14 3.14 3.14 3.92 3.92 3.92"/>
+    <numeric name="ball_radius" data="0.0335"/>
+  </custom>
+</mujoco>

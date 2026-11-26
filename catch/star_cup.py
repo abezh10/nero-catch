@@ -31,14 +31,75 @@ NT, NS = 8, 6                   # wall control grid
 NTT, NST = 24, 9                # tile grid (216 wall tiles)
 RAMP_S = 0.12
 N_CODE = NT * NS + NT + 1       # 57
+# Optional internal ribs (catcher "star_rib"): NRIB ledges sticking inward from the wall, each = height s, tilt, and
+# depth at RIB_NT angles (periodic spline; depth 0 = no rib there). Code = the 57 numbers + NRIB * (2 + RIB_NT).
+NRIB, RIB_NT = 2, 4
+N_RIB = NRIB * (2 + RIB_NT)     # 12
+N_CODE_RIB = N_CODE + N_RIB     # 69
+RIB_S_LO, RIB_S_HI = 0.35, 0.95             # rib height on the wall (normalised)
+RIB_TILT_LO, RIB_TILT_HI = -0.52, 0.79      # rad; + = inner edge points up (printable upright when >= ~0.79)
+RIB_D_MAX = 0.022                           # m, how far a rib sticks out from the wall
+RIB_T = 0.003                               # m, printed rib thickness
 
 
 def split(u):
     u = jp.clip(jp.asarray(u, jp.float32), 0.0, 1.0)
     R = R_LO + u[:NT * NS].reshape(NT, NS) * (R_HI - R_LO)
     H = H_LO + u[NT * NS:NT * NS + NT] * (H_HI - H_LO)
-    rf = RF_LO + u[-1] * (RF_HI - RF_LO)
+    rf = RF_LO + u[NT * NS + NT] * (RF_HI - RF_LO)
     return R, H, rf
+
+
+def rib_params(u):
+    """-> s (NRIB,), tilt (NRIB,), depth control values (NRIB, RIB_NT) in metres."""
+    r = jp.clip(jp.asarray(u, jp.float32)[N_CODE:N_CODE + N_RIB], 0.0, 1.0).reshape(NRIB, 2 + RIB_NT)
+    s = RIB_S_LO + r[:, 0] * (RIB_S_HI - RIB_S_LO)
+    tilt = RIB_TILT_LO + r[:, 1] * (RIB_TILT_HI - RIB_TILT_LO)
+    return s, tilt, r[:, 2:] * RIB_D_MAX
+
+
+def has_ribs(u):
+    return jp.asarray(u).shape[-1] >= N_CODE_RIB
+
+
+def n_tiles(ribs):
+    return NTT * NST + (NRIB * NTT if ribs else 0)
+
+
+def _frame(u, t, s):
+    """Surface point, tangent lengths and right-handed frame (x along -theta, y up the wall, n inward)."""
+    f = lambda tt, sv: surface(u, tt, sv)
+    P, Tt = jax.jvp(lambda tt: f(tt, s), (t,), (jp.float32(1.0),))
+    _, Ts = jax.jvp(lambda sv: f(t, sv), (s,), (jp.float32(1.0),))
+    x = -Tt / jp.linalg.norm(Tt)
+    y = Ts - (Ts @ x) * x; y = y / jp.linalg.norm(y)
+    n = jp.cross(x, y)
+    return P, Tt, Ts, x, y, n
+
+
+def rib_depth(u, theta):
+    """(NRIB, ...) rib depth at angle(s) theta."""
+    _, _, dc = rib_params(u)
+    return jp.stack([jp.maximum(_per(dc[k], theta), 0.0) for k in range(NRIB)])
+
+
+def rib_tiles(u):
+    """Box per rib per tile column: the ledge plate (thickness RIB_T), rooted 1 mm inside the wall."""
+    s_r, tilt, _ = rib_params(u)
+    dth = 2 * jp.pi / NTT
+    th = (jp.arange(NTT) + 0.5) * dth
+    dep = rib_depth(u, th)                                # (NRIB, NTT)
+
+    def one(t, s, a, d):
+        P, Tt, _, x, y, n = _frame(u, t, s)
+        n2 = jp.cos(a) * n + jp.sin(a) * y               # plate direction (tilted about x)
+        y2 = jp.cross(n2, x)                             # (x, y2, n2) right-handed
+        L = d + 0.001
+        hx = jp.linalg.norm(Tt) * dth / 2 * 1.15 + 0.001
+        Rm = jp.stack([x, y2, n2], axis=1)
+        return P + n2 * (L / 2 - 0.001), _m2q(Rm), jp.array([hx, RIB_T / 2, L / 2])
+    TH = jp.tile(th, NRIB); SS = jp.repeat(s_r, NTT); AA = jp.repeat(tilt, NTT); DD = dep.ravel()
+    return jax.vmap(one)(TH, SS, AA, DD)
 
 
 def _w(t):
@@ -114,6 +175,9 @@ def tiles(u):
         hy = jp.linalg.norm(Ts) * ds / 2 * 1.10 + 0.001
         return P - n * TILE_T / 2, _m2q(Rm), jp.array([hx, hy, TILE_T / 2])
     pos, quat, size = jax.vmap(one)(TH, SS)
+    if has_ribs(u):
+        rp, rq, rs = rib_tiles(u)
+        pos, quat, size = jp.concatenate([pos, rp]), jp.concatenate([quat, rq]), jp.concatenate([size, rs])
     _, _, rf = split(u)
     floor_pos = jp.array([0.0, 0.0, Z_FLOOR - 0.0025])
     floor_size = jp.array([rf + 0.004, 0.0025, 0.0])
@@ -138,8 +202,11 @@ G_PER_CM3 = None
 
 def mass_g(u, g_per_cm3):
     pos, quat, size, fp, fs = tiles(u)
-    area = jp.sum(4 * size[:, 0] * size[:, 1]) / (1.15 * 1.10)       # undo the overlap stretch (approx.)
+    nw = NTT * NST
+    area = jp.sum(4 * size[:nw, 0] * size[:nw, 1]) / (1.15 * 1.10)   # undo the overlap stretch (approx.)
     vol = BASE_VOL_CM3 + (area * WALL_T + jp.pi * fs[0] ** 2 * 0.003) * 1e6
+    if has_ribs(u):                                                   # ledge plates: width x depth x RIB_T
+        vol = vol + jp.sum(2 * size[nw:, 0] / 1.15 * (2 * size[nw:, 2] - 0.001) * RIB_T) * 1e6
     return vol * g_per_cm3
 
 
@@ -157,6 +224,53 @@ def random_code(key, spread=0.25):
     H = jp.clip(mH + spread * jax.random.normal(k[3], (NT,)), 0, 1)
     rf = jax.random.uniform(k[4], (1,))
     return jp.concatenate([R, H, rf])
+
+
+def random_rib(key, p_none=0.3):
+    """Training prior for the rib numbers: uniform, each rib absent (depth 0) with probability p_none."""
+    k = jax.random.split(key, 2)
+    r = jax.random.uniform(k[0], (NRIB, 2 + RIB_NT))
+    off = jax.random.uniform(k[1], (NRIB, 1)) < p_none
+    r = r.at[:, 2:].set(jp.where(off, 0.0, r[:, 2:]))
+    return r.ravel()
+
+
+def pad_code(u, ribs):
+    """57-number design -> rib code (ribs absent) or back."""
+    u = np.asarray(u, np.float32)
+    if ribs and len(u) == N_CODE:
+        r = np.tile(np.array([0.5, 0.5] + [0.0] * RIB_NT, np.float32), NRIB)
+        return np.concatenate([u, r])
+    return u if ribs else u[:N_CODE]
+
+
+def _rib_mesh(u, n_th):
+    import trimesh
+    s_r, tilt, _ = [np.asarray(a) for a in rib_params(u)]
+    th = np.arange(n_th) * 2 * np.pi / n_th
+    dep = np.asarray(rib_depth(u, jp.asarray(th)))
+    out = []
+    for k in range(NRIB):
+        if dep[k].max() < 0.0015:
+            continue
+        rings = []
+        for j, t in enumerate(th):
+            P, _, _, x, y, n = [np.asarray(a) for a in _frame(u, jp.float32(t), jp.float32(s_r[k]))]
+            n2 = np.cos(tilt[k]) * n + np.sin(tilt[k]) * y; y2 = np.cross(n2, x)
+            root, tip = P - n * 0.0015, P + n2 * max(dep[k, j], 0.0)
+            h = RIB_T / 2
+            rings.append([root - y2 * h, tip - y2 * h, tip + y2 * h, root + y2 * h])
+        V = np.array(rings).reshape(-1, 3); F = []
+        for j in range(n_th):
+            a, b = j * 4, ((j + 1) % n_th) * 4
+            for c in range(4):
+                c2 = (c + 1) % 4
+                F += [[a + c, b + c, b + c2], [a + c, b + c2, a + c2]]
+        m = trimesh.Trimesh(V, np.array(F), process=True)
+        if m.volume < 0:
+            m.invert()
+        out.append(m)
+    return out
 
 
 def mesh(u, n_th=144, n_s=60):
@@ -191,4 +305,5 @@ def mesh(u, n_th=144, n_s=60):
                                       transform=trimesh.transformations.translation_matrix([0, 0, Z_FLOOR - 0.0015]))
     boss = trimesh.creation.cylinder(radius=0.0195, height=Z_FLOOR - 0.001, sections=n_th,
                                      transform=trimesh.transformations.translation_matrix([0, 0, (Z_FLOOR - 0.001) / 2]))
-    return wall, trimesh.boolean.union([wall, floor, boss], engine="manifold")
+    parts = [wall, floor, boss] + (_rib_mesh(u, n_th) if has_ribs(u) else [])
+    return wall, trimesh.boolean.union(parts, engine="manifold")
