@@ -114,8 +114,17 @@ def main():
     ap.add_argument("--hold_r", type=float, default=0.035)
     ap.add_argument("--senses", default="cam,perfect")
     ap.add_argument("--no_reach", action="store_true")
+    ap.add_argument("--cam_y", type=float, default=None, help="half the stereo baseline (m); default 0.6")
+    ap.add_argument("--cam_x", type=float, default=None, help="camera x (m, behind the arm); default -1.2")
+    ap.add_argument("--aim_x", type=float, default=0.9, help="cameras aim at this point on the throw line")
     a = ap.parse_args()
     kw = dict(n_cams=a.cams, calib=a.calib, det=a.det, hold_r=a.hold_r, incup_latch=True, arm="fit", obs="v2", contact="stiff", tracker="magnus", spin_model="magnus", fps=60.0)
+    if a.cam_y is not None or a.cam_x is not None:   # wider/narrower stereo pair, both aimed at (aim_x, 0) on the throw line
+        from catch import cam_env as CE
+        cx = CE.CAM_POS[0] if a.cam_x is None else a.cam_x
+        cy = abs(CE.CAM_POS[1]) if a.cam_y is None else a.cam_y
+        kw.update(cam_pos=(cx, -cy, CE.CAM_POS[2]), cam_az=float(np.arctan2(cy, a.aim_x - cx)))
+        print(f"cameras at x {cx} y +-{cy} (baseline {2*cy:.2f} m), az {np.degrees(kw['cam_az']):.1f} deg", flush=True)
     u = jp.asarray(json.loads(Path(a.design).read_text())["u"], jp.float32) if a.design else None
     keys = jax.random.split(jax.random.PRNGKey(2024), a.n)
     path, label = newest_params(ROOT / "runs/rl" / a.run, "best")

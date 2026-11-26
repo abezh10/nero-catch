@@ -92,6 +92,11 @@ def solve(poses, intr, fk, verbose=True):
         worst = max(max(o["rot_sd_deg"] / SIM_CAL["rot_deg"], o["pos_sd_mm"] / SIM_CAL["pos_mm"]) for o in out.values())
         print(f"vs the simulator's assumption (+-{SIM_CAL['rot_deg']} deg, +-{SIM_CAL['pos_mm']:.0f} mm): "
               f"calibration error scale ~{worst:.2f} (1 = as assumed; 0.33 was worth about +2 catch points)")
+        cs = sorted(out)
+        for i, a in enumerate(cs):   # cross-check: compare with a tape measurement between the lens centres
+            for b in cs[i + 1:]:
+                print(f"camera {a} to camera {b}: {1000 * np.linalg.norm(np.subtract(out[a]['pos'], out[b]['pos'])):.0f} mm "
+                      f"between lens centres (tape-measure it: more than ~10 mm off means a bad calibration or a moved camera)")
     return out, off, err
 
 

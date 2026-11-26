@@ -10,6 +10,10 @@ One-time setup (Windows Python): `py -m pip install opencv-python`
 | 2. Lens, per camera | `py real/calib_intrinsics.py --cam 0 --square_mm <measured>` (then `--cam 1`) | RMS < 0.4 px |
 | 3. Camera poses | Ball Blu-Tacked in the cup; `py real/calib_extrinsics.py --cams 0 1`, ~30 poses | Reprojection median < 1 px; error scale < 0.33 |
 
+Camera placement: keep the pair about **1.2 m apart** (each ~0.6 m either side of the throw line, ~1.2 m behind the arm base and
+1.2 m high). Wider was worse in simulation (2.4 m: 79.6% vs 86.4%). Fix them firmly (one rigid bar or two weighted tripods) and
+tape-measure the lens-to-lens distance; step 3 prints the calibrated distance to compare.
+
 Tips for detection (option 2):
 - **Short exposure** (manual, 2 ms or less) with bright, even light. Blur is the biggest source of centre error at 6 m/s.
 - **Plain, non-yellow background** behind the flight path; nothing tennis-ball coloured in view.
