@@ -1,0 +1,8 @@
+calib 1 det 1 : [cam    ] catch  86.4% | sticky cup: within 6 cm  90.9%  within 8 cm  90.9%  ever inside  91.0%  | miss >15 cm  6.0%   [590s]
+calib 0.33 det 1 : [cam    ] catch  88.9% | sticky cup: within 6 cm  93.3%  within 8 cm  93.3%  ever inside  93.3%  | miss >15 cm  4.3%   [477s]
+calib 0 det 1 : [cam    ] catch  88.9% | sticky cup: within 6 cm  93.7%  within 8 cm  93.7%  ever inside  93.8%  | miss >15 cm  4.0%   [504s]
+calib 1 det 0.5 : [cam    ] catch  89.3% | sticky cup: within 6 cm  93.0%  within 8 cm  93.0%  ever inside  93.1%  | miss >15 cm  3.8%   [472s]
+calib 1 det 0 : [cam    ] catch  89.0% | sticky cup: within 6 cm  93.0%  within 8 cm  93.1%  ever inside  93.1%  | miss >15 cm  4.1%   [477s]
+calib 0.33 det 0.5 : [cam    ] catch  90.1% | sticky cup: within 6 cm  95.3%  within 8 cm  95.3%  ever inside  95.4%  | miss >15 cm  2.2%   [471s]
+calib 0 det 0 : [cam    ] catch  90.6% | sticky cup: within 6 cm  95.5%  within 8 cm  95.5%  ever inside  95.6%  | miss >15 cm  2.5%   [490s]
+DONE
