@@ -57,6 +57,8 @@ def main():
     ap.add_argument("--mass_pen", type=float, default=0.05)
     ap.add_argument("--mass_cap", type=float, default=250.0, help="hard limit (g): heavier designs score -1")
     ap.add_argument("--n_final", type=int, default=2048)
+    ap.add_argument("--smooth", type=float, default=0.0, help="penalty per unit roughness above --rough0 (catch_star_cup.roughness)")
+    ap.add_argument("--rough0", type=float, default=0.03)
     ap.add_argument("--catcher", default="star", choices=["star", "star_rib"])
     ap.add_argument("--rib_scale", type=float, default=4.0, help="star_rib: rib numbers move this much faster than the wall (CMA step)")
     a = ap.parse_args()
@@ -84,10 +86,11 @@ def main():
             keys = jax.random.split(jax.random.PRNGKey(int(rng.integers(1 << 30))), a.n)
             c = np.asarray(run(keys, jp.asarray(U, jp.float32)))
             m = mass_g(U)
-            f = c - a.mass_pen * np.maximum(0, m - 100) / 100 - 1.0 * (m > a.mass_cap)
+            rough = np.asarray(jax.vmap(SC.roughness)(jp.asarray(U)))
+            f = c - a.mass_pen * np.maximum(0, m - 100) / 100 - 1.0 * (m > a.mass_cap) - a.smooth * np.maximum(0, rough - a.rough0)
             es.tell(X, -f + 0.5 * np.sum((X * D - U) ** 2, axis=1))
             for i in range(len(U)):
-                rec = dict(gen=g, u=U[i].tolist(), catch=float(c[i]), mass_g=float(m[i]), f=float(f[i]))
+                rec = dict(gen=g, u=U[i].tolist(), catch=float(c[i]), mass_g=float(m[i]), rough=float(rough[i]), f=float(f[i]))
                 fh.write(json.dumps(rec) + "\n")
                 if best is None or f[i] > best["f"]:
                     best = rec
@@ -104,8 +107,11 @@ def main():
     m = mass_g(cand)
     for name, u, ci, mi in zip(("cma_mean", "best_sample"), cand, c, m):
         print(f"[{tag}] HOLDOUT {name}: catch {ci*100:.1f}%  mass {mi:.0f} g", flush=True)
-    k = int(np.argmax(c - a.mass_pen * np.maximum(0, m - 100) / 100 - 1.0 * (m > a.mass_cap)))
-    (out / f"{tag}_best.json").write_text(json.dumps(dict(u=cand[k].tolist(), catch=float(c[k]), mass_g=float(m[k]),
+    rf = np.asarray(jax.vmap(SC.roughness)(jp.asarray(cand)))
+    for name, ri in zip(("cma_mean", "best_sample"), rf):
+        print(f"[{tag}] HOLDOUT {name}: roughness {ri:.3f}", flush=True)
+    k = int(np.argmax(c - a.mass_pen * np.maximum(0, m - 100) / 100 - 1.0 * (m > a.mass_cap) - a.smooth * np.maximum(0, rf - a.rough0)))
+    (out / f"{tag}_best.json").write_text(json.dumps(dict(u=cand[k].tolist(), catch=float(c[k]), mass_g=float(m[k]), rough=float(rf[k]),
                                                            which=("cma_mean", "best_sample")[k], policy=label)))
 
 

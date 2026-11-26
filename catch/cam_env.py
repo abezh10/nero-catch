@@ -116,7 +116,7 @@ class CatchCamMJX(CatchMJX):
                  arm: str = "fit", obs: str = "v1", sense: str = "cam", dpow: float = 1.0, priv: bool = False, contact: str = "soft",
                  tracker: str = "ekf6", spin_model: str = "const", fps: float = FPS,
                  shape_amp: float = 0.0, shape_zero_frac: float = 0.2, shape_coef=None,
-                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, det: float = 1.0, hold_r: float = 0.035, **kw):
+                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, star_smooth: bool = False, cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, det: float = 1.0, hold_r: float = 0.035, **kw):
         super().__init__(catcher, randomize=True, **kw)
         if mass_range is None:   # catcher + mounting hardware, per design (v3: printed part 120 g + bolts)
             mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140), "h1": (0.140, 0.165), "h1c": (0.140, 0.165), "e2": (0.120, 0.165)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%; h1/h1c: hood optimizer winner hoodB_2, est. 142 g + 10 g, +-8% (h1c = same part, 12x16 collision grid, ~2x faster MJX); e2: round-2 rigid winner rigidE2_2, 119 g calibrated / ~150 g solid print + 8 g
@@ -150,6 +150,7 @@ class CatchCamMJX(CatchMJX):
             pad = lambda c: None if c is None else jp.asarray(SC.pad_code(c, self.star_rib), jp.float32)
             self.star_code = pad(star_code)
             self.star_spread, self.star_gpc = float(star_spread), float(star_g_per_cm3)
+            self.star_smooth = bool(star_smooth)   # prior: smooth designs (noise around the centre, then smoothed)
             self.star_center = pad(star_center) if self.star else (None if star_center is None else jp.asarray(star_center, jp.float32))
         self.tracker = tracker    # "ekf6": position + velocity; "spin": + the spin push estimated from the path's curve
         self.nx = 9 if tracker in ("spin", "magnus") else 6
@@ -511,6 +512,8 @@ class CatchCamMJX(CatchMJX):
                 u = self.star_code
             elif self.star_center is not None:       # later co-design rounds: designs near the current best
                 u = jp.clip(self.star_center + self.star_spread * jax.random.normal(ks[0], self.star_center.shape), 0, 1)
+                if self.star_smooth:
+                    u = SC.smoothed_j(u)
                 if self.star_rib:                    # ribs: explore the whole rib range around the current wall
                     u = u.at[SC.N_CODE:].set(SC.random_rib(jax.random.fold_in(ks[0], 7)))
             else:

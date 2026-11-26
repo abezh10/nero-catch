@@ -307,3 +307,37 @@ def mesh(u, n_th=144, n_s=60):
                                      transform=trimesh.transformations.translation_matrix([0, 0, (Z_FLOOR - 0.001) / 2]))
     parts = [wall, floor, boss] + (_rib_mesh(u, n_th) if has_ribs(u) else [])
     return wall, trimesh.boolean.union(parts, engine="manifold")
+
+
+def roughness(u):
+    """Bumpiness of the wall code: mean squared second difference of the R grid (around: periodic, up: clamped)
+    and of the rim heights (periodic), in code units. 0 = perfectly even steps."""
+    u = jp.clip(jp.asarray(u, jp.float32), 0.0, 1.0)
+    R = u[:NT * NS].reshape(NT, NS); H = u[NT * NS:NT * NS + NT]
+    d_th = jp.roll(R, 1, 0) - 2 * R + jp.roll(R, -1, 0)
+    d_s = R[:, :-2] - 2 * R[:, 1:-1] + R[:, 2:]
+    d_h = jp.roll(H, 1) - 2 * H + jp.roll(H, -1)
+    return (jp.mean(d_th ** 2) + jp.mean(d_s ** 2) + jp.mean(d_h ** 2)) / 3
+
+
+def smoothed(u, k=0.25, it=3):
+    """Laplacian-smoothed copy of a design (walls and rim only; floor and ribs unchanged)."""
+    u = np.array(u, np.float32)
+    R = u[:NT * NS].reshape(NT, NS).copy(); H = u[NT * NS:NT * NS + NT].copy()
+    for _ in range(it):
+        Rp = np.pad(R, ((0, 0), (1, 1)), mode="edge")
+        R = R + k * ((np.roll(R, 1, 0) - 2 * R + np.roll(R, -1, 0)) + (Rp[:, :-2] - 2 * R + Rp[:, 2:]))
+        H = H + k * (np.roll(H, 1) - 2 * H + np.roll(H, -1))
+    u[:NT * NS] = np.clip(R.ravel(), 0, 1); u[NT * NS:NT * NS + NT] = np.clip(H, 0, 1)
+    return u
+
+
+def smoothed_j(u, k=0.25, it=3):
+    """JAX version of smoothed() (for the training prior)."""
+    u = jp.clip(jp.asarray(u, jp.float32), 0.0, 1.0)
+    R = u[:NT * NS].reshape(NT, NS); H = u[NT * NS:NT * NS + NT]
+    for _ in range(it):
+        Rp = jp.pad(R, ((0, 0), (1, 1)), mode="edge")
+        R = R + k * ((jp.roll(R, 1, 0) - 2 * R + jp.roll(R, -1, 0)) + (Rp[:, :-2] - 2 * R + Rp[:, 2:]))
+        H = H + k * (jp.roll(H, 1) - 2 * H + jp.roll(H, -1))
+    return u.at[:NT * NS].set(jp.clip(R.ravel(), 0, 1)).at[NT * NS:NT * NS + NT].set(jp.clip(H, 0, 1))

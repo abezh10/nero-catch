@@ -100,6 +100,7 @@ def main():
                     help="--catcher star: spread of the random design prior (catch/star_cup.py random_code)")
     ap.add_argument("--star_center", default=None,
                     help="--catcher star: JSON file with a design code 'u'; the prior is centred on it (later rounds)")
+    ap.add_argument("--star_smooth", action="store_true", help="--star_center prior: smooth the sampled designs")
     ap.add_argument("--star_code", default=None, help="--catcher star: JSON with 'u': train on this ONE design (specialist)")
     ap.add_argument("--cushion", type=float, default=0.0,
                     help="cam env: reward weight for matching the ball's velocity at/in the cup (soft catch, fewer bounce-outs)")
@@ -148,7 +149,7 @@ def main():
                   shape_amp=a.shape_amp, shape_zero_frac=a.shape_zero_frac, cushion=a.cushion, cushion_mode=a.cushion_mode,
                   sense=a.sense, calib=a.calib)
         if a.catcher in ("star", "star_rib"):
-            kw.update(star_spread=a.star_spread)
+            kw.update(star_spread=a.star_spread, star_smooth=a.star_smooth)
             if a.star_center:
                 kw.update(star_center=json.loads(Path(a.star_center).read_text())["u"])
             if a.star_code:
