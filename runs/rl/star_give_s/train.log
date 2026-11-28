@@ -1,0 +1,7 @@
+[star_give_s] starting from runs/rl/star_spec3_s/params_best.pkl
+[star_give_s] PPO on star: 4096 envs, 40,000,000 steps, devices [CudaDevice(id=0)]
+[star_give_s]     2.2 min  step            0  EVAL catch  85.2%  reach  90.0%
+[star_give_s]     7.2 min  step    2,621,440  train catch  53.0%  reach  74.0%
+[star_give_s]    11.7 min  step    5,242,880  train catch  73.0%  reach  93.0%
+[star_give_s]    14.6 min  step    5,898,240  EVAL catch  82.6%  reach  88.3%
+EXIT 143

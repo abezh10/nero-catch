@@ -1,0 +1,27 @@
+[star_spec4_s] starting from runs/rl/star_sc4_s/params_best.pkl
+[star_spec4_s] PPO on star_rib: 4096 envs, 40,000,000 steps, devices [CudaDevice(id=0)]
+[star_spec4_s]     2.5 min  step            0  EVAL catch  84.0%  reach  89.4%
+[star_spec4_s]     7.7 min  step    2,621,440  train catch  57.0%  reach  74.0%
+[star_spec4_s]    12.2 min  step    5,242,880  train catch  79.0%  reach  88.0%
+[star_spec4_s]    15.3 min  step    5,898,240  EVAL catch  82.1%  reach  87.9%
+[star_spec4_s]    19.6 min  step    7,864,320  train catch  67.0%  reach  82.0%
+[star_spec4_s]    24.2 min  step   10,485,760  train catch  83.0%  reach  95.0%
+[star_spec4_s]    27.3 min  step   11,796,480  EVAL catch  84.4%  reach  88.7%
+[star_spec4_s]    29.6 min  step   13,107,200  train catch  72.0%  reach  88.0%
+[star_spec4_s]    34.3 min  step   15,728,640  train catch  82.0%  reach  96.0%
+[star_spec4_s]    38.5 min  step   17,694,720  EVAL catch  83.9%  reach  90.0%
+[star_spec4_s]    39.6 min  step   18,350,080  train catch  79.0%  reach  92.0%
+[star_spec4_s]    44.3 min  step   20,971,520  train catch  90.0%  reach  98.0%
+[star_spec4_s]    49.0 min  step   23,592,960  train catch  79.0%  reach  94.0%
+[star_spec4_s]    49.7 min  step   23,592,960  EVAL catch  88.0%  reach  91.7%
+[star_spec4_s]    54.4 min  step   26,214,400  train catch  83.0%  reach  94.0%
+[star_spec4_s]    59.0 min  step   28,835,840  train catch  90.0%  reach  95.0%
+[star_spec4_s]    60.9 min  step   29,491,200  EVAL catch  84.5%  reach  89.2%
+[star_spec4_s]    64.4 min  step   31,457,280  train catch  90.0%  reach  97.0%
+[star_spec4_s]    69.1 min  step   34,078,720  train catch  90.0%  reach  98.0%
+[star_spec4_s]    72.2 min  step   35,389,440  EVAL catch  85.6%  reach  89.5%
+[star_spec4_s]    74.5 min  step   36,700,160  train catch  88.0%  reach 100.0%
+[star_spec4_s]    79.2 min  step   39,321,600  train catch  81.0%  reach  95.0%
+[star_spec4_s]    83.4 min  step   41,287,680  EVAL catch  83.5%  reach  88.4%
+[star_spec4_s] done in 1.39 h
+EXIT 0

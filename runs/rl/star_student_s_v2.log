@@ -1,0 +1,5 @@
+[star_student_s] teacher alone 97.3%  student start 83.1%  [93s]
+[star_student_s] iter   0  beta 0.00  rollout catch  84.6%  loss 1.0108  EVAL student catch  80.1%  [90s]
+[star_student_s] iter   1  beta 0.00  rollout catch  82.3%  loss 0.8403  EVAL student catch  80.4%  [62s]
+[star_student_s] iter   2  beta 0.00  rollout catch  82.6%  loss 0.7777  EVAL student catch  79.9%  [61s]
+[star_student_s] iter   3  beta 0.00  rollout catch  80.4%  loss 0.7475  EVAL student catch  79.6%  [61s]

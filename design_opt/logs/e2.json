@@ -1,0 +1,16 @@
+{
+ "run": "best: step 15,728,640 (eval 68.2%)",
+ "catcher": "e2",
+ "design": null,
+ "n": 1024,
+ "baseline": 0.67578125,
+ "perfect_sensing": 0.7890625,
+ "sticky6_cam": 0.8623046875,
+ "sticky6_perfect": 0.9609375,
+ "sticky8_cam": 0.9365234375,
+ "sticky8_perfect": 0.9833984375,
+ "reach": 0.9921875,
+ "reach_release": 0.9921875,
+ "caught_but_unreachable": 0.0,
+ "missed_reachable": 0.306640625
+}

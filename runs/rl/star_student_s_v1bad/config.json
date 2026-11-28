@@ -1,0 +1,15 @@
+{
+  "teacher": "runs/rl/star_teacher_s/params_best.pkl",
+  "student": "runs/rl/star_spec_s/params_best.pkl",
+  "catcher": "star",
+  "star_code": "runs/star_search/r2_best.json",
+  "name": "star_student_s",
+  "iters": 30,
+  "envs": 2048,
+  "beta0": 0.5,
+  "lr": 0.0001,
+  "epochs": 2,
+  "mb": 8192,
+  "n_eval": 2048,
+  "cushion": 0.5
+}
