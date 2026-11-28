@@ -43,12 +43,12 @@ Rendering in WSL uses software GL: `MUJOCO_GL=egl GALLIUM_DRIVER=llvmpipe`.
 | Step | Command | Notes |
 |---|---|---|
 | Build MuJoCo models from URDF + catcher STLs | `python tools/build_model.py` | writes `models/` (already included) |
-| Sanity check: ball drop into catcher | `python scripts/drop_test.py` | |
-| Train a webcam policy (GPU) | `bash runs/train_gpu_v2t_control_s.sh` | any `runs/train_gpu_*.sh`; output in `runs/rl/<name>/` |
-| Fine-tune on the optimized catcher h1 | `bash runs/train_gpu_h1_ft_s.sh` | starts from run C's best policy |
-| Watch a policy | `python scripts/watch_policy.py ...` | |
-| Optimize the hooded catcher (CPU) | `bash design_opt/hood_opt_run.sh` | CMA-ES over `tools/hooded_catcher.py`, ~2 h on 12 cores; `hood_opt_resume.sh` continues after an interruption |
-| Held-out validation of top designs | `bash design_opt/hood_validate.sh` | 60 unseen throws, realistic contact |
+| Sanity check: ball drop into catcher | `python scripts/physics/drop_test.py` | |
+| Train a webcam policy (GPU) | `bash launch/train/train_gpu_v2t_control_s.sh` | any `launch/train/train_gpu_*.sh`; output in `runs/rl/<name>/` |
+| Fine-tune on the optimized catcher h1 | `bash launch/train/train_gpu_h1_ft_s.sh` | starts from run C's best policy |
+| Watch a policy | `python scripts/viz/watch_policy.py ...` | |
+| Optimize the hooded catcher (CPU) | `bash design_opt/launch/hood_opt_run.sh` | CMA-ES over `tools/hooded_catcher.py`, ~2 h on 12 cores; `hood_opt_resume.sh` continues after an interruption |
+| Held-out validation of top designs | `bash design_opt/launch/hood_validate.sh` | 60 unseen throws, realistic contact |
 | Export a design to STEP/STL | `~/venvs/cad/bin/python design_opt/hood_export_one.py hood_hoodB_3` | into `design_opt/stl/hood/` |
 | Install a design for training | `hood_gen.write_scene(params, "name", models_dir="models")` | then add a mass range in `catch/cam_env.py` |
 | Rebuild the gallery | `bash gallery/_build/charts.sh`, `designs.sh`, `videos.sh` | open `gallery/index.html` |

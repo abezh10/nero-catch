@@ -1,0 +1,12 @@
+#!/bin/bash
+ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)}"   # project root (override with NERO_ROOT)
+# rigid_1 (design_opt CMA-ES candidate: wide shallow dish, inward lip, small visor; ~127 g est.) - fine-tune the best
+# webcam policy with REALISTIC ball contact. NOT queued: launch only once the user approves.
+source ~/venvs/catch/bin/activate
+cd $ROOT
+export XLA_PYTHON_CLIENT_MEM_FRACTION=0.85
+mkdir -p runs/rl/r1_stereo_ft_s
+python -u -m catch.train_mjx --catcher r1 --env cam --cams 2 --difficulty mixed --dpow 0.5 --arm fit --obs v2 --contact stiff \
+  --restore runs/rl/v2t_stereo_v2b/params_best.pkl \
+  --envs 4096 --steps 150_000_000 --evals 25 --eval_envs 2048 --name r1_stereo_ft_s > runs/rl/r1_stereo_ft_s/train.log 2>&1
+echo "EXIT $?" >> runs/rl/r1_stereo_ft_s/train.log

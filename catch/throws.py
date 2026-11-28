@@ -20,7 +20,7 @@ class ThrowConfig:
     release_x: tuple = (3.0, 5.0)   # thrower stands 3-5 m away
     release_y: tuple = (-0.3, 0.3)
     release_z: tuple = (0.8, 1.1)
-    # where the throw is aimed. Reachable with the cup facing the ball (scripts/reach_map.py): roughly
+    # where the throw is aimed. Reachable with the cup facing the ball (scripts/physics/reach_map.py): roughly
     # 0.3-0.7 m high within ~0.45 m of the base; higher catches are blocked by joint 6's narrow range.
     target_x: tuple = (0.20, 0.45)
     target_y: tuple = (-0.20, 0.20)

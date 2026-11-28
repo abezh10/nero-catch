@@ -1,6 +1,6 @@
 """Score a catcher shape on the trained policy's REAL catching motions (co-design objective).
 
-scripts/record_catches.py saved, for ~2000 throws, the catcher mount's world pose every 10 ms and the ball state.
+scripts/eval/record_catches.py saved, for ~2000 throws, the catcher mount's world pose every 10 ms and the ball state.
 Here the recorded mount motion is replayed kinematically (a very heavy free body whose pose and velocity are
 overwritten every physics step, so contacts see the true cup velocity) with the candidate shape's collision tiles
 attached, and the ball is launched from its recorded state shortly before it reaches the catcher.

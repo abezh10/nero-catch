@@ -8,10 +8,9 @@ __pycache__/
 *.mp4
 !gallery/media/*.mp4
 
-# training runs: keep launch scripts and, per run, config + metrics + log + best policy (skip intermediate checkpoints)
+# training runs (outputs only; launchers live in launch/): per run, keep config + metrics + log + best policy (skip intermediate checkpoints)
 runs/*
-!runs/*.sh
-!runs/*.ps1
+!runs/README.md
 !runs/rl/
 runs/rl/*/*
 !runs/rl/*/config.json

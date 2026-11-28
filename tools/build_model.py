@@ -32,7 +32,7 @@ BALL_DIAMETER = 0.0670
 BALL_MASS = 0.0577
 # Ball contact: MuJoCo "direct" solref (-stiffness, -damping). Damping ratio ~0.11 gives a
 # coefficient of restitution of roughly 0.7. Calibrate against a real drop test.
-BALL_SOLREF = "-20000 -28"   # COR ~0.75 = ITF spec middle (scripts/bounce_cal.py)
+BALL_SOLREF = "-20000 -28"   # COR ~0.75 = ITF spec middle (scripts/physics/bounce_cal.py)
 
 # Catcher designs. "profile" = axisymmetric cup -> ring of boxes; "coacd" = any shape -> convex decomposition.
 # Mount: catcher base keys onto the flange's raised D boss (top at z=10.5-12 mm, flat at +x; no rotation).

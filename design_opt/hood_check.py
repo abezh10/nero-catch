@@ -23,7 +23,7 @@ for k, (nrm, ij, lab) in enumerate([([0, 1, 0], (0, 2), "XZ"), ([1, 0, 0], (1, 2
     sel = np.abs(P[:, 1]) < 8 if lab == "XZ" else np.abs(P[:, 0]) < 8
     ax[k].plot(P[sel, ij[0]], P[sel, ij[1]], "r.", ms=4)
     ax[k].axhline(info["rest_mm"], color="g", lw=.6); ax[k].set_aspect("equal"); ax[k].set_title(f"v3 STL (black) vs generated tiles (red) {lab}")
-plt.savefig(Path(__file__).parent / "hood_check.png", dpi=70)
+plt.savefig(Path(__file__).parent / "figures" / "hood_check.png", dpi=70)
 for sc, lab in [(hg.ROOT / "models/scene_v3.xml", "real v3 STL (k-means tiles)"), (scene, "generated default"), (scene2, "generated no-roof")]:
     t = time.time()
     s, res = score_scene(sc, n=30, tilts=(0, 20, 40, 60), aims=(-15, 0, 15), err=1.5, k_best=3, contact="stiff")

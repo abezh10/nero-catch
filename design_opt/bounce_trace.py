@@ -5,7 +5,7 @@ limit after the perception delay), with tracing in the catcher frame.
 import argparse, sys
 from pathlib import Path
 import mujoco, numpy as np
-HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parent / "scripts"))
+HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE)); sys.path[:0] = [str(d) for d in (HERE.parent / "scripts").iterdir() if d.is_dir()]
 from fasteval import ROOT, aim_errors, make_throws, catcher_pose, ik6_restarts, full_trial, drag_accel
 from catcher_test import Q_READY, PERCEPTION_DELAY
 from objective import load

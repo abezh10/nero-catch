@@ -1,0 +1,119 @@
+"""Co-design step 3: search the star-cup design with the shape-conditioned policy in the loop (MJX, GPU, closed loop).
+
+Every CMA-ES generation evaluates its whole population in ONE batch: lam designs x n throws, each env reset with
+its design (the policy sees the design code and adapts). Same throws for every design within a generation
+(common random numbers), new throws each generation. Fitness = full-realism catch rate - mass penalty
+(0.05 per 100 g above 100 g; hard cap 250 g). The best designs are re-scored on 2048 held-out throws at the end.
+
+    python scripts/design/star_search.py --run star_sc1 --gens 60 --lam 16 --n 192
+Log: runs/star_search/<tag>.jsonl, best design: runs/star_search/<tag>_best.json  ({"u": [...57]})
+"""
+import argparse, json, sys, time
+from pathlib import Path
+import jax, jax.numpy as jp, numpy as np
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT), *[str(d) for d in (ROOT / "scripts").iterdir() if d.is_dir()], str(ROOT / "design_opt")]
+from catch import star_cup as SC  # noqa: E402
+from catch.cam_env import CatchCamMJX  # noqa: E402
+from watch_policy import load_policy, newest_params  # noqa: E402
+from optimize import CMA  # noqa: E402
+
+STEPS = 260
+
+
+def make_eval(env, policy):
+    def episode(key, u):
+        st = env.reset(key, star_u=u)
+
+        def body(c, k):
+            st, alive = c
+            a, _ = policy(st.obs[None], k)
+            st2 = env.step(st, a[0])
+            return (st2, alive & (st2.done < 0.5)), st2.metrics["caught"] * alive
+        _, caught = jax.lax.scan(body, (st, jp.array(True)), jax.random.split(key, STEPS))
+        return caught.sum() > 0
+
+    @jax.jit
+    def run(keys, U):                      # keys (n,), U (lam, 57) -> catch rate per design
+        lam, n = U.shape[0], keys.shape[0]
+        K = jp.tile(keys, (lam, 1)); UU = jp.repeat(U, n, axis=0)
+        ok = jax.vmap(episode)(K, UU)
+        return ok.reshape(lam, n).mean(1)
+    return run
+
+
+def mass_g(U):
+    return np.asarray(jax.vmap(lambda u: SC.mass_g(u, 1.0058))(jp.asarray(U)))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--run", required=True, help="shape-conditioned policy run (runs/rl/<run>)")
+    ap.add_argument("--tag", default=None)
+    ap.add_argument("--gens", type=int, default=60); ap.add_argument("--lam", type=int, default=16)
+    ap.add_argument("--n", type=int, default=192); ap.add_argument("--sigma", type=float, default=0.15)
+    ap.add_argument("--start", default=None, help="JSON with 'u' to start from (default: the middle of the space)")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--mass_pen", type=float, default=0.05)
+    ap.add_argument("--mass_cap", type=float, default=250.0, help="hard limit (g): heavier designs score -1")
+    ap.add_argument("--n_final", type=int, default=2048)
+    ap.add_argument("--smooth", type=float, default=0.0, help="penalty per unit roughness above --rough0 (catch_star_cup.roughness)")
+    ap.add_argument("--rough0", type=float, default=0.03)
+    ap.add_argument("--catcher", default="star", choices=["star", "star_rib"])
+    ap.add_argument("--rib_scale", type=float, default=4.0, help="star_rib: rib numbers move this much faster than the wall (CMA step)")
+    a = ap.parse_args()
+    tag = a.tag or f"{a.run}_s{a.seed}"
+    out = ROOT / "runs" / "star_search"; out.mkdir(parents=True, exist_ok=True)
+    kw = dict(n_cams=2, incup_latch=True, arm="fit", obs="v2", contact="stiff", tracker="magnus", spin_model="magnus", fps=60.0)
+    env = CatchCamMJX(a.catcher, difficulty="full", **kw)
+    ribs = a.catcher == "star_rib"
+    path, label = newest_params(ROOT / "runs/rl" / a.run, "best")
+    policy = load_policy(path, env.observation_size, env.action_size)
+    run = make_eval(env, policy)
+    u0 = np.array(json.loads(Path(a.start).read_text())["u"]) if a.start else np.full(SC.N_CODE, 0.5)
+    u0 = SC.pad_code(u0, ribs)
+    if ribs and a.start and np.all(u0[SC.N_CODE:].reshape(SC.NRIB, -1)[:, 2:] == 0):
+        u0[SC.N_CODE:] = np.tile([0.5, 0.5] + [0.12] * SC.RIB_NT, SC.NRIB)   # start with small ribs (mass cap)
+    D = np.ones(len(u0)); D[SC.N_CODE:] = a.rib_scale if ribs else 1.0      # search space: u = D * x
+    es = CMA(np.clip(u0, 0, 1) / D, a.sigma, a.lam, a.seed)
+    rng = np.random.default_rng(a.seed + 100)
+    best = None
+    print(f"[{tag}] policy {label} | lam {a.lam} x {a.n} throws per generation", flush=True)
+    with open(out / f"{tag}.jsonl", "a") as fh:
+        for g in range(a.gens):
+            t = time.time()
+            X = es.ask(); U = np.clip(X * D, 0, 1)
+            keys = jax.random.split(jax.random.PRNGKey(int(rng.integers(1 << 30))), a.n)
+            c = np.asarray(run(keys, jp.asarray(U, jp.float32)))
+            m = mass_g(U)
+            rough = np.asarray(jax.vmap(SC.roughness)(jp.asarray(U)))
+            f = c - a.mass_pen * np.maximum(0, m - 100) / 100 - 1.0 * (m > a.mass_cap) - a.smooth * np.maximum(0, rough - a.rough0)
+            es.tell(X, -f + 0.5 * np.sum((X * D - U) ** 2, axis=1))
+            for i in range(len(U)):
+                rec = dict(gen=g, u=U[i].tolist(), catch=float(c[i]), mass_g=float(m[i]), rough=float(rough[i]), f=float(f[i]))
+                fh.write(json.dumps(rec) + "\n")
+                if best is None or f[i] > best["f"]:
+                    best = rec
+            fh.flush()
+            mean_u = np.clip(es.m * D, 0, 1)
+            print(f"[{tag}] gen {g:3d}  catch best {c.max()*100:5.1f}% mean {c.mean()*100:5.1f}%  f best {f.max():.3f}"
+                  f"  overall {best['f']:.3f} ({best['catch']*100:.1f}%, {best['mass_g']:.0f} g)  sigma {es.sigma:.3f}"
+                  f"  {time.time()-t:.0f}s", flush=True)
+            (out / f"{tag}_mean.json").write_text(json.dumps(dict(u=mean_u.tolist(), gen=g)))
+    # held-out re-score: CMA mean and the best single sample (noisy winner's curse -> trust the mean more)
+    keys = jax.random.split(jax.random.PRNGKey(987654), a.n_final)
+    cand = np.stack([np.clip(es.m * D, 0, 1), np.array(best["u"])])
+    c = np.concatenate([np.asarray(run(keys[i::4], jp.asarray(cand, jp.float32)))[None] for i in range(4)]).mean(0)
+    m = mass_g(cand)
+    for name, u, ci, mi in zip(("cma_mean", "best_sample"), cand, c, m):
+        print(f"[{tag}] HOLDOUT {name}: catch {ci*100:.1f}%  mass {mi:.0f} g", flush=True)
+    rf = np.asarray(jax.vmap(SC.roughness)(jp.asarray(cand)))
+    for name, ri in zip(("cma_mean", "best_sample"), rf):
+        print(f"[{tag}] HOLDOUT {name}: roughness {ri:.3f}", flush=True)
+    k = int(np.argmax(c - a.mass_pen * np.maximum(0, m - 100) / 100 - 1.0 * (m > a.mass_cap) - a.smooth * np.maximum(0, rf - a.rough0)))
+    (out / f"{tag}_best.json").write_text(json.dumps(dict(u=cand[k].tolist(), catch=float(c[k]), mass_g=float(m[k]), rough=float(rf[k]),
+                                                           which=("cma_mean", "best_sample")[k], policy=label)))
+
+
+if __name__ == "__main__":
+    main()

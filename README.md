@@ -1,44 +1,67 @@
 # nero-catch
 
-Teach an AgileX Nero 7-DOF arm to catch a tennis ball in a 3D-printed cup, with RL in MuJoCo (MJX).
+Teach an AgileX Nero 7-DOF arm to catch an underhand-thrown tennis ball (3–5 m) in a rigid 3D-printed cup.
+The cup shape and the catching policy were designed together: reinforcement learning (Brax PPO) in MuJoCo/MJX
+with realistic webcam sensing, plus a search over cup shapes with the policy in the loop.
 
-**Gallery:** open [`gallery/index.html`](gallery/index.html) for catcher designs, training curves, sim-to-real checks and videos.
+**Gallery:** [`gallery/index.html`](gallery/index.html) has designs, training curves, sim-to-real checks and videos.
+**Complete copy:** the Hugging Face repo [`abzhong/nero-catch`](https://huggingface.co/abzhong/nero-catch) also holds
+every checkpoint, the AgileX URDF and all videos. [`REPRODUCE.md`](REPRODUCE.md) rebuilds everything on another computer.
 
-**Complete copy:** the Hugging Face repo [`abzhong/nero-catch`](https://huggingface.co/abzhong/nero-catch) also holds every checkpoint,
-the AgileX URDF and all videos. [`REPRODUCE.md`](REPRODUCE.md) explains how to rebuild everything on another computer.
+## Current best (simulation)
 
-## Layout
-
-| Path | What |
+| | |
 |---|---|
-| `assets/catcher/Nero_Catcher_Cup.stl` | Cup CAD (meters, origin at mount face, +Z out of cup) |
-| `third_party/agx_arm_urdf/` | AgileX URDF + meshes (`git clone https://github.com/agilexrobotics/agx_arm_urdf`), not committed |
-| `tools/build_model.py` | Generates `models/` from the URDF + cup STL (numpy + trimesh only) |
-| `models/scene.xml` | Floor, ball, arm + cup — load this in MuJoCo |
-| `scripts/drop_test.py` | Drops balls at increasing offsets; checks cup collision + bounce tuning |
-| `scripts/view.py` | Interactive viewer |
+| Cup | round-3 "star" cup, 239 g: `design_opt/stl/star_r3_best_mm.stl` (design code `design_opt/star_designs/r3_best.json`) |
+| Policy | `runs/rl/star_spec3_s/params_best.pkl` (fine-tuned for that cup only) |
+| Sensing | two 1080p webcams at 60 fps, 1.2 m apart, ~1.2 m behind the arm, portrait |
+| Catch rate | **86.4%** of throws under full realism; **90.1%** with good calibration + ball detection (perfect sensing: 90.6%) |
 
-## Model facts
+Tried and not better: arm cushioning (the arm can't "give" fast enough), internal ribs, smoother walls, a wider camera
+baseline, a third camera.
 
-- Tennis ball nominal: 67.0 mm, 57.7 g (ITF median); randomize 65.4–68.6 mm, 56.0–59.4 g in training.
-- Cup: 100 g, mounted 6 mm above `flange_link` (same as the AgileX gripper). Collision = 157 primitives
-  following the measured inner bowl profile. A median ball rests at z = 59 mm, 96% below the 90 mm rim.
-- Catch tolerance: rim opening 77 mm vs 67 mm ball, so the ball must arrive within about ±4.5 mm of the axis.
-- Joint gains/torques/armature are placeholders until system ID on the real arm.
+## Folder map
 
-## Setup (Windows host)
+| Folder | What's in it |
+|---|---|
+| `catch/` | The library: environments (`cam_env.py` = webcam env used for everything current), throws, star-cup geometry, trainer (`train_mjx.py`) |
+| `scripts/` | Command-line tools grouped by job: `eval/`, `design/`, `physics/`, `viz/`, `checks/`, `train/` (see [`scripts/README.md`](scripts/README.md)) |
+| `launch/` | Shell launchers for long jobs: `train/` (one per training run), `pipelines/` (chained runs), `eval/` (sweeps, videos) |
+| `runs/` | Outputs only: `rl/<run>/` (config, metrics, log, best policy), `star_search/` (cup-search logs), `ceiling/` |
+| `design_opt/` | Cup design: star-cup builder, design codes, printable STLs, figures, logs; older parametric/hooded optimizers |
+| `models/` | Generated MuJoCo scenes (`scene_<catcher>.xml`) and meshes |
+| `assets/` | Source CAD for the user-designed catchers |
+| `tools/` | Model building (`build_model.py`, `hooded_catcher.py`) and the Hugging Face mirror sync (`hf_sync.py`) |
+| `real/` | Real-rig camera tools: ball detector, lens + camera-pose calibration ([`real/README.md`](real/README.md)) |
+| `sysid/` | Real-arm interface (`nero_link.py`, CAN) and system-identification logs and fits |
+| `gallery/` | Static results website and the scripts that build it (`_build/`) |
+| `research/` | Notes: related work, non-parametric design ideas |
+| `env/` | Frozen Python environments and the reference machine description |
+| `archive/` | One-off command files kept for the record; not needed to reproduce anything |
+| `third_party/` | AgileX URDF + meshes (not in git; on Hugging Face, or `git clone https://github.com/agilexrobotics/agx_arm_urdf third_party/agx_arm_urdf`) |
 
-MuJoCo's DLLs are blocked by Windows application control on this machine, so everything runs in WSL2.
+## Common commands (WSL, `source ~/venvs/catch/bin/activate`, from the repo root)
 
-1. Admin PowerShell: `wsl --install -d Ubuntu-24.04`, then reboot and create a Linux user.
-2. GPU (once the RTX 2080 Super is in): install the normal Windows NVIDIA driver. Do **not** install a driver inside WSL.
-3. In Ubuntu:
-   ```bash
-   sudo apt update && sudo apt install -y python3-venv python3-pip git
-   cd /mnt/c/Users/abzhong/nero-catch
-   python3 -m venv ~/venvs/catch && source ~/venvs/catch/bin/activate
-   pip install -r requirements.txt               # CPU: model building, drop tests, viewer
-   pip install -r requirements-gpu.txt           # with an NVIDIA GPU: MJX training
-   python scripts/drop_test.py
-   python scripts/view.py                        # WSLg opens the window
-   ```
+```bash
+# evaluate the best system on 1024 realistic throws (CPU is fine, ~10 min)
+JAX_PLATFORMS=cpu python scripts/eval/ceiling_tests.py --catcher star --run star_spec3_s \
+    --design design_opt/star_designs/r3_best.json --n 1024 --senses cam --no_reach
+# what the two webcams see
+python scripts/viz/camera_view.py
+# train the specialist policy again (GPU, hours)
+bash launch/train/train_gpu_star_spec3_s.sh
+# search cup shapes with the policy in the loop (GPU)
+python scripts/design/star_search.py --help
+```
+
+Setup (WSL2, venvs, GPU driver, rendering) is in [`REPRODUCE.md`](REPRODUCE.md). Render with
+`MUJOCO_GL=egl GALLIUM_DRIVER=llvmpipe`; never `GALLIUM_DRIVER=d3d12` (it crashed Windows on the reference laptop).
+
+## Moving to the real arm
+
+1. Print the r3 cup; drop-test a ball into it to check the simulated bounce.
+2. Mount the two webcams firmly (one bar or weighted tripods), 1.2 m apart; tape-measure the lens-to-lens distance.
+3. Calibrate and tune the detector: follow [`real/README.md`](real/README.md). Nothing there moves the arm.
+
+Still to build: an LED test that measures each camera's latency, and the live catching program
+(cameras → detector → tracker → policy → arm commands at 100 Hz).

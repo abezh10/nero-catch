@@ -10,7 +10,7 @@
 These come from CMA-ES over `tools/hooded_catcher.py` (`design_opt/hood_opt.py`, runs hoodA/hoodB, 35 generations each).
 Each design has a `.step` for CAD, an `.stl` for slicing, and a `.json` with the full `Params`.
 
-Held-out static catch test (`design_opt/hood_validate.sh`): 60 throws the optimizer never saw, realistic ball contact,
+Held-out static catch test (`design_opt/launch/hood_validate.sh`): 60 throws the optimizer never saw, realistic ball contact,
 1.5 cm aim error, mean of the best 3 tilt/aim settings.
 
 | Design | Held-out catch | Est. mass (print + 10 g hardware) | Notes |

@@ -96,7 +96,7 @@ def main():
         for i, u in enumerate(us):
             r = check(u); r.pop("solid")
             print(i, r, flush=True)
-        plot_sections(us[:6], [f"random {i}" for i in range(6)], HERE / "star_random.png")
+        plot_sections(us[:6], [f"random {i}" for i in range(6)], HERE / "figures" / "star_random.png")
     if a.export:
         u = np.array(json.loads(Path(a.export[0]).read_text())["u"])
         r = check(u)

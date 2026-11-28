@@ -1,6 +1,6 @@
-"""Fast scripted catch evaluation (static catcher placed by 6-D IK), same protocol as scripts/catcher_test.py.
+"""Fast scripted catch evaluation (static catcher placed by 6-D IK), same protocol as scripts/physics/catcher_test.py.
 
-Differences vs catcher_test.trial (validated in design_opt/validate.sh):
+Differences vs catcher_test.trial (validated in design_opt/launch/validate.sh):
   * the arm starts AT the IK pose (catcher_test drives it there rate-limited; it arrives well before the ball)
   * the ball's flight is integrated with the same drag model up to 0.12 s before arrival, then simulated
   * early exit: fail if the ball is >0.35 m from the cup or below 5 cm; caught if it sits within 3 cm of
@@ -17,7 +17,7 @@ import mujoco
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT)); sys.path[:0] = [str(d) for d in (ROOT / "scripts").iterdir() if d.is_dir()]
 from catch.throws import ThrowConfig, drag_accel, fly, sample_throw  # noqa: E402
 from catcher_test import catcher_pose, ik6_restarts, trial as full_trial  # noqa: E402
 
