@@ -57,9 +57,12 @@ def newest_params(run_dir, which):
         step, ev = best_from_metrics(run_dir)
         if step is not None:
             return run_dir / f"params_{step:012d}.pkl", f"best: step {step:,} (eval {ev*100:.1f}%)"
-        return None, None
     ps = sorted(run_dir.glob("params_0*.pkl"))
-    return (ps[-1], f"step {int(ps[-1].stem.split('_')[1]):,}") if ps else (None, None)
+    if which != "best" and ps:
+        return ps[-1], f"step {int(ps[-1].stem.split('_')[1]):,}"
+    # A git clone has only params_best.pkl; the step checkpoints are on Hugging Face.
+    best = run_dir / "params_best.pkl"
+    return (best, "params_best.pkl") if best.exists() else (None, None)
 
 
 def load_policy(path, obs_size, act_size):
