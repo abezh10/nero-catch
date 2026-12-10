@@ -1,4 +1,4 @@
-"""Webcam-based catching env (MJX): the policy only sees the ball through a simulated 1080p30 webcam and
+"""Webcam-based catching env (MJX): the policy only sees the ball through simulated 1080p webcams (30 or 60 fps, --fps) and
 a tracking filter, plus heavier domain randomization. Same 48-dim observation layout as CatchMJX, so a
 policy trained there can be fine-tuned here.
 
@@ -444,7 +444,7 @@ class CatchCamMJX(CatchMJX):
 
     @property
     def n_priv_extra(self):
-        return 3 + 3 + 3 + 3 + 1 + 3 + 1 + 3 + 3 + 1 + 5 + 2 + 7 + 3 + 7 * 4 + 1 + 1 + 1 + 3 + 1 + 1 + 9 * self.n_cams   # checked against the real size in runs/_smoke_priv.py
+        return 3 + 3 + 3 + 3 + 1 + 3 + 1 + 3 + 3 + 1 + 5 + 2 + 7 + 3 + 7 * 4 + 1 + 1 + 1 + 3 + 1 + 1 + 9 * self.n_cams   # checked against the real size in archive/oneoff_analyses/_smoke_priv.py
 
     def _sample_cam(self, key, pos0, az0, el0, roll0, d):
         kc = jax.random.split(key, 24)

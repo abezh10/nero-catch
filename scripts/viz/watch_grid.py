@@ -11,7 +11,7 @@ like catch/mjx_env.py, so the policy sees the same inputs it was trained on. Che
 import os
 os.environ.setdefault("JAX_PLATFORMS", "cpu")
 os.environ.setdefault("MUJOCO_GL", "egl")
-os.environ.setdefault("GALLIUM_DRIVER", "llvmpipe")   # WSL: GPU-accelerated OpenGL (Intel iGPU) instead of CPU llvmpipe
+os.environ.setdefault("GALLIUM_DRIVER", "llvmpipe")   # WSL: software OpenGL (d3d12 crashed Windows on the old laptop)
 
 import argparse
 import sys

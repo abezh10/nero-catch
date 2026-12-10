@@ -4,7 +4,7 @@ Each camera is rendered from its TRUE pose and lens for this throw (portrait 108
 at half resolution). Overlays per camera frame (60 fps): green ring = detector output (with its noise; none when
 the frame is dropped), red dot = where the tracker believes the ball is (its estimate projected into the image).
 
-    python scripts/viz/camera_view.py --run star_spec3_s --design runs/star_search/r3_best.json --out runs/cam_view
+    python scripts/viz/camera_view.py --run star_spec3_s --design design/star/designs/r3_best.json --out runs/cam_view
 """
 import os
 os.environ.setdefault("JAX_PLATFORMS", "cpu"); os.environ.setdefault("MUJOCO_GL", "egl"); os.environ.setdefault("GALLIUM_DRIVER", "llvmpipe")
@@ -12,14 +12,14 @@ import argparse, json, re, sys
 from pathlib import Path
 import jax, jax.numpy as jp, numpy as np, mujoco
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT), *[str(d) for d in (ROOT / "scripts").iterdir() if d.is_dir()], str(ROOT / "design_opt")]
+sys.path[:0] = [str(ROOT), *[str(d) for d in (ROOT / "scripts").iterdir() if d.is_dir()], str(ROOT / "design" / "star"), str(ROOT / "design" / "legacy")]
 from catch import cam_env as CE  # noqa: E402
 from catch.cam_env import CatchCamMJX  # noqa: E402
 from watch_policy import load_policy, newest_params  # noqa: E402
 import star_build  # noqa: E402
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--run", default="star_spec3_s"); ap.add_argument("--design", default="runs/star_search/r3_best.json")
+ap.add_argument("--run", default="star_spec3_s"); ap.add_argument("--design", default="design/star/designs/r3_best.json")
 ap.add_argument("--seed", type=int, default=3); ap.add_argument("--n", type=int, default=3); ap.add_argument("--out", default="runs/cam_view")
 ap.add_argument("--scale", type=float, default=0.5)
 a = ap.parse_args()

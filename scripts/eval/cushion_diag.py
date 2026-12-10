@@ -2,7 +2,7 @@
 ball's direction (moving with it = cushioning), relative impact speed; and the cup's motion over the next 0.2 s.
 Outcome split: caught vs bounced out (entered but not caught).
 
-    python scripts/eval/cushion_diag.py --run star_spec3_s --design runs/star_search/r3_best.json --n 512
+    python scripts/eval/cushion_diag.py --run star_spec3_s --design design/star/designs/r3_best.json --n 512
 """
 import argparse, json, sys
 from pathlib import Path
@@ -14,7 +14,7 @@ from catch import star_cup as SC  # noqa: E402
 from watch_policy import load_policy, newest_params  # noqa: E402
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--run", default="star_spec3_s"); ap.add_argument("--design", default="runs/star_search/r3_best.json")
+ap.add_argument("--run", default="star_spec3_s"); ap.add_argument("--design", default="design/star/designs/r3_best.json")
 ap.add_argument("--n", type=int, default=512); ap.add_argument("--ckpt", default=None, help="explicit params_*.pkl (default: run best)")
 a = ap.parse_args()
 u = jp.asarray(json.loads(Path(a.design).read_text())["u"], jp.float32)

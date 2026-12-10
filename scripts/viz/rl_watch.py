@@ -13,7 +13,7 @@ from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); sys.path[:0] = [str(d) for d in (ROOT / "scripts").iterdir() if d.is_dir()]
-from catch.env import CatchEnv  # noqa: E402
+from catch.legacy.env import CatchEnv  # noqa: E402
 from watch_throws import draw_extras, side_camera  # noqa: E402
 
 

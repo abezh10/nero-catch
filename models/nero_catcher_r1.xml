@@ -26,7 +26,7 @@
     <mesh name="link7" file="nero/link7.stl"/>
     <mesh name="link7_hull" file="nero/link7.stl" maxhullvert="64"/>
     <mesh name="flange" file="nero/flange.stl"/>
-    <mesh name="cup" file="/mnt/c/Users/abzhong/nero-catch/design_opt/stl/catcher_rigid_1.stl"/>
+    <mesh name="cup" file="../../design/legacy/stl/catcher_rigid_1.stl"/>
   </asset>
   <worldbody>
     <body name="base_link" childclass="nero">

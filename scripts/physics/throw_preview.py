@@ -6,7 +6,7 @@ For each sampled throw:
   * time the arm needs to move there from a ready pose at max joint speed, vs time available
 Then plays a few throws with the arm moving to the IK pose (a simple scripted, non-learned catch).
 
-    python scripts/physics/throw_preview.py --n 500 --video runs/throws.mp4
+    python scripts/physics/throw_preview.py --n 500 --video runs/viz/throws.mp4
 """
 import argparse
 import sys

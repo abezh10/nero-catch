@@ -6,13 +6,13 @@ import json, sys
 from pathlib import Path
 import jax, jax.numpy as jp, numpy as np, mujoco
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT), *[str(d) for d in (ROOT / "scripts").iterdir() if d.is_dir()], str(ROOT / "design_opt")]
+sys.path[:0] = [str(ROOT), *[str(d) for d in (ROOT / "scripts").iterdir() if d.is_dir()], str(ROOT / "design" / "star"), str(ROOT / "design" / "legacy")]
 from catch.cam_env import CatchCamMJX  # noqa: E402
 from catch import star_cup as SC  # noqa: E402
 from watch_policy import load_policy, newest_params  # noqa: E402
 import star_build  # noqa: E402
 
-u = jp.asarray(json.loads((ROOT / "runs/star_search/r3_best.json").read_text())["u"], jp.float32)
+u = jp.asarray(json.loads((ROOT / "design/star/designs/r3_best.json").read_text())["u"], jp.float32)
 kw = dict(n_cams=2, incup_latch=True, arm="fit", obs="v2", contact="stiff", tracker="magnus", spin_model="magnus", fps=60.0)
 env = CatchCamMJX("star", difficulty="full", **kw)
 path, label = newest_params(ROOT / "runs/rl/star_spec3_s", "best")

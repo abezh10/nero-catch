@@ -6,7 +6,7 @@ import argparse, json, sys
 from pathlib import Path
 import jax, jax.numpy as jp, numpy as np
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT), *[str(d) for d in (ROOT / "scripts").iterdir() if d.is_dir()], str(ROOT / "design_opt")]
+sys.path[:0] = [str(ROOT), *[str(d) for d in (ROOT / "scripts").iterdir() if d.is_dir()], str(ROOT / "design" / "star"), str(ROOT / "design" / "legacy")]
 from catch.cam_env import CatchCamMJX  # noqa: E402
 from watch_policy import load_policy, newest_params  # noqa: E402
 import star_search as ss  # noqa: E402

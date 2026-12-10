@@ -2,7 +2,7 @@ import sys, time
 from pathlib import Path
 import jax, jax.numpy as jp, numpy as np
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT), str(ROOT / "design_opt")]
+sys.path[:0] = [str(ROOT), str(ROOT / "design" / "star"), str(ROOT / "design" / "legacy")]
 from catch.cam_env import CatchCamMJX  # noqa: E402
 import star_build  # noqa: E402
 print("g_per_cm3 (gen calibration):", round(star_build.g_per_cm3(), 4))

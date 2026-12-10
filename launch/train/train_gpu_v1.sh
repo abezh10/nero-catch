@@ -1,7 +1,0 @@
-ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)}"   # project root (override with NERO_ROOT)
-source ~/venvs/catch/bin/activate
-cd $ROOT
-mkdir -p runs/rl/v1_gpu
-export XLA_PYTHON_CLIENT_MEM_FRACTION=0.85
-python -u -m catch.train_mjx --catcher v1 --envs 4096 --steps 100_000_000 --evals 20 --eval_envs 2048 --name v1_gpu 2>&1 | grep --line-buffered -v -iE "warn|bfc_allocator|cuda_timer" > runs/rl/v1_gpu/train.log
-echo "EXIT $?" >> runs/rl/v1_gpu/train.log

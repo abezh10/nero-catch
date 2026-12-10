@@ -1,5 +1,5 @@
 ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)}"   # project root (override with NERO_ROOT)
-source ~/venvs/catch/bin/activate
+source "$ROOT/.venv/bin/activate"
 cd $ROOT
 echo "== default flags (scan unrolled)"
 python scripts/checks/mjx_batch.py v1 2>&1 | grep -E "batch (2048|4096)"

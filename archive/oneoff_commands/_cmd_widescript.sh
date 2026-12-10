@@ -1,5 +1,5 @@
 ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)}"   # project root (override with NERO_ROOT)
-source ~/venvs/catch/bin/activate
+source "$ROOT/.venv/bin/activate"
 cd $ROOT
 for c in v2t v2w13 v2w15; do
   echo "== $c"

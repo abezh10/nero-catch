@@ -6,7 +6,7 @@ Lower is better; the policy can only be as good as this. Each variant also repor
 
     python scripts/eval/tracker_bench.py --grid            # tune the spin tracker's noise settings
     python scripts/eval/tracker_bench.py --variants ekf6 spin
-Writes runs/tracker_bench.json (appends).
+Writes runs/eval/tracker_bench.json (appends).
 """
 import argparse, itertools, json, sys, time
 from pathlib import Path
@@ -52,7 +52,7 @@ def main():
     path, label = newest_params(ROOT / "runs/rl" / a.run, "best")
     env0 = dg.make_env(a.catcher)
     policy = load_policy(path, env0.observation_size, env0.action_size)
-    out_f = ROOT / "runs" / "tracker_bench.json"
+    out_f = ROOT / "runs" / "eval" / "tracker_bench.json"
     allres = json.loads(out_f.read_text()) if out_f.exists() else {}
     jobs = [(v, {}) for v in a.variants]
     for s in a.set:

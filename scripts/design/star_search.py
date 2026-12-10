@@ -5,14 +5,14 @@ its design (the policy sees the design code and adapts). Same throws for every d
 (common random numbers), new throws each generation. Fitness = full-realism catch rate - mass penalty
 (0.05 per 100 g above 100 g; hard cap 250 g). The best designs are re-scored on 2048 held-out throws at the end.
 
-    python scripts/design/star_search.py --run star_sc1 --gens 60 --lam 16 --n 192
+    python scripts/design/star_search.py --run star_sc1_s --gens 60 --lam 16 --n 192
 Log: runs/star_search/<tag>.jsonl, best design: runs/star_search/<tag>_best.json  ({"u": [...57]})
 """
 import argparse, json, sys, time
 from pathlib import Path
 import jax, jax.numpy as jp, numpy as np
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT), *[str(d) for d in (ROOT / "scripts").iterdir() if d.is_dir()], str(ROOT / "design_opt")]
+sys.path[:0] = [str(ROOT), *[str(d) for d in (ROOT / "scripts").iterdir() if d.is_dir()], str(ROOT / "design" / "star"), str(ROOT / "design" / "legacy")]
 from catch import star_cup as SC  # noqa: E402
 from catch.cam_env import CatchCamMJX  # noqa: E402
 from watch_policy import load_policy, newest_params  # noqa: E402

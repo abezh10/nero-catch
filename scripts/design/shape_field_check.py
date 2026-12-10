@@ -1,9 +1,9 @@
-"""catch/shape_field.py (JAX, training) must match design_opt/ffd.py (NumPy, design/STL export)."""
+"""catch/shape_field.py (JAX, training) must match design/legacy/ffd.py (NumPy, design/STL export)."""
 import sys
 from pathlib import Path
 import numpy as np, mujoco, jax.numpy as jp
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT), str(ROOT / "design_opt")]
+sys.path[:0] = [str(ROOT), str(ROOT / "design" / "star"), str(ROOT / "design" / "legacy")]
 import ffd  # noqa: E402
 from catch import shape_field as sf  # noqa: E402
 m = mujoco.MjModel.from_xml_path(str(ROOT / "models/scene_e2.xml"))

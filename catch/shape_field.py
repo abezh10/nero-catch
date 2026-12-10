@@ -1,7 +1,7 @@
-"""JAX port of design_opt/ffd.py: radial displacement field over the catcher + per-env re-laid collision tiles.
+"""JAX port of design/legacy/ffd.py: radial displacement field over the catcher + per-env re-laid collision tiles.
 
 Used by catch/cam_env.py for shape-conditioned training (each env gets its own catcher shape, same MJX model
-structure). Must match design_opt/ffd.py exactly (checked by scripts/design/shape_field_check.py).
+structure). Must match design/legacy/ffd.py exactly (checked by scripts/design/shape_field_check.py).
 """
 import jax
 import jax.numpy as jp

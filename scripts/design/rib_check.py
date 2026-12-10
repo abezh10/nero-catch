@@ -5,10 +5,10 @@ import json, sys
 from pathlib import Path
 import numpy as np, jax, jax.numpy as jp, mujoco
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT), str(ROOT / "design_opt")]
+sys.path[:0] = [str(ROOT), str(ROOT / "design" / "star"), str(ROOT / "design" / "legacy")]
 from catch import star_cup as SC  # noqa: E402
 import star_build  # noqa: E402
-u57 = np.array(json.loads((ROOT / "runs/star_search/r3_best.json").read_text())["u"], np.float32)
+u57 = np.array(json.loads((ROOT / "design/star/designs/r3_best.json").read_text())["u"], np.float32)
 u0 = SC.pad_code(u57, True)
 print("r3 (57) mass", float(SC.mass_g(jp.asarray(u57), 1.0058)), " r3 padded, no ribs:", float(SC.mass_g(jp.asarray(u0), 1.0058)))
 designs = {"no ribs": u0}
@@ -37,6 +37,6 @@ for name, u in designs.items():
     rr.update_scene(d, camera=cam, scene_option=opt); img = rr.render().copy()
     import cv2; cv2.putText(img, name, (8, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1); imgs.append(img)
 import imageio.v3 as iio
-iio.imwrite(ROOT / "design_opt/figures/rib_check.png", np.concatenate(imgs, 1))
-star_build.plot_sections([designs[k] for k in ("no ribs", "full ring", "back ribs")], ["no ribs", "full ring", "back ribs"], ROOT / "design_opt/figures/rib_sections.png")
-print("wrote design_opt/figures/rib_check.png, rib_sections.png")
+iio.imwrite(ROOT / "design/star/figures/rib_check.png", np.concatenate(imgs, 1))
+star_build.plot_sections([designs[k] for k in ("no ribs", "full ring", "back ribs")], ["no ribs", "full ring", "back ribs"], ROOT / "design/star/figures/rib_sections.png")
+print("wrote design/star/figures/rib_check.png, rib_sections.png")

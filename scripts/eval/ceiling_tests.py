@@ -145,7 +145,7 @@ def main():
     r = res["cam"]
     scene = ROOT / "models" / f"scene_{a.catcher}.xml"
     if a.design:
-        sys.path.insert(0, str(ROOT / "design_opt")); import star_build
+        sys.path.insert(0, str(ROOT / "design" / "star")); import star_build
         scene, _ = star_build.write_model(np.asarray(u), "ceiling_tmp")
     R = Reach(scene); t = time.time()
     n = min(a.n_reach, a.n)

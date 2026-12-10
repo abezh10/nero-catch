@@ -184,8 +184,8 @@ def chart_sysid():
 
 
 def chart_hood_opt():
-    logs = [(ROOT / "design_opt/logs/hood_hoodA.jsonl", "start: v3 without roof", S[0]),
-            (ROOT / "design_opt/logs/hood_hoodB.jsonl", "start: v3 as printed", S[1])]
+    logs = [(ROOT / "design/legacy/logs/hood_hoodA.jsonl", "start: v3 without roof", S[0]),
+            (ROOT / "design/legacy/logs/hood_hoodB.jsonl", "start: v3 as printed", S[1])]
     fig, ax = plt.subplots(figsize=(9, 4.4)); any_ = False
     for path, name, c in logs:
         if not path.exists():

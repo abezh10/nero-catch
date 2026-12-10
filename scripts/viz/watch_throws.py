@@ -3,7 +3,7 @@
 Wide side view: thrower marker on the right, parabolic ball path drawn as a trail, arm on the left.
 
     python scripts/viz/watch_throws.py                         # interactive window (real time), new throw every ~2.5 s
-    python scripts/viz/watch_throws.py --video runs/toss.mp4   # record 6 throws, real time
+    python scripts/viz/watch_throws.py --video runs/viz/toss.mp4   # record 6 throws, real time
 """
 import argparse
 import sys

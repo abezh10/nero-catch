@@ -195,7 +195,7 @@ def rest_point(u, n_th=48, n_s=60, n_z=160):
     return jp.array([0.0, 0.0, jp.where(ok.any(), zc[jp.argmax(ok)], zc[-1])])
 
 
-# mass: same calibration as design_opt/gen.py (generated volume scaled so gen's v3-like design is the printed 120 g)
+# mass: same calibration as design/legacy/gen.py (generated volume scaled so gen's v3-like design is the printed 120 g)
 BASE_VOL_CM3 = 20.0
 G_PER_CM3 = None
 

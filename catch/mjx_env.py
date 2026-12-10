@@ -1,6 +1,6 @@
 """GPU (MJX/JAX) version of the catching environment, for Brax PPO.
 
-Same task as catch/env.py, plus what the overnight CPU run lacked:
+Same task as catch/legacy/env.py, plus what the overnight CPU run lacked:
   * the policy also sees the ball's PREDICTED path relative to the catcher (computed from the delayed,
     noisy camera estimate): where it will pass closest, when, and how far it will miss;
   * a dense reward for keeping the catcher on that path (interception was the overnight bottleneck).

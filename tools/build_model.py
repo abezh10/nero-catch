@@ -1,14 +1,15 @@
 """Generate the MuJoCo model (MJCF) for the Nero arm + catcher cup + tennis ball.
 
-Runs with only numpy + trimesh (no MuJoCo needed), so it works on Windows even where
-MuJoCo's DLLs are blocked. Re-run after changing the cup STL or any parameter below.
+Runs with only numpy + trimesh (no MuJoCo needed). Needs the AgileX URDF in third_party/ (see README).
+Re-run after changing a cup STL or any parameter below.
 
-    python tools/build_model.py
+    python tools/build_model.py v2t     # one catcher; with no argument it rebuilds every catcher in CATCHERS,
+                                        # including nero_catcher_v3.xml, the arm template the design tools copy
 
-Outputs (all under models/):
-    assets/nero/*.stl, assets/catcher/cup.stl   copied meshes
-    nero_catcher.xml                            arm + cup (include-able)
-    scene.xml                                   floor, lights, ball, arm
+Outputs (all under models/), per catcher X:
+    assets/nero/*.stl, assets/catcher/cup_X.stl   copied meshes (+ assets/catcher/X_parts/ for convex-part collision)
+    nero_catcher_X.xml                            arm + cup (include-able)
+    scene_X.xml                                   floor, lights, ball, arm (building v2 also writes scene.xml)
 """
 from __future__ import annotations
 

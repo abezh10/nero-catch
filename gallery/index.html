@@ -193,7 +193,7 @@ Each eval is 2048 throws at full realism.</p>
 <h2 id="designopt">Design optimization</h2>
 <p class="lede">CMA-ES searches over catcher shapes. Each candidate is placed in the ball's path by inverse kinematics and scored on simulated throws
 under realistic contact, minus a penalty for mass above 130 g. The newest search tunes all 21 knobs of the parametric hooded catcher
-(<code>tools/hooded_catcher.py</code>), whose default is the printed v3.</p>
+(<code>design/legacy/hooded_catcher.py</code>), whose default is the printed v3.</p>
 <div class="grid g2">
   <figure class="wide"><img src="charts/designs_static.png" alt="Static catch test per design" loading="lazy">
     <figcaption><b>Static catch test, all designs</b>Held-out throws, catcher held still. The roof costs v3 everything; a foam liner is worth more than any shape change.</figcaption></figure>

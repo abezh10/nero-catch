@@ -3,7 +3,7 @@ import sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import numpy as np
-from catch.env import CatchEnv
+from catch.legacy.env import CatchEnv
 
 for catcher in ("v1", "v2"):
     env = CatchEnv(catcher, seed=0)

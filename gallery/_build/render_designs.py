@@ -20,10 +20,10 @@ DESIGNS = [
     ("v2 widened 130%", "assets/catcher/catcher_v2_w130.stl", (0.16, 0.47, 0.84)),
     ("v2 widened 150%", "assets/catcher/catcher_v2_w150.stl", (0.16, 0.47, 0.84)),
     ("v3 (printed, roof)", "assets/catcher/catcher_v3.stl", (0.92, 0.41, 0.20)),
-    ("rigid_1 (optimized)", "design_opt/stl/catcher_rigid_1.stl", (0.11, 0.69, 0.48)),
-    ("rigid_3 (optimized)", "design_opt/stl/catcher_rigid_3.stl", (0.11, 0.69, 0.48)),
-    ("compact_1 (optimized)", "design_opt/stl/catcher_compact_1.stl", (0.11, 0.69, 0.48)),
-    ("liner30_1 (optimized, foam)", "design_opt/stl/catcher_liner30_1.stl", (0.38, 0.31, 0.84)),
+    ("rigid_1 (optimized)", "design/legacy/stl/catcher_rigid_1.stl", (0.11, 0.69, 0.48)),
+    ("rigid_3 (optimized)", "design/legacy/stl/catcher_rigid_3.stl", (0.11, 0.69, 0.48)),
+    ("compact_1 (optimized)", "design/legacy/stl/catcher_compact_1.stl", (0.11, 0.69, 0.48)),
+    ("liner30_1 (optimized, foam)", "design/legacy/stl/catcher_liner30_1.stl", (0.38, 0.31, 0.84)),
 ]
 W = H = 560
 

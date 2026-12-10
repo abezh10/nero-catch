@@ -15,7 +15,7 @@ from pathlib import Path
 import jax, jax.numpy as jp, numpy as np
 import mujoco
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT), *[str(d) for d in (ROOT / "scripts").iterdir() if d.is_dir()], str(ROOT / "design_opt")]
+sys.path[:0] = [str(ROOT), *[str(d) for d in (ROOT / "scripts").iterdir() if d.is_dir()], str(ROOT / "design" / "star"), str(ROOT / "design" / "legacy")]
 from catch.cam_env import CatchCamMJX  # noqa: E402
 from catch import star_cup as SC  # noqa: E402
 from watch_policy import load_policy, newest_params  # noqa: E402

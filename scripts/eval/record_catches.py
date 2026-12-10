@@ -2,7 +2,7 @@
 
 Runs the webcam policy (full realism) and saves, per throw and per control step:
   cup body (mount) world pose, ball world position/velocity, plus per-throw ball radius/mass and outcome.
-design_opt/replay_eval.py then replays the recorded cup motion (kinematically) against any catcher shape,
+design/legacy/replay_eval.py then replays the recorded cup motion (kinematically) against any catcher shape,
 so the shape is scored on the policy's real aim errors, approach directions and catching motion.
 
     python scripts/eval/record_catches.py --run e2_stereo_ft_s --catcher e2 --n 2048 --fps 60 --spin_model magnus

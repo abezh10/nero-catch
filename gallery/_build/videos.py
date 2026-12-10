@@ -1,11 +1,11 @@
-"""Gallery videos (MuJoCo offscreen via EGL/d3d12, JAX on CPU).
+"""Gallery videos (MuJoCo offscreen via EGL with software llvmpipe, JAX on CPU).
     python gallery/_build/videos.py contact      # v3 roof: soft vs realistic ball contact, side by side, slow motion
     python gallery/_build/videos.py reel         # best webcam policy on v2t, realistic contact: highlight reel
 """
 import os
 os.environ.setdefault("JAX_PLATFORMS", "cpu")
 os.environ.setdefault("MUJOCO_GL", "egl")
-os.environ["GALLIUM_DRIVER"] = "llvmpipe"; os.environ["LIBGL_ALWAYS_SOFTWARE"] = "1"  # d3d12 (Intel iGPU) BSODs Windows
+os.environ["GALLIUM_DRIVER"] = "llvmpipe"; os.environ["LIBGL_ALWAYS_SOFTWARE"] = "1"  # d3d12 (Intel iGPU) crashed Windows on the old laptop
 import sys
 from pathlib import Path
 
