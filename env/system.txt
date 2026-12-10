@@ -13,5 +13,5 @@ Rendering in WSL: MUJOCO_GL=egl GALLIUM_DRIVER=llvmpipe (software). Do NOT use G
 Current machine (from 2026-12-10)
   Host:    Windows laptop, WSL2 distro Ubuntu-24.04, repo at ~/projects/nero-catch (inside WSL, not on C:)
   GPU:     NVIDIA RTX 5070 Ti Laptop (12 GB, Blackwell), Windows driver 596.13; Windows itself uses ~2.5 GB of it
-  CPU/RAM: 32 logical cores, 15 GB (WSL sees 7 GB + 2 GB swap; no .wslconfig)
-  Same Python and packages (.venv from requirements.txt). No Windows Python installed yet (needed for rig/cameras/ and rig/arm/).
+  CPU/RAM: 32 logical cores, 15 GB (WSL: 11 GB + 8 GB swap, set in C:\Users\<user>\.wslconfig on 2026-12-10)
+  Same Python and packages (.venv from requirements.txt). Windows Python 3.12 (user install) with a venv at %LOCALAPPDATA%\nero-catch\venv for rig/ (env/setup_windows.ps1).

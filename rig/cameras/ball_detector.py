@@ -5,8 +5,8 @@ motion blur stretches the ball along its motion, so the minor axis (not the area
 ellipse centre the true centre. Optional background subtraction rejects static yellow things during catching
 (off for calibration, where the ball sits still in the cup).
 
-    py rig/cameras/ball_detector.py --cam 0                 # live view with overlay (q quits); press t to re-tune on the ball
-    py rig/cameras/ball_detector.py --video clip.mp4        # same on a recording
+    & $py rig/cameras/ball_detector.py --cam 0                 # live view with overlay (q quits); press t to re-tune on the ball
+    & $py rig/cameras/ball_detector.py --video clip.mp4        # same on a recording
 Accuracy check on simulated camera frames (WSL): python rig/cameras/ball_detector.py --sim_test
 """
 import argparse, json, sys, time

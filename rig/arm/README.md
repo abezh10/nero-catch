@@ -1,7 +1,8 @@
 # rig/arm/
 
 Real-arm interface and system identification of the AgileX Nero.
-Everything that talks to the arm runs in Windows Python (packages: `env/requirements-windows.txt` plus AgileX's `pyAgxArm`);
+Everything that talks to the arm runs in Windows Python (`& $py rig/arm/<script>.py` in PowerShell; setup in
+[`REPRODUCE.md`](../../REPRODUCE.md#4-real-arm));
 the offline analysis also runs in WSL.
 
 - `nero_link.py`: shared CAN connection (gs_usb adapter). `rig/cameras/` uses only `connect` + `joints` (read-only).

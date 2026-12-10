@@ -66,10 +66,15 @@ Earlier cup generations (`design/legacy/`, see its README) still run:
 
 ## 4. Real arm
 
-The webcams and the CAN adapter are attached to Windows, so the rig tools (`rig/cameras/`, `rig/arm/`) run in **Windows Python**, not in WSL:
-`py -m pip install -r env/requirements-windows.txt`, plus AgileX's `pyAgxArm` SDK, which is not on PyPI.
-The new laptop has no Windows Python yet. The repo now lives inside WSL, so run the tools from
-`\\wsl.localhost\Ubuntu-24.04\home\abzhong\projects\nero-catch` or from a Windows-side clone.
+The webcams and the CAN adapter are attached to Windows, so the rig tools (`rig/cameras/`, `rig/arm/`) run in **Windows
+Python**: native USB access is the fastest and most reliable route (passing 1080p60 webcams through to WSL with `usbipd` is not).
+The code runs straight from the WSL repo; the Python environment lives on the Windows disk, where imports are fast.
+In Windows PowerShell, once: `powershell -ExecutionPolicy Bypass -File \\wsl.localhost\Ubuntu-24.04\home\abzhong\projects\nero-catch\env\setup_windows.ps1`
+(Python 3.12 + the packages in `env/requirements-windows.txt`, including AgileX's `pyAgxArm`). Then, in each PowerShell window:
+```powershell
+cd \\wsl.localhost\Ubuntu-24.04\home\abzhong\projects\nero-catch
+$py = "$env:LOCALAPPDATA\nero-catch\venv\Scripts\python.exe"
+```
 
 - Camera calibration and ball detection: [`rig/cameras/README.md`](rig/cameras/README.md). Nothing there moves the arm.
 - Arm interface (CAN via a gs_usb adapter): `rig/arm/nero_link.py`. System-ID tests, logs and the fitted arm response: [`rig/arm/README.md`](rig/arm/README.md).

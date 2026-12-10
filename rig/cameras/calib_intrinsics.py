@@ -4,8 +4,8 @@ Print a checkerboard (default 9x6 inner corners, 25 mm squares; measure the prin
 a board. Run, then hold the board at ~25 different positions/tilts filling the whole image (corners and edges too).
 Space grabs a frame when the board is found; q finishes. Uses the same 1920x1080 MJPG mode as catching.
 
-    py rig/cameras/calib_intrinsics.py --cam 0 --square_mm 25
-    py rig/cameras/calib_intrinsics.py --images "shots/cam0_*.png" --out cam0      # offline from saved images
+    & $py rig/cameras/calib_intrinsics.py --cam 0 --square_mm 25
+    & $py rig/cameras/calib_intrinsics.py --images "shots/cam0_*.png" --out cam0      # offline from saved images
 Saves rig/cameras/calib/cam<N>_intrinsics.json (K, distortion, RMS reprojection error; aim for < 0.4 px).
 """
 import argparse, glob, json

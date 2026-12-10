@@ -8,8 +8,8 @@ in both cameras with the same detector used for catching (so its small lighting 
 Forward kinematics (models/scene_r3.xml, the round-3 cup) gives the ball's 3D position; a bundle adjustment then
 solves both camera poses + where exactly the ball sits in the cup.
 
-    py rig/cameras/calib_extrinsics.py --cams 0 1                 # capture + solve (needs cam0/cam1 intrinsics first)
-    py rig/cameras/calib_extrinsics.py --solve rig/cameras/calib/extrinsics_log.json      # re-solve a saved capture
+    & $py rig/cameras/calib_extrinsics.py --cams 0 1                 # capture + solve (needs cam0/cam1 intrinsics first)
+    & $py rig/cameras/calib_extrinsics.py --solve rig/cameras/calib/extrinsics_log.json      # re-solve a saved capture
     python rig/cameras/calib_extrinsics.py --synthetic            # self-test on simulated data (no hardware)
 Saves rig/cameras/calib/cam<N>_extrinsics.json and prints the accuracy reached vs what the simulator assumed.
 """
