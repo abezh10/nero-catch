@@ -1,47 +1,62 @@
 # nero-catch
 
-An AgileX Nero 7-DOF arm learning to catch an underhand-thrown tennis ball (3–5 m) in a rigid 3D-printed cup, seen
-only through two ordinary webcams. The catching policy (Brax PPO in MuJoCo/MJX) and the cup's shape were designed
-together: the cup was searched with the trained policy in the loop.
+This project teaches an AgileX Nero, a 7-DOF arm, to catch an underhand tennis ball thrown from 3–5 m. It uses a rigid
+3D-printed cup and two cheap webcams, with no motion capture. Everything is trained in simulation: a PPO policy
+(Brax) runs on MuJoCo MJX on the GPU and only sees the ball the way the real webcams would, with noise, latency and
+calibration error. The cup wasn't designed by hand either. It came out of a CMA-ES search in which each candidate shape
+is scored by a trained policy that actually tries to catch with it.
 
 <p align="center"><img src="docs/gallery/media/star_r3_catch.gif" width="640" alt="Simulated catch with the round-3 star cup, real time then 1/4 speed"></p>
 
-## Results (simulation)
+## Current best (in sim)
+
+The best system so far is the round-3 star cup with a policy fine-tuned for it (`star_spec3_s`). On the same 2048
+test throws it catches **86.3%**, against 68.4% for the best earlier cup and policy.
 
 | | |
 |---|---|
-| **Catch rate** | **86.3%** of 2048 realistic throws, against 68.4% for the best earlier cup and policy on the same throws |
-| With better sensing | 90.1% with 3x better camera calibration and 2x better ball detection; 90.6% with perfect sensing |
+| Catch rate | **86.3%** of 2048 throws at full realism; 90.1% with better camera calibration and ball detection |
 | Cup | Round-3 "star" cup, 239 g: [`design/star/stl/star_r3_best_mm.stl`](design/star/stl/star_r3_best_mm.stl) |
 | Policy | [`runs/rl/star_spec3_s/params_best.pkl`](runs/rl/star_spec3_s/) |
-| Sensing | Two 1080p webcams at 60 fps, 1.2 m apart, about 1.2 m behind the arm |
-
-"Realistic" means the policy only sees what the simulated webcams see, with calibration and detection errors, ball
-spin and stiff contact. A policy given the true ball state catches 97.7% (round-2 cup), so the remaining misses come
-mostly from sensing. Where each number comes from: [`runs/eval/README.md`](runs/eval/README.md).
+| Cameras | Two 1080p webcams at 60 fps, 1.2 m apart, about 1.2 m behind the arm |
 
 <p align="center">
   <img src="docs/gallery/charts/catch_by_generation.png" width="49%" alt="Catch rate by cup generation">
   <img src="docs/gallery/designs/star_r3.png" width="49%" alt="Round 1-3 star cups">
 </p>
 
-Tried and not better: internal ribs, smoother walls, letting the arm "give" on impact, a privileged
-critic, teacher-student distillation, a wider camera baseline and a third camera.
+<p align="center"><a href="docs/gallery/media/star_r3_reel.mp4"><img src="docs/gallery/media/star_r3_reel.jpg" width="640" alt="Reel of the first six throws of a fixed seed (click to play)"></a><br>
+<sub>The first six throws of a fixed seed, not cherry-picked (click for the video).</sub></p>
 
-The full story, from the first CPU runs to this benchmark, with videos and what did and didn't work:
-[**gallery**](docs/gallery/index.html) (open `docs/gallery/index.html`; reel: [`star_r3_reel.mp4`](docs/gallery/media/star_r3_reel.mp4)).
+Most of the remaining misses come from sensing. A policy given the true ball state catches 97.7% (round-2 cup), and
+better calibration and detection take the same r3 policy from 86.4% to 90.1% (left). Moving the cameras further apart
+makes things worse, not better (right).
+
+<p align="center">
+  <img src="docs/gallery/charts/sense_sweep.png" width="49%" alt="Catch rate with smaller sensing errors">
+  <img src="docs/gallery/charts/camera_spacing.png" width="49%" alt="Catch rate against stereo camera spacing">
+</p>
+
+Things that didn't beat r3: internal ribs (85.6% vs 86.6% on the same throws), smoothing out the wall's bumps,
+letting the arm "give" on impact (its cup moves at most 0.41 m/s against a 6.4 m/s ball), a privileged critic,
+teacher-student distillation and a third camera. Every number and the log behind it is in
+[`runs/eval/README.md`](runs/eval/README.md). The whole story, from the first CPU runs to this benchmark, is in the
+[gallery](docs/gallery/index.html).
 
 ## How it works
 
-- **Simulation:** MuJoCo/MJX model of the arm, the cup and the ball (drag and spin), with the arm's response fitted to
-  the real arm (system ID).
-- **Sensing:** two simulated 60 fps webcams with realistic errors; a spin-aware tracker turns pixels into a predicted
-  ball path, which the policy sees.
-- **Training:** Brax PPO on the GPU, 4096 throws in parallel.
-- **Cup design:** a policy trained on a whole family of cup shapes scores candidate cups in a CMA-ES search; the winner
-  gets its own fine-tuned policy. Three rounds of this gave the r3 cup.
+- **Simulation:** a MuJoCo/MJX model of the arm, cup and ball, with air drag and spin. The arm's response is fitted to
+  logs from the real arm (system ID).
+- **Sensing:** two simulated 60 fps webcams with detection noise, dropouts, latency and calibration error. A
+  spin-aware tracker turns the pixels into a predicted ball path, and that prediction is what the policy sees.
+- **Training:** Brax PPO on the GPU with 4096 throws in parallel. Most runs start from an earlier run's policy.
+- **Cup design:** a policy trained on a whole family of cup shapes scores candidates in a CMA-ES search over a
+  57-number design code. The winner gets its own fine-tuned policy, and the next round searches around it. Three rounds
+  of this produced r3.
 
-## Repository
+<p align="center"><img src="docs/gallery/charts/training_star.png" width="80%" alt="Star-cup training runs, each starting from the one before"></p>
+
+## Contents
 
 ```
 catch/      the library: simulation environments, throws, cup geometry, trainer
@@ -52,42 +67,45 @@ launch/     shell launchers for long jobs: train/<run>.sh, pipelines/, eval/, de
 runs/       outputs: rl/<run>/ (every training run), eval/ (results), pipelines/, star_search/
 rig/        the physical robot: cameras/ (detector, calibration), arm/ (CAN interface, system ID)
 docs/       gallery/ (results website), research/ (notes)
-env/        environment setup (WSL and Windows) and the machines used
+env/        environment setup for WSL and Windows, and the machines used
 archive/    one-off scripts and the old -> new path lists of each reorganisation
 ```
 
-Each folder has a README. Indexes: [training runs](runs/rl/README.md), [evaluation results](runs/eval/README.md),
-[cup designs](design/README.md), [models](models/README.md), [launchers](launch/README.md), [scripts](scripts/README.md).
+Every folder has a README. The main indexes are [training runs](runs/rl/README.md),
+[evaluation results](runs/eval/README.md), [cup designs](design/README.md), [models](models/README.md),
+[launchers](launch/README.md) and [scripts](scripts/README.md).
 
-## Getting started
+## Setup
 
-Everything runs in WSL2 (Ubuntu 24.04) except the rig tools. Full setup, including the files that live only on
-Hugging Face: [`REPRODUCE.md`](REPRODUCE.md).
+Everything except the rig tools runs in WSL2 (Ubuntu 24.04) from the repo root. [`REPRODUCE.md`](REPRODUCE.md) has
+the full setup, including the files that live only on Hugging Face.
 
 ```bash
 bash env/setup.sh && source .venv/bin/activate          # Python environment in .venv/
 
 # evaluate the best system on 1024 realistic throws (CPU, ~10 min)
 JAX_PLATFORMS=cpu python scripts/eval/ceiling_tests.py --n 1024 --senses cam --no_reach
-# watch it catch
+# render it catching
 python scripts/viz/star_reel.py --run star_spec3_s --designs design/star/designs/r3_best.json --video runs/rl/star_spec3_s/reel.mp4
-# train it again under a new name (GPU, hours)
+# train it again under a new run name (GPU, hours)
 RUN=star_spec3b_s bash launch/train/star_spec3_s.sh
 # run a whole new co-design round (GPU)
 bash launch/pipelines/chain_round.sh 6
 ```
 
-The complete copy, with every checkpoint, the AgileX URDF and all videos, is on Hugging Face:
+The complete copy, with every checkpoint, the AgileX URDF and all videos, is on Hugging Face at
 [`abzhong/nero-catch`](https://huggingface.co/abzhong/nero-catch).
 
-## Next: the real arm
+## Transfer to real
 
-Simulation has levelled off, so the next steps are on the rig:
+Simulation has levelled off, so the next steps are on the real rig:
 
-1. Print the r3 cup and drop-test a ball into it to check the simulated bounce.
-2. Repeat the arm system ID with the printed cup (`rig/arm/arm_response.py`; it moves the arm). The simulated arm was
-   fitted with a 110 g cup, and r3 is 239 g.
-3. Mount the webcams 1.2 m apart and calibrate them ([`rig/cameras/README.md`](rig/cameras/README.md)).
-4. Build an LED test for camera latency, then the live loop: cameras → detector → tracker → policy → arm at 100 Hz.
+1. Print the r3 cup and drop a ball into it to check the simulated bounce.
+2. Redo the arm system ID with the printed cup (`rig/arm/arm_response.py`, which moves the arm). The simulated arm was
+   fitted with a 110 g cup, and r3 weighs 239 g.
+3. Mount the webcams 1.2 m apart and calibrate them by following [`rig/cameras/README.md`](rig/cameras/README.md).
+4. Measure camera latency with an LED test, then build the live loop: cameras → detector → tracker → policy → arm at
+   100 Hz.
 
-The rig tools run in Windows Python (`env/setup_windows.ps1`), where the cameras and the CAN adapter are attached.
+The rig tools run in Windows Python (`env/setup_windows.ps1`), because the cameras and the CAN adapter are attached to
+Windows.
