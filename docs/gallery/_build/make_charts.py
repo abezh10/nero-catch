@@ -4,6 +4,7 @@ Palette: reference data-viz palette, first three categorical slots (validated al
 """
 import csv
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -89,7 +90,7 @@ def chart_v3_vs_v2t():
     ax.set_ylim(0, 30)
     ax.set_title("New catcher v3 vs v2t, before and after the contact fix")
     ax.legend(loc="upper right")
-    fig.text(0.01, 0.005, "All start from the best v2t webcam policy. v2t control run still training.", color=INK2, fontsize=8.5)
+    fig.text(0.01, 0.005, "All start from the best v2t webcam policy.", color=INK2, fontsize=8.5)
     fig.tight_layout(); fig.savefig(OUT / "training_v3_vs_v2t.png", dpi=110); plt.close(fig)
 
 
@@ -108,7 +109,7 @@ def grouped_bars(fname, title, groups, series, ylabel, note, ymax=100):
 
 
 def chart_designs_static():
-    rows = [("v3 (printed, with roof)", 0.00), ("v2t (hooded, current print)", 0.29), ("compact_1 (optimized)", 0.39),
+    rows = [("v3 (printed, with roof)", 0.00), ("v2t (hooded)", 0.29), ("compact_1 (optimized)", 0.39),
             ("rigid_1 (optimized)", 0.52), ("rigidE2_2 (round 2, trained on)*", 0.57),
             ("hoodM_2 (your script, ~284 g)*", 0.60), ("hoodB_2 as buildable (no loose lid)*", 0.19),
             ("liner30_1 + foam liner (optimized)", 0.87)]
@@ -207,6 +208,134 @@ def chart_hood_opt():
     fig.tight_layout(); fig.savefig(OUT / "hood_optimizer.png", dpi=110); plt.close(fig)
 
 
+# ---- Star cup (current best, 2026-12-10). Numbers are read from runs/eval/*.out and runs/rl/<run>/metrics.csv. ----
+TEACHER = ("star_teacher_s", "policy given the true ball state (r2 cup)")
+
+
+def cam_catch(name):
+    """Every webcam catch rate (%) in a runs/eval/ log, in order."""
+    return [float(x) for x in re.findall(r"\[cam\s*\] catch\s+([\d.]+)%", (ROOT / "runs/eval" / name).read_text())]
+
+
+def best_eval(run):
+    """(step, catch %) of the best eval; the last one on ties, as train_mjx.py picks params_best.pkl."""
+    ev = evals(run); i = np.flatnonzero(ev[:, 1] == ev[:, 1].max())[-1]
+    return int(ev[i, 0]), ev[i, 1] * 100
+
+
+def teacher_line(ax, x):
+    v = best_eval(TEACHER[0])[1]
+    ax.axhline(v, color=REF, lw=1.2, ls=(0, (4, 3)))
+    ax.text(x, v + 1, f"{TEACHER[1]}: {v:.1f}%", color=INK2, fontsize=9.5)
+    return v
+
+
+def chart_star_training():
+    """The star-cup chain: each run restores the previous run's checkpoint, so x = training steps along the chain."""
+    kinds = [("one policy for a family of cups (scored on random cups around the last winner)", S[0]),
+             ("specialist for one cup", S[1]), ("round 4: family with internal ribs (dropped)", S[2])]
+    runs = [("star_sc1_s", "round 1", 0, (22, 23)), ("star_sc2_s", "round 2", 0, (66, 74)),   # (label x in M steps, y in %)
+            ("star_spec_s", "r2 specialist", 1, (78, 89)), ("star_sc3_s", "round 3", 0, (100, 75.5)),
+            ("star_spec3_s", "r3 specialist", 1, (130, 92)), ("star_sc4_s", "round 4 (ribs)", 2, (158, 65))]
+    fig, ax = plt.subplots(figsize=(10, 5.2)); start, seen = {}, set()
+    for run, name, kind, (tx, ty) in runs:
+        restore = Path(json.load(open(ROOT / "runs/rl" / run / "config.json"))["restore"])
+        parent = restore.parent.name
+        offset = 0 if parent not in start else start[parent] + (
+            best_eval(parent)[0] if restore.stem == "params_best" else int(restore.stem.split("_")[1]))
+        start[run] = offset
+        ev = evals(run); label, c = kinds[kind]
+        ax.plot((ev[:, 0] + offset) / 1e6, ev[:, 1] * 100, color=c, marker="o", ms=4,
+                label=None if kind in seen else label); seen.add(kind)
+        step, v = best_eval(run)
+        ax.plot([(step + offset) / 1e6], [v], "o", ms=9, color=c, mec=SURF, mew=2, zorder=5)
+        ax.text(tx, ty, f"{name}: best {v:.1f}%", fontsize=9.5, color=INK)
+    teacher_line(ax, 2)
+    ax.set_xlabel("training steps along the chain (millions; round 1 starts from the e2 policy)")
+    ax.set_ylabel("eval catch rate, full realism"); pct(ax); ax.set_ylim(0, 105)
+    ax.set_title("Star-cup training runs, each starting from the one before")
+    ax.legend(loc="lower right", fontsize=9.5)
+    fig.text(0.01, 0.005, "Each eval = 2048 throws at full realism. Family and specialist runs are scored on different cups:"
+             " compare like with like. Large dots = each run's best eval.", color=INK2, fontsize=8.5)
+    fig.tight_layout(); fig.savefig(OUT / "training_star.png", dpi=110); plt.close(fig)
+
+
+def chart_generations():
+    """Best catch rate of each cup generation (webcam policy, full realism, realistic contact), with its throw count."""
+    star, e2 = cam_catch("final_headtohead.out")
+
+    def best(run):
+        return best_eval(run)[1], f"best of {len(evals(run))}\nevals x 2048"
+    rows = [("v3\nhand-made", *best("v3_stereo_ft_s"), 0), ("v2t\nhand-made", *best("v2t_stereo_v2c_s_r"), 0),
+            ("e2\noptimizer", *best("e2_stereo_ft_s"), 0), ("e2\nsame cup", e2, "2048", 1),
+            ("star r1\nfamily policy", cam_catch("star_sc2_r1best.out")[0], "1024*", 1),
+            ("star r2", cam_catch("star_r2.out")[0], "1024*", 1), ("star r3", star, "2048", 1)]
+    eras = [("30 fps webcams, 6-state tracker (to 2026-11-25)", "#b9b8b3"), ("60 fps webcams, spin-aware tracker", S[0])]
+    fig, ax = plt.subplots(figsize=(10, 5.4)); x = np.arange(len(rows))
+    for era, (label, c) in enumerate(eras):
+        xs = [i for i, r in enumerate(rows) if r[3] == era]
+        ax.bar(xs, [rows[i][1] for i in xs], 0.62, color=c, label=label, zorder=3)
+    for i, (_, v, n, _) in enumerate(rows):
+        ax.text(i, v + 1.2, f"{v:.1f}%", ha="center", va="bottom", fontsize=10.5, color=INK, fontweight="bold")
+        ax.text(i, v + 6.2, n if "best" in n else f"n = {n}", ha="center", va="bottom", fontsize=8.5, color=INK2)
+    teacher_line(ax, -0.4)
+    ax.set_xticks(x, [r[0] for r in rows]); ax.set_ylabel("catch rate, full realism"); pct(ax); ax.set_ylim(0, 108)
+    ax.grid(axis="x", visible=False); ax.legend(loc="upper left", bbox_to_anchor=(0, 0.92), fontsize=9.5)
+    ax.set_title("Catch rate by cup generation: each cup with its best webcam policy")
+    fig.text(0.01, 0.005, "n = test throws. 30 fps bars: best of the run's training evals (optimistic).  *Count not logged;"
+             " 1024 inferred from run time.  Standard error ~1 point at n = 1024.", color=INK2, fontsize=8.5)
+    fig.tight_layout(); fig.savefig(OUT / "catch_by_generation.png", dpi=110); plt.close(fig)
+
+
+def chart_sense_sweep():
+    """runs/eval/sense_sweep.out: the round-3 system with smaller calibration / detection errors (same 1024 throws)."""
+    names = {("1", "1"): "today's simulated errors", ("0.33", "1"): "calibration 3x better", ("0", "1"): "perfect calibration",
+             ("1", "0.5"): "detection 2x better", ("1", "0"): "perfect detection",
+             ("0.33", "0.5"): "calibration 3x + detection 2x better", ("0", "0"): "perfect calibration + detection"}
+    rows = re.findall(r"calib ([\d.]+) det ([\d.]+) : .*?catch\s+([\d.]+)%", (ROOT / "runs/eval/sense_sweep.out").read_text())
+    n = 1024
+    fig, ax = plt.subplots(figsize=(9, 4.4)); y = np.arange(len(rows))[::-1]
+    v = np.array([float(r[2]) for r in rows]); se = 100 * np.sqrt(v / 100 * (1 - v / 100) / n)
+    ax.errorbar(v, y, xerr=se, fmt="o", ms=8, color=S[0], mec=SURF, mew=2, elinewidth=1.5, capsize=0, zorder=4)
+    for yi, vi in zip(y, v):
+        ax.text(vi + 1.6, yi, f"{vi:.1f}%", va="center", fontsize=10, color=INK)
+    ax.axvline(v[0], color=GRID, lw=1.2, zorder=1)
+    t = best_eval(TEACHER[0])[1]
+    ax.axvline(t, color=REF, lw=1.2, ls=(0, (4, 3)))
+    ax.text(t - 0.3, y[1], f"policy given the\ntrue ball state (r2 cup)\n{t:.1f}%", color=INK2, fontsize=9, ha="right",
+            va="center")
+    ax.set_yticks(y, [names.get(r[:2], f"calib {r[0]}, det {r[1]}") for r in rows]); ax.set_ylim(-0.7, len(rows) - 0.3)
+    ax.set_xlim(82, 100); ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda val, _: f"{val:.0f}%"))
+    ax.grid(axis="y", visible=False); ax.set_xlabel("catch rate, full realism")
+    ax.set_title("Round-3 system with smaller sensing errors")
+    fig.text(0.01, 0.005, f"The same {n} throws in every row; bars = \u00b11 standard error. '3x better' = errors scaled to 1/3.",
+             color=INK2, fontsize=8.5)
+    fig.tight_layout(); fig.savefig(OUT / "sense_sweep.png", dpi=110); plt.close(fig)
+
+
+def chart_camera_spacing():
+    """runs/eval/baseline_sweep.out: stereo camera spacing 1.2-3.0 m, today's sensing vs better sensing (1024 throws)."""
+    rows = re.findall(r"baseline ([\d.]+) m calib ([\d.]+) det ([\d.]+) : .*?catch\s+([\d.]+)%",
+                      (ROOT / "runs/eval/baseline_sweep.out").read_text())
+    series = [(("1", "1"), "today's calibration and detection", S[0]),
+              (("0.33", "0.5"), "calibration 3x + detection 2x better", S[1])]
+    fig, ax = plt.subplots(figsize=(8.5, 4.6))
+    for key, name, c in series:
+        pts = sorted((float(r[0]), float(r[3])) for r in rows if r[1:3] == key)
+        xs, vs = zip(*pts)
+        ax.plot(xs, vs, color=c, marker="o", ms=8, mec=SURF, mew=2, label=name)
+        for xi, vi in pts:
+            ax.annotate(f"{vi:.1f}%", (xi, vi), xytext=(0, 9 if c == S[1] else -15), textcoords="offset points",
+                        ha="center", fontsize=9.5, color=INK)
+    ax.axvline(1.2, color=GRID, lw=1.2, zorder=1); ax.text(1.23, 94, "chosen: 1.2 m", color=INK2, fontsize=9.5)
+    ax.set_xticks([1.2, 1.8, 2.4, 3.0], ["1.2 m", "1.8 m", "2.4 m", "3.0 m"]); ax.set_xlim(1.0, 3.2)
+    ax.set_ylim(60, 96); pct(ax); ax.set_xlabel("distance between the two webcams"); ax.set_ylabel("catch rate, full realism")
+    ax.legend(loc="lower left"); ax.set_title("Round-3 system: stereo camera spacing")
+    fig.text(0.01, 0.005, "1024 throws per point (standard error ~1 point). Cameras ~1.2 m behind the arm, aimed 0.9 m down "
+             "the throw line.", color=INK2, fontsize=8.5)
+    fig.tight_layout(); fig.savefig(OUT / "camera_spacing.png", dpi=110); plt.close(fig)
+
+
 if __name__ == "__main__":
     chart_webcam_progress(); chart_v3_vs_v2t()
     grouped_bars("difficulty_sweep.png", "Best webcam policy across realism levels (512 throws each)",
@@ -218,6 +347,7 @@ if __name__ == "__main__":
                  [("soft contact (ball sinks 40 mm)", [23.0, 12.1], S[1]), ("realistic contact (11 mm)", [19.1, 0.0], S[0])],
                  "catch rate, full realism", "256 throws each. v3's catches all came from the ball passing through its roof.", ymax=30)
     chart_designs_static(); chart_hood_opt(); chart_e2()
+    chart_star_training(); chart_generations(); chart_sense_sweep(); chart_camera_spacing()
     try:
         chart_sysid()
     except Exception as e:  # noqa: BLE001

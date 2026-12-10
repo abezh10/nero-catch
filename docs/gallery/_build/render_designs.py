@@ -1,7 +1,12 @@
-"""Render every catcher design STL (MuJoCo offscreen, EGL) to docs/gallery/designs/render_<name>.png + a contact sheet.
+"""Render every catcher design STL (MuJoCo offscreen, EGL) to docs/gallery/designs/render_<name>.png + a contact sheet,
+then the star-cup winners (rounds 1-3) side by side to designs/star_r3.png, and copy the star section figures.
     MUJOCO_GL=egl python docs/gallery/_build/render_designs.py [extra_name=path.stl ...]
+    MUJOCO_GL=egl python docs/gallery/_build/render_designs.py star      # only the star-cup figures
 """
+import json
 import os
+import shutil
+import tempfile
 os.environ.setdefault("MUJOCO_GL", "egl")
 os.environ["GALLIUM_DRIVER"] = "llvmpipe"; os.environ["LIBGL_ALWAYS_SOFTWARE"] = "1"  # d3d12 (Intel iGPU) BSODs Windows
 import sys
@@ -26,13 +31,18 @@ DESIGNS = [
     ("liner30_1 (optimized, foam)", "design/legacy/stl/catcher_liner30_1.stl", (0.38, 0.31, 0.84)),
 ]
 W = H = 560
+STAR = [("Round 1 winner", "design/star/designs/r1_best.json", None, (0.62, 0.64, 0.67)),   # r1 has no STL: built from its code
+        ("Round 2 winner", "design/star/designs/r2_best.json", "design/star/stl/star_r2_best_mm.stl", (0.62, 0.64, 0.67)),
+        ("Round 3 winner (current)", "design/star/designs/r3_best.json", "design/star/stl/star_r3_best_mm.stl",
+         (0.11, 0.69, 0.48))]
+STAR_FIGURES = ["star_r123.png"]                 # from design/star/figures/: sections of the three winners
 
 
 def slug(s):
     return "".join(c if c.isalnum() else "_" for c in s.split(" (")[0]).strip("_").lower()
 
 
-def render(label, path, rgb):
+def render(label, path, rgb, out=None, azimuth=30, elevation=-32):
     mesh = trimesh.load(path)
     if mesh.extents.max() > 2:          # mm -> m
         mesh.apply_scale(0.001)
@@ -47,7 +57,7 @@ def render(label, path, rgb):
 </worldbody></mujoco>"""
     m = mujoco.MjModel.from_xml_string(xml); d = mujoco.MjData(m); mujoco.mj_forward(m, d)
     r = mujoco.Renderer(m, H, W)
-    cam = mujoco.MjvCamera(); cam.lookat[:] = c; cam.distance = 2.3 * size; cam.azimuth = 30; cam.elevation = -32
+    cam = mujoco.MjvCamera(); cam.lookat[:] = c; cam.distance = 2.3 * size; cam.azimuth = azimuth; cam.elevation = elevation
     r.update_scene(d, camera=cam)
     img = Image.fromarray(r.render())
     dr = ImageDraw.Draw(img)
@@ -58,14 +68,39 @@ def render(label, path, rgb):
     dr.text((16, 14), label, fill=(11, 11, 11), font=font)
     dr.text((16, H - 34), f"{mesh.extents[0]*1000:.0f} x {mesh.extents[1]*1000:.0f} x {mesh.extents[2]*1000:.0f} mm",
             fill=(82, 81, 78), font=font)
-    out = OUT / f"render_{slug(label)}.png"; img.save(out)
+    out = out or OUT / f"render_{slug(label)}.png"; img.save(out)
     r.close()
     return out
 
 
+def render_star():
+    """designs/star_r3.png: the three star-cup winners at the same scale and viewpoint, the current one in colour."""
+    sys.path.insert(0, str(ROOT))
+    import jax.numpy as jp
+    from catch import star_cup
+    panels = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for k, (label, code, stl, rgb) in enumerate(STAR):
+            meta = json.loads((ROOT / code).read_text())
+            if stl is None:
+                stl = Path(tmp) / f"star_{k}.stl"; star_cup.mesh(jp.asarray(meta["u"], jp.float32))[1].export(stl)
+            panels.append(render(f"{label}, {meta['mass_g']:.0f} g", str(ROOT / stl), rgb, Path(tmp) / f"panel_{k}.png",
+                                 azimuth=-20, elevation=-40))           # shows the swept rim and the wall lobes
+        sheet = Image.new("RGB", (len(panels) * W, H), (252, 252, 251))
+        for k, p in enumerate(panels):
+            sheet.paste(Image.open(p), (k * W, 0))
+    sheet.save(OUT / "star_r3.png")
+    for f in STAR_FIGURES:
+        shutil.copyfile(ROOT / "design/star/figures" / f, OUT / f)
+    print("rendered star_r3.png, copied", STAR_FIGURES)
+
+
 if __name__ == "__main__":
+    args = sys.argv[1:]
+    if args == ["star"]:
+        render_star(); sys.exit()
     items = list(DESIGNS)
-    for a in sys.argv[1:]:
+    for a in args:
         name, p = a.split("=", 1); items.append((name, p, (0.84, 0.32, 0.51)))
     outs = [render(l, str(ROOT / p) if not Path(p).is_absolute() else p, c) for l, p, c in items]
     cols = 3; rows = (len(outs) + cols - 1) // cols
@@ -74,3 +109,4 @@ if __name__ == "__main__":
         sheet.paste(Image.open(o), ((i % cols) * W, (i // cols) * H))
     sheet.save(OUT / "all_designs.png")
     print("rendered", [o.name for o in outs])
+    render_star()

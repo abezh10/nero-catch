@@ -1,15 +1,21 @@
 """Gallery videos (MuJoCo offscreen via EGL with software llvmpipe, JAX on CPU).
     python docs/gallery/_build/videos.py contact      # v3 roof: soft vs realistic ball contact, side by side, slow motion
-    python docs/gallery/_build/videos.py reel         # best webcam policy on v2t, realistic contact: highlight reel
+    python docs/gallery/_build/videos.py reel         # 2026-11 webcam policy on v2t, realistic contact: highlight reel
+    python docs/gallery/_build/videos.py star_gif     # round-3 star cup + star_spec3_s: one catch, real time + slow motion (GIF)
+    python docs/gallery/_build/videos.py star_reel    # same system: first throws of a fixed seed, caught or not (mp4 + poster)
 """
+import json
 import os
+import subprocess
 os.environ.setdefault("JAX_PLATFORMS", "cpu")
 os.environ.setdefault("MUJOCO_GL", "egl")
 os.environ["GALLIUM_DRIVER"] = "llvmpipe"; os.environ["LIBGL_ALWAYS_SOFTWARE"] = "1"  # d3d12 (Intel iGPU) crashed Windows on the old laptop
 import sys
 from pathlib import Path
 
+import imageio.v2 as iio2
 import imageio.v3 as iio
+import imageio_ffmpeg
 import mujoco
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -159,9 +165,139 @@ def policy_reel(n_catches=5, max_tries=60, seed=11):
     print(f"wrote webcam_policy_reel.mp4: {len(caught_eps)} catches from {tries} throws, {len(frames)} frames")
 
 
+STAR_RUN, STAR_DESIGN = "star_spec3_s", "design/star/designs/r3_best.json"   # current best system (README)
+STAR_RATE = "86.3% of 2048 test throws"                                          # runs/eval/final_headtohead.out
+
+
+def star_episodes(n, seed, only_caught=False):
+    """Roll out the best policy on the r3 cup (same env settings as scripts/eval/ceiling_tests.py).
+    Returns (render model, ball qpos address, episodes); an episode is (qpos per 10 ms step, caught, impact step), for
+    the first n throws of the seed, or the first n catches with only_caught."""
+    import jax
+    import jax.numpy as jp
+    from catch.cam_env import CatchCamMJX
+    from star_reel import STEPS, render_model
+    from watch_policy import load_policy
+    env = CatchCamMJX("star", difficulty="full", n_cams=2, incup_latch=True, arm="fit", obs="v2", contact="stiff",
+                      tracker="magnus", spin_model="magnus", fps=60.0)
+    pol = load_policy(ROOT / "runs/rl" / STAR_RUN / "params_best.pkl", env.observation_size, env.action_size)
+    u = jp.asarray(json.loads((ROOT / STAR_DESIGN).read_text())["u"], jp.float32)
+    reset, step = jax.jit(env.reset), jax.jit(env.step)
+    key, eps, tries = jax.random.PRNGKey(seed), [], 0
+    while len(eps) < n:
+        key, kr = jax.random.split(key); tries += 1
+        st = reset(kr, star_u=u); qs, caught, impact, dist = [np.asarray(st.pipeline_state.qpos)], False, None, [9.0]
+        for t in range(STEPS):
+            key, ka = jax.random.split(key)
+            act, _ = pol(st.obs[None], ka); st = step(st, act[0]); ps = st.pipeline_state
+            qs.append(np.asarray(ps.qpos)); caught |= bool(st.metrics["caught"] > 0)
+            dist.append(float(jp.linalg.norm(ps.qpos[env.adr:env.adr + 3] - ps.site_xpos[env.site])))
+            if impact is None and dist[-1] < 0.08:
+                impact = t + 1
+            if bool(st.done > 0.5) or (caught and t > (impact or 0) + 60):
+                break
+        print(f"star throw {tries}: {'CAUGHT' if caught else 'missed'}", flush=True)
+        if caught or not only_caught:                 # a ball that never reaches the cup: slow motion at its closest pass
+            eps.append((np.array(qs), caught, impact if impact is not None else int(np.argmin(dist))))
+    m, _ = render_model(np.asarray(u), "gallery_r3")
+    cup = m.body("cup").id
+    for i in range(m.ngeom):                                    # see-through cup so the ball shows once it is inside
+        if m.geom_bodyid[i] == cup and m.geom(i).name.startswith("cup_col"):
+            m.geom_rgba[i, 3] = 0.35
+    return m, env.adr, eps
+
+
+def star_view(r, m, d, q_trail, cam, adr, trail=True):
+    """One rendered view of the last state in q_trail, with the thrower and (optionally) the ball's trail."""
+    from watch_throws import draw_extras
+    d.qpos[:] = q_trail[-1]; mujoco.mj_forward(m, d)
+    opt = mujoco.MjvOption(); opt.geomgroup[:] = [1, 1, 1, 0, 0, 0]          # cup drawn as its collision tiles
+    r.update_scene(d, camera=cam, scene_option=opt)
+    r.scene.flags[mujoco.mjtRndFlag.mjRND_SHADOW] = 0; r.scene.flags[mujoco.mjtRndFlag.mjRND_REFLECTION] = 0
+    view = type("View", (), {"th": {"p0": q_trail[0][adr:adr + 3]},
+                             "trail": [q[adr:adr + 3] for q in q_trail[::3]] if trail else []})()
+    draw_extras(r.scene, view)
+    return Image.fromarray(r.render())
+
+
+def star_cams(m, d, q_impact, aspect):
+    """Wide side view of the whole throw (thrower right, arm left) and a close-up on the cup at impact, from the side
+    so the ball (arriving steeply from above) comes into view before it drops in."""
+    d.qpos[:] = q_impact; mujoco.mj_forward(m, d); cup = d.site("cup_center").xpos.copy()
+    wide = mujoco.MjvCamera(); wide.lookat[:] = [2.3, 0, 1.05]; wide.distance = 6.6 / aspect   # x from about -0.4 to 5 m
+    wide.azimuth = 90; wide.elevation = -5
+    close = mujoco.MjvCamera(); close.lookat[:] = cup + [0, 0, 0.18]; close.distance = 1.1; close.azimuth = 100
+    close.elevation = -20
+    return wide, close
+
+
+def write_gif(frames, path, fps):
+    """GIF through ffmpeg (bundled with imageio-ffmpeg): one palette for the clip, only changed pixels redrawn."""
+    h, w = frames[0].shape[:2]
+    vf = ("split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];"
+          "[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle")
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                    "-s", f"{w}x{h}", "-r", str(fps), "-i", "-", "-vf", vf, "-loop", "0", str(path)],
+                   input=np.stack(frames).tobytes(), check=True)
+
+
+def star_gif(seed=5, w=640, h=400, fps=25):
+    """media/star_r3_catch.gif for the README (GitHub shows GIFs inline, not mp4): the first catch of the seed,
+    real time in the wide view, then the impact replayed at 1/4 speed in the close-up."""
+    m, adr, eps = star_episodes(1, seed, only_caught=True)
+    qs, _, imp = eps[0]
+    d = mujoco.MjData(m); r = mujoco.Renderer(m, h, w, max_geom=4000); wide, close = star_cams(m, d, qs[imp], w / h)
+    plan = [(i, wide, "real time") for i in range(0, min(len(qs), imp + 40), 100 // fps)] + \
+           [(i, close, "replay at 1/4 speed") for i in range(max(0, imp - 15), min(len(qs), imp + 35))]
+    frames = [np.asarray(caption(star_view(r, m, d, qs[:i + 1], cam, adr, cam is wide),
+                                 "Simulated catch: round-3 star cup + webcam policy",
+                                 f"{mode}  |  catches {STAR_RATE}")) for i, cam, mode in plan]
+    frames += [frames[-1]] * fps                                              # 1 s pause before the loop restarts
+    r.close()
+    write_gif(frames, OUT / "star_r3_catch.gif", fps)
+    print(f"wrote star_r3_catch.gif: {len(frames)} frames, {(OUT / 'star_r3_catch.gif').stat().st_size / 1e6:.2f} MB")
+
+
+def star_reel_video(n=6, seed=5, w=560, h=416):
+    """media/star_r3_reel.mp4 + .jpg poster: the first n throws of a fixed seed, caught or not (an honest sample),
+    each in real time and then the impact at 1/4 speed. Left: wide view; right: close-up on the cup."""
+    m, adr, eps = star_episodes(n, seed)
+    d = mujoco.MjData(m); r = mujoco.Renderer(m, h, w, max_geom=4000)
+    out = OUT / "star_r3_reel.mp4"; poster = None
+    with iio2.get_writer(out, fps=50, codec="libx264", quality=6, macro_block_size=16) as writer:
+        for k, (qs, caught, imp) in enumerate(eps):
+            wide, close = star_cams(m, d, qs[imp], w / h)
+            plan = [(i, "real time", 1) for i in range(0, len(qs), 2)] + \
+                   [(i, "replay at 1/4 speed", 2) for i in range(max(0, imp - 15), min(len(qs), imp + 45))]
+            for i, mode, repeat in plan:
+                row = Image.new("RGB", (2 * w + 16, h + BAR + 8), (252, 252, 251))
+                row.paste(star_view(r, m, d, qs[:i + 1], wide, adr), (0, BAR))
+                row.paste(star_view(r, m, d, qs[:i + 1], close, adr, trail=False), (w + 16, BAR))
+                dr = ImageDraw.Draw(row)
+                dr.text((12, 6), f"Round-3 star cup + webcam policy (simulated): throw {k + 1} of {n}, "
+                        f"{'caught' if caught else 'missed'}", fill=(11, 11, 11), font=FONT)
+                dr.text((12, 31), f"the first {n} throws of a fixed seed, not picked  |  this policy catches {STAR_RATE}"
+                        f"  |  {mode}", fill=(82, 81, 78), font=FONT_S)
+                frame = np.asarray(row)
+                for _ in range(repeat):
+                    writer.append_data(frame)
+                if poster is None and caught and mode != "real time" and i == imp + 5:
+                    poster = frame
+            for _ in range(25):                                               # half a second between throws
+                writer.append_data(frame)
+    r.close()
+    Image.fromarray(poster if poster is not None else frame).save(OUT / "star_r3_reel.jpg", quality=88)
+    print(f"wrote star_r3_reel.mp4 ({out.stat().st_size / 1e6:.2f} MB): "
+          f"{sum(c for _, c, _ in eps)} of {n} caught")
+
+
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["contact", "reel"]
+    what = sys.argv[1:] or ["contact", "reel", "star_gif", "star_reel"]
     if "contact" in what:
         contact_video()
     if "reel" in what:
         policy_reel()
+    if "star_gif" in what:
+        star_gif()
+    if "star_reel" in what:
+        star_reel_video()
