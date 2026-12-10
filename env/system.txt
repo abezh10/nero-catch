@@ -1,10 +1,17 @@
-Reference machine for this project (2026-11)
+Machine that produced every result so far (2026-11)
   Host:    Windows 11 Pro, everything runs in WSL2 (Ubuntu 24.04.5 LTS, kernel 6.18 microsoft-standard-WSL2)
   GPU:     NVIDIA RTX 2080 Super (8 GB) as an eGPU, Windows NVIDIA driver only (no driver inside WSL)
   CPU/RAM: 14 logical cores, 32 GB (WSL sees 16 GB)
   Python:  3.12.3
   Key packages (catch venv): jax 0.12.1 (CUDA), mujoco 4.0.1 (+ mjx), brax 0.14.2
 Venvs:
-  ~/venvs/catch  -> env/requirements-catch-frozen.txt  (training, sim, rendering, design optimisation)
-  ~/venvs/cad    -> env/requirements-cad-frozen.txt    (CadQuery: STEP/STL export of catcher designs)
+  .venv/      -> requirements.txt                   (training, sim, rendering, design optimisation)
+  .venv-cad/  -> env/requirements-cad.txt           (CadQuery: STEP/STL export of catcher designs)
+  Both live in the repo and are made by env/setup.sh (until 2026-12-10 they were ~/venvs/catch and ~/venvs/cad).
 Rendering in WSL: MUJOCO_GL=egl GALLIUM_DRIVER=llvmpipe (software). Do NOT use GALLIUM_DRIVER=d3d12 (Intel iGPU driver crashed Windows).
+
+Current machine (from 2026-12-10)
+  Host:    Windows laptop, WSL2 distro Ubuntu-24.04, repo at ~/projects/nero-catch (inside WSL, not on C:)
+  GPU:     NVIDIA RTX 5070 Ti Laptop (12 GB, Blackwell), Windows driver 596.13; Windows itself uses ~2.5 GB of it
+  CPU/RAM: 32 logical cores, 15 GB (WSL sees 7 GB + 2 GB swap; no .wslconfig)
+  Same Python and packages (.venv from requirements.txt). No Windows Python installed yet (needed for real/ and sysid/).
