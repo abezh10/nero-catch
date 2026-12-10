@@ -353,7 +353,6 @@ runs/rl/queue_BDC.log runs/pipelines/queue_v3_vs_v2t.log
 runs/rl/queue_BDC_s.log runs/pipelines/queue_v3_vs_v2t_s.log
 runs/rl/star_student_s_v1bad.log runs/rl/star_student_s_v1bad/train.log
 runs/rl/star_student_s_v2.log runs/rl/star_student_s_v2/train.log
-runs/star_search/r4_best.json design/star/designs/r4_best.json
 runs/tracker_bench.json runs/eval/tracker_bench.json
 tools/hooded_catcher.py design/legacy/hooded_catcher.py
 
