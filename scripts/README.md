@@ -12,6 +12,7 @@ each one puts every `scripts/<group>/` folder on its path.
 | `viz/` | Watch and record | `watch_policy.py` (live, also the shared policy loader), `watch_grid.py`, `camera_view.py` (webcam view), `star_reel.py`, `best_reel.py`, `watch_throws.py`, `view.py`, `rl_watch.py` (old SB3 runs) |
 | `checks/` | Smoke tests and benchmarks of the environments and MJX | `env_smoke.py`, `mjx_check.py`, `mjx_env_smoke.py`, `mjx_bench.py`, `mjx_profile.py`, `mjx_batch.py`, `mjx_variants.py`, `mjx_pershape_check.py`, `shape_env_check.py`, `star_env_check.py`, `grid_profile.py`, `render_bench.py`, `wsl_check.sh` |
 | `train/` | Training extras beyond `catch/train_mjx.py` | `distill.py` (teacher-student DAgger) |
+| `sync/` | Mirror the project to Hugging Face | `hf_sync.py` (upload everything git leaves out; `--move` replays a reorganisation on the Hub) |
 
 Training itself is `python -m catch.train_mjx ...`; the exact command for every run is in `launch/train/<run>.sh`
 (the few exceptions are listed at the end of [`runs/rl/README.md`](../runs/rl/README.md)).
