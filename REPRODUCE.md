@@ -18,7 +18,7 @@ hf download abzhong/nero-catch --local-dir nero-catch
 That copy has no git history. To work with git, clone and then lay the Hugging Face-only files over the clone:
 ```bash
 git clone https://github.com/abezh10/nero-catch && cd nero-catch
-hf download abzhong/nero-catch --local-dir . --include "third_party/*" "runs/rl/star_spec3_s/*"   # add what you need
+hf download abzhong/nero-catch --local-dir . --include "third_party/*" --include "runs/rl/star_spec3_s/*"   # add what you need
 ```
 The AgileX URDF alone also comes from `git clone https://github.com/agilexrobotics/agx_arm_urdf third_party/agx_arm_urdf`.
 
