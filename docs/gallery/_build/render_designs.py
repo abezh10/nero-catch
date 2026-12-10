@@ -1,7 +1,8 @@
 """Render every catcher design STL (MuJoCo offscreen, EGL) to docs/gallery/designs/render_<name>.png + a contact sheet,
-then the star-cup winners (rounds 1-3) side by side to designs/star_r3.png, and copy the star section figures.
+then the star-cup winners (rounds 1-3) side by side (designs/star_r3.png, + a copy of the star section figures) and the
+main cups in the order they were made, at one scale (designs/cup_lineage.png).
     MUJOCO_GL=egl python docs/gallery/_build/render_designs.py [extra_name=path.stl ...]
-    MUJOCO_GL=egl python docs/gallery/_build/render_designs.py star      # only the star-cup figures
+    MUJOCO_GL=egl python docs/gallery/_build/render_designs.py star lineage     # only these figures
 """
 import json
 import os
@@ -36,13 +37,18 @@ STAR = [("Round 1 winner", "design/star/designs/r1_best.json", None, (0.62, 0.64
         ("Round 3 winner (current)", "design/star/designs/r3_best.json", "design/star/stl/star_r3_best_mm.stl",
          (0.11, 0.69, 0.48))]
 STAR_FIGURES = ["star_r123.png"]                 # from design/star/figures/: sections of the three winners
+LINEAGE = [("v1 (by hand)", "design/manual/Nero_Catcher_Cup.stl", (0.55, 0.60, 0.68)),
+           ("v2t (by hand)", "design/manual/catcher_v2.stl", (0.16, 0.47, 0.84)),
+           ("v3 (by hand, printed)", "design/manual/catcher_v3.stl", (0.92, 0.41, 0.20)),
+           ("e2 (parametric search)", "design/legacy/stl/catcher_rigidE2_2_mm_merged.stl", (0.38, 0.31, 0.84)),
+           ("star r3 (current)", "design/star/stl/star_r3_best_mm.stl", (0.11, 0.69, 0.48))]
 
 
 def slug(s):
     return "".join(c if c.isalnum() else "_" for c in s.split(" (")[0]).strip("_").lower()
 
 
-def render(label, path, rgb, out=None, azimuth=30, elevation=-32):
+def render(label, path, rgb, out=None, azimuth=30, elevation=-32, scale_to=None, font_size=22):
     mesh = trimesh.load(path)
     if mesh.extents.max() > 2:          # mm -> m
         mesh.apply_scale(0.001)
@@ -57,16 +63,16 @@ def render(label, path, rgb, out=None, azimuth=30, elevation=-32):
 </worldbody></mujoco>"""
     m = mujoco.MjModel.from_xml_string(xml); d = mujoco.MjData(m); mujoco.mj_forward(m, d)
     r = mujoco.Renderer(m, H, W)
-    cam = mujoco.MjvCamera(); cam.lookat[:] = c; cam.distance = 2.3 * size; cam.azimuth = azimuth; cam.elevation = elevation
+    cam = mujoco.MjvCamera(); cam.lookat[:] = c; cam.distance = 2.3 * (scale_to or size); cam.azimuth = azimuth; cam.elevation = elevation
     r.update_scene(d, camera=cam)
     img = Image.fromarray(r.render())
     dr = ImageDraw.Draw(img)
     try:
-        font = ImageFont.truetype("DejaVuSans.ttf", 22)
+        font = ImageFont.truetype("DejaVuSans.ttf", font_size)
     except OSError:
         font = ImageFont.load_default()
     dr.text((16, 14), label, fill=(11, 11, 11), font=font)
-    dr.text((16, H - 34), f"{mesh.extents[0]*1000:.0f} x {mesh.extents[1]*1000:.0f} x {mesh.extents[2]*1000:.0f} mm",
+    dr.text((16, H - 12 - font_size), f"{mesh.extents[0]*1000:.0f} x {mesh.extents[1]*1000:.0f} x {mesh.extents[2]*1000:.0f} mm",
             fill=(82, 81, 78), font=font)
     out = out or OUT / f"render_{slug(label)}.png"; img.save(out)
     r.close()
@@ -95,10 +101,27 @@ def render_star():
     print("rendered star_r3.png, copied", STAR_FIGURES)
 
 
+def render_lineage():
+    """designs/cup_lineage.png: the main cups in the order they were made, same scale and viewpoint, large labels."""
+    extents = [float(trimesh.load(ROOT / p).extents.max()) for _, p, _ in LINEAGE]
+    size = max(e * (0.001 if e > 2 else 1) for e in extents)     # mm -> m, as in render()
+    with tempfile.TemporaryDirectory() as tmp:
+        panels = [render(label, str(ROOT / p), rgb, Path(tmp) / f"lineage_{k}.png", azimuth=-20, elevation=-35,
+                         scale_to=0.8 * size, font_size=34) for k, (label, p, rgb) in enumerate(LINEAGE)]
+        sheet = Image.new("RGB", (len(panels) * W, H), (252, 252, 251))
+        for k, p in enumerate(panels):
+            sheet.paste(Image.open(p), (k * W, 0))
+    sheet.save(OUT / "cup_lineage.png")
+    print("rendered cup_lineage.png")
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if args == ["star"]:
-        render_star(); sys.exit()
+    only = {"star": render_star, "lineage": render_lineage}
+    if args and all(a in only for a in args):
+        for a in args:
+            only[a]()
+        sys.exit()
     items = list(DESIGNS)
     for a in args:
         name, p = a.split("=", 1); items.append((name, p, (0.84, 0.32, 0.51)))
@@ -109,4 +132,4 @@ if __name__ == "__main__":
         sheet.paste(Image.open(o), ((i % cols) * W, (i // cols) * H))
     sheet.save(OUT / "all_designs.png")
     print("rendered", [o.name for o in outs])
-    render_star()
+    render_star(); render_lineage()

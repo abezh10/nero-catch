@@ -336,6 +336,30 @@ def chart_camera_spacing():
     fig.tight_layout(); fig.savefig(OUT / "camera_spacing.png", dpi=110); plt.close(fig)
 
 
+def chart_diagnosis():
+    """runs/rl/e2_stereo_ft_s/diagnose.out: the 43% webcam policy (cup e2, 30 fps) with one realism factor changed."""
+    rows = dict((k, float(v)) for k, v in re.findall(r"^\s+(\w+)\s+caught\s+([\d.]+)%",
+                                                     (ROOT / "runs/rl/e2_stereo_ft_s/diagnose.out").read_text(), re.M))
+    names = [("cam1", "one webcam instead of two"), ("fps60", "60 fps instead of 30"),
+             ("arm_nominal", "arm exactly as measured"), ("calib_perfect", "perfect camera calibration"),
+             ("noise0", "perfect ball detector"), ("lat20", "latency fixed at 20 ms"),
+             ("spin0", "no spin on the ball"), ("ideal", "ideal sensing, nominal arm")]
+    vals = [rows[k] for k, _ in names]
+    fig, ax = plt.subplots(figsize=(9, 4.4)); y = np.arange(len(names))
+    ax.barh(y, vals, 0.62, color=[S[1] if k == "spin0" else S[0] for k, _ in names], zorder=3)
+    for yi, v in zip(y, vals):
+        ax.text(v + 1, yi, f"{v:.1f}%", va="center", fontsize=10, color=INK)
+    ax.axvline(rows["base"], color=INK2, lw=1.2, zorder=4)
+    ax.text(rows["base"] + 0.8, len(names) - 0.45, f"as trained: {rows['base']:.1f}%", color=INK2, fontsize=9.5)
+    ax.set_yticks(y, [n for _, n in names]); ax.set_xlim(0, 105); ax.set_ylim(-0.6, len(names) - 0.1)
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.0f}%"))
+    ax.grid(axis="y", visible=False); ax.set_xlabel("catch rate, everything else as trained (full realism)")
+    ax.set_title("The 43% webcam policy: one factor changed at a time")
+    fig.text(0.01, 0.005, "Cup e2, 30 fps webcams, realistic contact. Same policy and the same 2048 throws in every row.",
+             color=INK2, fontsize=8.5)
+    fig.tight_layout(); fig.savefig(OUT / "diagnosis.png", dpi=110); plt.close(fig)
+
+
 if __name__ == "__main__":
     chart_webcam_progress(); chart_v3_vs_v2t()
     grouped_bars("difficulty_sweep.png", "Best webcam policy across realism levels (512 throws each)",
@@ -347,7 +371,7 @@ if __name__ == "__main__":
                  [("soft contact (ball sinks 40 mm)", [23.0, 12.1], S[1]), ("realistic contact (11 mm)", [19.1, 0.0], S[0])],
                  "catch rate, full realism", "256 throws each. v3's catches all came from the ball passing through its roof.", ymax=30)
     chart_designs_static(); chart_hood_opt(); chart_e2()
-    chart_star_training(); chart_generations(); chart_sense_sweep(); chart_camera_spacing()
+    chart_star_training(); chart_generations(); chart_sense_sweep(); chart_camera_spacing(); chart_diagnosis()
     try:
         chart_sysid()
     except Exception as e:  # noqa: BLE001

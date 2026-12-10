@@ -22,44 +22,43 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink);
-  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-main { max-width: 1180px; margin: 0 auto; padding: 32px 16px 80px; }
-header h1 { font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.01em; }
-header p { color: var(--ink2); margin: 0; max-width: 760px; }
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 32px 16px 80px; }
+header h1 { font-size: 2rem; margin: 0 0 8px; letter-spacing: -0.01em; }
+p { max-width: 760px; }
 nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 8px; }
 nav a { color: var(--ink); text-decoration: none; background: var(--chip); padding: 4px 12px;
   border-radius: 999px; font-size: 0.9rem; }
 nav a:hover { background: var(--line); }
-h2 { font-size: 1.35rem; margin: 56px 0 4px; padding-top: 8px; border-top: 1px solid var(--line); }
-h2 + .lede { color: var(--ink2); margin: 0 0 20px; max-width: 820px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 28px; }
+h2 { font-size: 1.4rem; margin: 56px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.15rem; margin: 40px 0 6px; }
+code { font-size: 0.88em; }
+.src { color: var(--ink2); font-size: 0.85rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 24px 0 8px; }
 .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
 .tile .v { font-size: 2rem; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .tile .k { font-weight: 600; margin-top: 2px; }
 .tile .s { color: var(--ink2); font-size: 0.85rem; margin-top: 4px; }
-.grid { display: grid; gap: 16px; }
-.g2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
-.g3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
-figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+figure { margin: 20px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 figure img, figure video { display: block; width: 100%; height: auto; background: #fcfcfb; }
+figure.narrow { max-width: 760px; }
 figcaption { padding: 10px 14px 12px; font-size: 0.9rem; color: var(--ink2); }
-figcaption b { color: var(--ink); font-weight: 600; display: block; margin-bottom: 2px; }
-.wide { grid-column: 1 / -1; }
-.tag { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 1px 7px; border-radius: 4px;
-  margin-left: 6px; vertical-align: 1px; background: var(--chip); color: var(--ink2); }
-.tag.soft { color: var(--warn); }
-.tag.real { color: var(--good); }
-.note { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--warn);
-  border-radius: 8px; padding: 10px 14px; color: var(--ink2); font-size: 0.92rem; margin: 18px 0; max-width: 900px; }
-table { border-collapse: collapse; width: 100%; font-size: 0.92rem; background: var(--surface);
-  border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); }
-th { color: var(--ink2); font-weight: 600; font-size: 0.82rem; }
-td.n { font-variant-numeric: tabular-nums; text-align: right; }
-th.n { text-align: right; }
-.bar { display: inline-block; height: 8px; border-radius: 2px; background: var(--good); vertical-align: middle; margin-right: 8px; }
-.tablewrap { overflow-x: auto; }
-footer { color: var(--ink2); font-size: 0.85rem; margin-top: 60px; }
+figcaption b { color: var(--ink); font-weight: 600; }
+.diagram { margin: 20px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px; overflow-x: auto; }
+.diagram svg { display: block; width: 100%; min-width: 680px; height: auto; }
+.diagram text { font: 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ink2); }
+.diagram .t { font-size: 15px; font-weight: 650; fill: var(--ink); }
+.diagram .h { font-size: 12px; font-weight: 650; letter-spacing: 0.06em; }
+.diagram .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+.diagram .box.key { stroke: var(--accent); }
+.diagram .box.cup { stroke: var(--good); }
+.diagram .box.note { fill: none; stroke: var(--ink2); stroke-dasharray: 5 4; }
+.diagram .band { fill: var(--chip); }
+.diagram .arrow { fill: none; stroke: var(--ink2); stroke-width: 1.6; marker-end: url(#arrowhead); }
+.diagram marker path { fill: var(--ink2); }
+footer { color: var(--ink2); font-size: 0.85rem; margin-top: 64px; border-top: 1px solid var(--line); padding-top: 16px; }
+footer p { max-width: none; }
 a { color: var(--accent); }
 </style>
 </head>
@@ -68,156 +67,227 @@ a { color: var(--accent); }
 
 <header>
   <h1>Nero Catch</h1>
-  <p>Teaching a 7-DOF AgileX Nero arm to catch a thrown ball, with two webcams for eyes and a 3D-printed catcher for a hand.
-  Policies are trained with PPO in MuJoCo MJX on one RTX 2080 Super. The catcher geometry is optimized in the same simulator.</p>
+  <p>We're teaching a 7-joint AgileX Nero arm to catch an underhand-thrown tennis ball, from 3&ndash;5 m away, in a rigid
+  3D-printed cup. Its only eyes are two ordinary webcams. So far it all lives in simulation: the policy learns with
+  reinforcement learning on one GPU, and the cup's shape is searched in the same simulator with the trained policy in the loop.</p>
+  <p>The current system, a "star" cup from our third round of cup search plus a policy tuned for it, catches <b>86.3%</b>
+  of 2048 simulated throws. Our earlier best caught 68.4% of the same throws.</p>
   <nav>
-    <a href="#videos">Videos</a><a href="#designs">Catcher designs</a><a href="#training">Training</a>
-    <a href="#sim2real">Sim-to-real</a><a href="#designopt">Design optimization</a>
+    <a href="#how">How it works</a><a href="#story">How we got here</a><a href="#benchmark">The benchmark</a>
+    <a href="#tried">Tried after round 3</a><a href="#next">Where it stands</a>
   </nav>
 </header>
 
 <div class="tiles">
-  <div class="tile"><div class="v">67.6%</div><div class="k">Perfect-information policy</div>
-    <div class="s">Catch rate on v2t, full realism, knowing the true ball state. Upper reference. <span class="tag soft">soft contact</span></div></div>
-  <div class="tile"><div class="v">25.0%</div><div class="k">Best webcam policy</div>
-    <div class="s">Two webcams + tracker, measured arm dynamics, 2048 eval throws. <span class="tag soft">soft contact</span></div></div>
-  <div class="tile"><div class="v">43.0%</div><div class="k">Webcam policy, realistic contact</div>
-    <div class="s">On the new rigidE2_2 catcher (e2), 52M fine-tuning steps. Best yet; v2t reached 31.4%. <span class="tag real">realistic</span></div></div>
-  <div class="tile"><div class="v">0.57</div><div class="k">Best buildable catcher</div>
-    <div class="s">Held-out static catch at 1.5 cm aim error for rigidE2_2 (round-2 rigid optimizer), vs 0.52 for rigid_1, 0.29 for v2t and 0.00 for the printed v3. <span class="tag real">realistic</span></div></div>
-  <div class="tile"><div class="v">0.87</div><div class="k">With a foam liner</div>
-    <div class="s">liner30_1 with a soft liner (restitution 0.3 instead of 0.75; thickness not modeled), the best overall. The liner kills the bounce. <span class="tag real">realistic</span></div></div>
+  <div class="tile"><div class="v">86.3%</div><div class="k">Round-3 star cup + its policy</div>
+    <div class="s">2048 simulated throws, webcams with full realism (noise, latency, spin, calibration errors).</div></div>
+  <div class="tile"><div class="v">68.4%</div><div class="k">Our earlier best, same throws</div>
+    <div class="s">Cup e2 with its best policy, same webcams.</div></div>
+  <div class="tile"><div class="v">90.1%</div><div class="k">With better calibration + detection</div>
+    <div class="s">3x smaller calibration and 2x smaller detection errors, on 1024 throws where today's errors give 86.4%.</div></div>
+</div>
+<p class="src">From <code>runs/eval/final_headtohead.out</code> and <code>runs/eval/sense_sweep.out</code>. With 1024&ndash;2048 throws a
+rate is good to about &plusmn;1 point.</p>
+
+<figure><video src="media/star_r3_reel.mp4" poster="media/star_r3_reel.jpg" autoplay controls muted loop playsinline preload="metadata"></video>
+<figcaption><b>The first six throws of a fixed seed, not picked.</b> Four caught, two missed. Each throw plays in real time, then
+again at 1/4 speed as the ball reaches the cup. Left: the whole throw. Right: a close-up, with the cup drawn see-through so
+you can see the ball inside.</figcaption></figure>
+
+<h2 id="how">How it works</h2>
+<p>Every throw runs the loop at the top of this diagram. Every round of cup design runs the loop at the bottom.</p>
+
+<div class="diagram">
+<svg viewBox="0 0 960 545" role="img" aria-labelledby="diagram-title">
+  <title id="diagram-title">System diagram. Control loop: a throw is simulated in MuJoCo MJX; two simulated webcams see the ball;
+  a spin-aware tracker turns pixels into a predicted path; the policy reads it and sends joint speed commands through an arm model
+  fitted to the real arm. Brax PPO trains 4096 copies at once. Co-design loop: a family policy that sees the cup's shape code,
+  a CMA-ES cup search with that policy in the loop, then a specialist policy for the winning cup.</title>
+  <defs><marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+
+  <text class="h" x="15" y="22">EVERY THROW: THE CONTROL LOOP</text>
+  <rect class="box" x="15" y="38" width="210" height="82" rx="8"/>
+  <text class="t" x="29" y="66">Throw</text><text x="29" y="88">3&ndash;5 m, 0.9&ndash;1.4 s in the air</text>
+  <text x="29" y="106">air drag + Magnus spin</text>
+  <rect class="box" x="255" y="38" width="210" height="82" rx="8"/>
+  <text class="t" x="269" y="66">MuJoCo MJX physics</text><text x="269" y="88">arm + cup + ball, on GPU</text>
+  <text x="269" y="106">realistic ball contact</text>
+  <rect class="box" x="495" y="38" width="210" height="82" rx="8"/>
+  <text class="t" x="509" y="66">Two webcams, 60 fps</text><text x="509" y="88">pixels with noise, blur,</text>
+  <text x="509" y="106">dropouts, 50&ndash;130 ms delay</text>
+  <rect class="box key" x="735" y="38" width="210" height="82" rx="8"/>
+  <text class="t" x="749" y="66">Spin-aware tracker</text><text x="749" y="88">Kalman filter with spin</text>
+  <text x="749" y="106">pixels &rarr; predicted path</text>
+  <path class="arrow" d="M225,79 H253"/><path class="arrow" d="M465,79 H493"/><path class="arrow" d="M705,79 H733"/>
+
+  <rect class="box note" x="15" y="176" width="210" height="82" rx="8"/>
+  <text class="t" x="29" y="204">Varied every throw</text><text x="29" y="226">ball, drag, spin, cup mass,</text>
+  <text x="29" y="244">servos, delays, sensor noise</text>
+  <rect class="box" x="255" y="176" width="210" height="82" rx="8"/>
+  <text class="t" x="269" y="204">Arm model</text><text x="269" y="226">fitted to the real Nero:</text>
+  <text x="269" y="244">~70 ms lag + stiff servos</text>
+  <rect class="box key" x="735" y="176" width="210" height="82" rx="8"/>
+  <text class="t" x="749" y="204">Policy</text><text x="749" y="226">small neural net, 70 inputs,</text>
+  <text x="749" y="244">runs at 100 Hz</text>
+  <path class="arrow" d="M840,120 V174"/><text x="830" y="152" text-anchor="end">ball estimate + predicted path</text>
+  <path class="arrow" d="M735,217 H467"/><text x="600" y="209" text-anchor="middle">7 joint speed commands</text>
+  <text x="600" y="236" text-anchor="middle">(it also reads its own joints)</text>
+  <path class="arrow" d="M360,176 V122"/><text x="370" y="153">motor torques</text>
+
+  <rect class="band" x="15" y="286" width="930" height="58" rx="8"/>
+  <text class="t" x="480" y="310" text-anchor="middle">Training: Brax PPO runs 4096 copies of this loop at once on one GPU</text>
+  <text x="480" y="331" text-anchor="middle">Reward: keep the cup on the predicted path, then keep the ball in it</text>
+
+  <text class="h" x="15" y="384">EVERY ROUND: THE CUP CO-DESIGN LOOP</text>
+  <rect class="box cup" x="15" y="398" width="280" height="82" rx="8"/>
+  <text class="t" x="29" y="426">Family policy</text><text x="29" y="448">trains on many cup shapes and</text>
+  <text x="29" y="466">sees each one's 57-number code</text>
+  <rect class="box cup" x="340" y="398" width="280" height="82" rx="8"/>
+  <text class="t" x="354" y="426">CMA-ES cup search</text><text x="354" y="448">16 cups &times; 192 throws a generation,</text>
+  <text x="354" y="466">scored by the policy's catch rate</text>
+  <rect class="box cup" x="665" y="398" width="280" height="82" rx="8"/>
+  <text class="t" x="679" y="426">Specialist policy</text><text x="679" y="448">fine-tuned on the winning cup</text>
+  <text x="679" y="466">the one we would deploy</text>
+  <path class="arrow" d="M295,439 H338"/><path class="arrow" d="M620,439 H663"/>
+  <path class="arrow" d="M805,480 V510 H155 V482"/>
+  <text x="480" y="532" text-anchor="middle">next round: a new family of cups around the winner</text>
+</svg>
 </div>
 
-<div class="note"><b>About the contact tags.</b> On 2026-11-23 we found that the simulated ball was too soft: a 6.7 m/s ball sank
-about 40 mm into a surface, more than its own radius, so it could tunnel through thin walls. Results tagged
-<span class="tag soft">soft contact</span> come from before the fix. Results tagged <span class="tag real">realistic</span>
-use the corrected contact, about 11 mm of squash with the same bounciness.</div>
+<p>The physics is <a href="https://mujoco.readthedocs.io/en/stable/mjx.html">MuJoCo MJX</a>, the version of MuJoCo that runs on the
+GPU. A throw starts 3&ndash;5 m away, about a meter up, and reaches the arm 0.9&ndash;1.4 s later. The ball has air drag and a bit of
+Magnus spin (the sideways push a spinning ball gets), so it curves a little and never quite follows a parabola.</p>
+<p>The policy never sees the true ball. Two simulated 1080p webcams, 1.2 m apart, report where the ball is in each frame, with
+pixel noise, motion blur, dropouts, the odd false detection, rolling shutter and 50&ndash;130 ms of delay. The tracker also works
+from slightly wrong camera positions and focal lengths, the way a real calibration would be. Its job is to turn those pixels
+into a predicted path. It's a Kalman filter, a running estimate of the ball's position, velocity and spin that each new frame
+corrects.</p>
+<p>The policy is a small neural net (three layers of 256) that runs at 100 Hz. Its 70 inputs are its own joint angles and speeds
+(noisy), where the cup is and which way it faces, the tracker's estimate of the ball, where and when the ball will pass closest
+to the cup and by how much it would miss, how sure the tracker is, and its last two actions. Its 7 outputs are joint speed
+commands. A throw counts as caught when the ball sits in the cup, moving with it, for half a second.</p>
+<p>The commands go through an arm model fitted to the real Nero (system ID: we recorded the real arm's
+<a href="charts/sysid_step_response.png">step responses</a> and fitted a ~70 ms command lag and stiff servos to them). Each throw
+also randomizes the ball, drag, spin, cup mass, servo gains, delays and sensor noise, so the policy can't overfit one exact
+simulator. Training is PPO, a standard reinforcement-learning algorithm, in Brax with 4096 arms running at once on one
+RTX 2080 Super. The current policy's last run was 29.5M steps in 63 minutes.</p>
 
-<h2 id="videos">Videos</h2>
-<p class="lede">Simulated catches, the contact bug, and drop tests. Every video loops; click to play.</p>
-<div class="grid g2">
-  <figure class="wide"><video src="media/webcam_policy_reel.mp4" poster="media/webcam_policy_reel.jpg" controls muted loop playsinline preload="metadata"></video>
-    <figcaption><b>Webcam policy, realistic contact <span class="tag real">realistic</span></b>The arm sees the ball only through two simulated webcams and a tracker,
-    with latency, noise and dropouts. Five catches picked from 30 throws, each in real time and then replayed at 4x slow motion. Left: wide view with the ball's trail. Right: close-up on the catcher.</figcaption></figure>
-  <figure><video src="media/v2t_gpu_best_reel.mp4" controls muted loop playsinline preload="metadata"></video>
-    <figcaption><b>Best policy on catcher v2t <span class="tag soft">soft contact</span></b>Perfect-information policy (67.6% eval). Highlight reel from the simulator.</figcaption></figure>
-  <figure><video src="media/v2t_gpu_best_grid.mp4" controls muted loop playsinline preload="metadata"></video>
-    <figcaption><b>Many throws at once</b>A grid of simultaneous episodes, showing how the policy adapts to different throws.</figcaption></figure>
-  <figure class="wide"><video src="media/contact_bug_v3_roof.mp4" poster="media/contact_bug_v3_roof.jpg" controls muted loop playsinline preload="metadata"></video>
-    <figcaption><b>The contact bug, side by side (8x slow motion)</b>The same throw at catcher v3's roof. With the old soft contact the ball sinks
-    through the wall and ends up "caught". With realistic contact it bounces off. This is why v3's early 13.8% fell to 1.4%.</figcaption></figure>
-  <figure><video src="media/v1_gpu_best_reel.mp4" controls muted loop playsinline preload="metadata"></video>
-    <figcaption><b>Catcher v1 (cup) <span class="tag soft">soft contact</span></b>The first design. Best policy reached 24.2%.</figcaption></figure>
-  <figure><video src="media/throws.mp4" controls muted loop playsinline preload="metadata"></video>
-    <figcaption><b>The throw distribution</b>Sampled throws with drag, spin and release noise. They arrive about 60&deg; below horizontal, which is what makes a roof a bad idea.</figcaption></figure>
-  <figure><video src="media/rl_v1_best.mp4" controls muted loop playsinline preload="metadata"></video>
-    <figcaption><b>Early RL, v1</b>One of the first policies to catch at all.</figcaption></figure>
-  <figure><video src="media/rl_v2_best.mp4" controls muted loop playsinline preload="metadata"></video>
-    <figcaption><b>Early RL, v2</b>First policies on the hooded catcher.</figcaption></figure>
-  <figure><video src="media/catcher_v2_slowmo.mp4" controls muted loop playsinline preload="metadata"></video>
-    <figcaption><b>Catcher v2, slow motion</b>The ball entering the hood and settling.</figcaption></figure>
-  <figure><video src="media/scoop_slowmo.mp4" controls muted loop playsinline preload="metadata"></video>
-    <figcaption><b>Scoop catch, slow motion</b>Moving with the ball to soak up its speed.</figcaption></figure>
-  <figure><video src="media/drop_test.mp4" controls muted loop playsinline preload="metadata"></video>
-    <figcaption><b>Drop test</b>Checking ball bounce and settling in the simulator against the real ball.</figcaption></figure>
-</div>
+<h2 id="story">How we got here</h2>
+<p>Mostly in the wrong places first. These five cups mark the main steps.</p>
+<figure><img src="designs/cup_lineage.png" alt="Five cups at the same scale: v1, v2t, v3, e2 and the round-3 star cup" loading="lazy">
+<figcaption><b>The cups that mattered, same scale.</b> We drew v1, v2t and v3 by hand and printed v3. e2 came out of a parametric
+search, and the round-3 star cup out of the co-design loop.</figcaption></figure>
 
-<h2 id="designs">Catcher designs</h2>
-<p class="lede">Every catcher we have simulated, from the first cup to the optimizer's designs. The colour shows the family:
-grey for the first cup, blue for the v2 hooded line, orange for the printed v3, green for optimizer designs, violet for foam-lined.</p>
-<figure><img src="designs/all_designs.png" alt="Contact sheet of nine catcher designs" loading="lazy">
-  <figcaption><b>All designs, same scale and viewpoint</b>The view looks into each opening from the thrower's side.</figcaption></figure>
+<h3>1. CPU first, then the GPU</h3>
+<p>The first runs used Stable-Baselines3 PPO on 6 CPU environments. After 8.25 hours and about 46M steps each, the best policies
+caught 1.3% (cup v1) and 4.3% (hooded v2) of 300 fresh throws. They got the cup near the ball about a quarter of the time but
+couldn't intercept it. So we moved the env to MJX, which runs thousands of copies on the GPU, and handed the policy the
+predicted ball path with a reward for keeping the cup on it. Given the ball's state directly (delayed and noisy, no cameras yet),
+v1 reached 24.2% and the hooded v2t 67.6% on 2048 throws.</p>
+<figure class="narrow"><video src="media/v2t_gpu_best_reel.mp4" controls muted loop playsinline preload="metadata"></video>
+<figcaption><b>Hooded v2t, policy given the ball's state (67.6%).</b> The first policy that really caught. This was before the
+contact fix in step 3, so the ball was too soft.</figcaption></figure>
 
-<div class="tablewrap" style="margin-top:16px">
-<table>
-  <thead><tr><th>Design</th><th>Notes</th><th class="n">Static catch</th><th style="width:30%"></th></tr></thead>
-  <tbody>
-    <tr><td>v3 (printed)</td><td>Roof blocks 60&deg; arrivals; narrow throat</td><td class="n">0.00</td><td><span class="bar" style="width:0%"></span></td></tr>
-    <tr><td>v2t</td><td>Current training catcher</td><td class="n">0.29</td><td><span class="bar" style="width:29%"></span></td></tr>
-    <tr><td>compact_1</td><td>Optimizer, small footprint</td><td class="n">0.39</td><td><span class="bar" style="width:39%"></span></td></tr>
-    <tr><td>rigid_1</td><td>Optimizer, rigid shell</td><td class="n">0.52</td><td><span class="bar" style="width:52%"></span></td></tr>
-    <tr><td><b>rigidE2_2</b></td><td>Round-2 rigid optimizer (bowl + 8.6 mm lip + visor), single printable solid. Training catcher e2.</td><td class="n"><b>0.57</b></td><td><span class="bar" style="width:57%"></span></td></tr>
-    <tr><td>hoodB_2</td><td>Hooded catcher from your script. Its dome top is a loose piece after the window cut; 0.56 only with that piece floating in place, 0.19 without.</td><td class="n">0.19</td><td><span class="bar" style="width:19%"></span></td></tr>
-    <tr><td>liner30_1</td><td>Optimizer, soft liner (restitution 0.3)</td><td class="n">0.87</td><td><span class="bar" style="width:87%"></span></td></tr>
-  </tbody>
-</table>
-</div>
-<p style="color:var(--ink2);font-size:0.85rem">Static catch = fraction of held-out throws caught with the catcher held still in the ball's path
-(1.5 cm aim error, realistic contact, best 3 of 15 tilt/aim settings). It measures how forgiving the geometry is; the moving policy does better than this.</p>
+<h3>2. Webcams, and the real arm's response</h3>
+<p>Then we took the free ball state away and gave the policy only the webcams and tracker. With one webcam v2t fell to 3.9%. Two
+webcams helped a little (6.9% fine-tuned, 14.1% trained from scratch). The big jump came from measuring the real arm. We fitted
+the simulated servos to its recorded step responses, switched to richer inputs, and trained mostly at full realism. That took
+it to 25.0%.</p>
+<figure><img src="charts/training_webcam_v2t.png" alt="Training curves of webcam policies on v2t, from 3.9% with one webcam to 25.0% with stereo and the measured arm" loading="lazy">
+<figcaption><b>Webcam policies on v2t.</b> Each eval is 2048 throws at full realism. From each run's <code>metrics.csv</code>.</figcaption></figure>
 
-<div class="grid g3" style="margin-top:16px">
-  <figure><img src="designs/render_v1_cup.png" alt="v1 cup render" loading="lazy"><figcaption><b>v1 cup</b>Open cup. Simple, but the ball bounces out.</figcaption></figure>
-  <figure><img src="designs/render_v2___v2t_hooded.png" alt="v2 hooded render" loading="lazy"><figcaption><b>v2 / v2t hooded</b>A hood stops bounce-outs. v2t is the same shape with a tile collision model.</figcaption></figure>
-  <figure><img src="designs/render_v3.png" alt="v3 render" loading="lazy"><figcaption><b>v3, printed (120 g)</b>A taller hood with a roof. It looks safer but blocks steep throws.</figcaption></figure>
-  <figure><img src="designs/render_v2_widened_130.png" alt="v2 widened 130% render" loading="lazy"><figcaption><b>v2 widened 130%</b>Scaling study: a wider mouth.</figcaption></figure>
-  <figure><img src="designs/render_v2_widened_150.png" alt="v2 widened 150% render" loading="lazy"><figcaption><b>v2 widened 150%</b>Wider still. Mass and arm inertia start to cost.</figcaption></figure>
-  <figure><img src="designs/render_rigid_1.png" alt="rigid_1 render" loading="lazy"><figcaption><b>rigid_1 (optimized)</b>Best rigid design so far: 0.52 static catch.</figcaption></figure>
-  <figure><img src="designs/render_rigid_3.png" alt="rigid_3 render" loading="lazy"><figcaption><b>rigid_3 (optimized)</b>Runner-up from the same search.</figcaption></figure>
-  <figure><img src="designs/render_compact_1.png" alt="compact_1 render" loading="lazy"><figcaption><b>compact_1 (optimized)</b>Size-constrained search: 0.39.</figcaption></figure>
-  <figure><img src="designs/render_liner30_1.png" alt="liner30_1 render" loading="lazy"><figcaption><b>liner30_1 (optimized, foam)</b>A foam liner kills the bounce: 0.87.</figcaption></figure>
-  <figure><img src="designs/render_hooded_optimized.png" alt="Optimized hooded catcher render" loading="lazy"><figcaption><b>hoodB_2: your hooded catcher, optimized</b>
-    A wide open bowl, a low hood over the back, and a big window facing the thrower. <b>Not buildable:</b> the window cut leaves the top of the dome as a loose piece, which the simulator had kept floating as a roof. Without it the design catches 0.19, not 0.56. Files kept for reference only.</figcaption></figure>
-</div>
+<h3>3. The contact bug</h3>
+<p>Then a nasty one. On 2026-11-23 we found the simulated ball was far too soft: a 6.7 m/s ball sank about 40 mm into a wall, more
+than its own radius, so it could tunnel through thin walls and still count as caught. With stiff contact (about 11 mm of squash,
+same bounce) the printed v3 dropped from 13.8% to 1.4%. Throws arrive about 60&deg; below horizontal, and v3's roof sits right in
+their way; only the bug had hidden that. The open-mouthed v2t reached 31.4% under realistic contact. Everything after this uses
+the fixed contact (runs ending in <code>_s</code>).</p>
+<figure class="narrow"><video src="media/contact_bug_v3_roof.mp4" poster="media/contact_bug_v3_roof.jpg" controls muted loop playsinline preload="metadata"></video>
+<figcaption><b>The same throw at v3's roof, 8x slow motion.</b> Left: old soft contact, the ball sinks through and ends up "caught".
+Right: realistic contact, it bounces off.</figcaption></figure>
 
-<h2 id="training">Training</h2>
-<p class="lede">PPO in MuJoCo MJX: 4096 parallel arms, domain randomization over arm dynamics, camera latency and noise, and ball properties.
-Each eval is 2048 throws at full realism.</p>
-<div class="grid">
-  <figure><img src="charts/training_e2.png" alt="Training curves on the rigidE2_2 catcher" loading="lazy">
-    <figcaption><b>New rigid catcher: 43% <span class="tag real">realistic</span></b>The best webcam policy, fine-tuned on rigidE2_2, climbs from 24% to 43%
-    in 52M steps, well past v2t's 31.4% after 150M. A privileged critic (the value network also sees the true ball state) has not helped so far.
-    The hood h1c curve trained on a design that turned out not to be buildable.</figcaption></figure>
-  <figure><img src="charts/training_webcam_v2t.png" alt="Training curves for webcam policies on v2t" loading="lazy">
-    <figcaption><b>Webcam policies on v2t <span class="tag soft">soft contact</span></b>Going from one webcam to two, then adding the measured arm response and better inputs, took the catch rate from 4% to 25%.</figcaption></figure>
-  <figure><img src="charts/training_v3_vs_v2t.png" alt="v3 vs v2t fine-tuning curves" loading="lazy">
-    <figcaption><b>Printed v3 vs v2t</b>All runs start from the best v2t webcam policy. After the contact fix v3 collapses to about 1%, even with a privileged critic,
-    while v2t climbs from 24% to 31.4%. The v2t control resumed from a checkpoint after a crash at 10.5M steps.</figcaption></figure>
-  <figure><img src="charts/difficulty_sweep.png" alt="Catch rate vs difficulty" loading="lazy">
-    <figcaption><b>Best webcam policy across realism levels <span class="tag soft">soft contact</span></b>From ideal sensing (d = 0) to full camera latency,
-    noise and dropout (d = 1). The new recipe more than doubles the catch rate at full realism.</figcaption></figure>
-</div>
+<h3>4. Searching for a better cup</h3>
+<p>So the cup mattered far more than we'd thought. We searched shapes with CMA-ES, an evolution strategy that keeps a cloud of
+candidate designs and moves it toward the ones that score best. Each design was scored by holding it still in the ball's path
+(1.5 cm aim error) on throws it hadn't been tuned on. The best printable one, e2 (a wide bowl with a lip and a short visor),
+caught 0.57 of them, against 0.29 for v2t and 0.00 for v3. Two higher scores turned out to be fake: 0.87 needed a foam liner
+(0.32 without it), and a hooded design's 0.56 relied on a loose piece of its lid floating in place (0.19 without it). A webcam
+policy fine-tuned on e2 reached 43.0%.</p>
 
-<h2 id="sim2real">Sim-to-real</h2>
-<p class="lede">A policy is only as good as its simulator. Two fixes made the simulator match reality.</p>
-<div class="grid g2">
-  <figure class="wide"><img src="charts/sysid_step_response.png" alt="System identification step responses" loading="lazy">
-    <figcaption><b>System identification</b>Step responses of the real Nero arm compared with the old guessed simulator and the fitted one.
-    Training against the fitted response ("measured arm") was one of the biggest single gains.</figcaption></figure>
-  <figure><img src="charts/contact_fix.png" alt="Contact fix chart" loading="lazy">
-    <figcaption><b>Ball contact fix</b>The old contact let a fast ball sink about 40 mm. Realistic stiffness gives about 11 mm with the same bounce.</figcaption></figure>
-  <figure><img src="media/contact_bug_v3_roof.jpg" alt="Frame from the contact bug video" loading="lazy">
-    <figcaption><b>Frame from the contact video</b>Left: old soft contact. Right: realistic contact.</figcaption></figure>
-</div>
+<h3>5. Why it missed: spin</h3>
+<p>To find where the misses came from, we took the 43% policy and changed one thing at a time on the same 2048 throws. Perfect
+calibration, a perfect ball detector or a fixed delay each bought 4&ndash;7 points, and 60 fps alone bought nothing. Taking the spin
+off the ball jumped it to 72.4%. On misses, the tracker's predicted impact point was off by about 100 mm 0.2 s before arrival,
+against about 50 mm on catches. Our tracker modeled drag but not spin, so a spinning ball drifted away from its prediction.</p>
+<figure class="narrow"><img src="charts/diagnosis.png" alt="Bar chart: catch rate of the 43% policy with one factor changed at a time; removing spin gives 72.4%" loading="lazy">
+<figcaption><b>The 43% policy, one factor changed at a time.</b> From <code>runs/rl/e2_stereo_ft_s/diagnose.out</code>.</figcaption></figure>
+<p>So we wrote a "magnus" tracker that estimates the spin as part of its state, and moved to 60 fps webcams. On a fixed set of
+2048 recorded throws, just swapping in the new tracker took the same policy from 52.0% to 63.4%, with no retraining. Fine-tuning
+on the new setup got e2 to 68.4%.</p>
 
-<h2 id="designopt">Design optimization</h2>
-<p class="lede">CMA-ES searches over catcher shapes. Each candidate is placed in the ball's path by inverse kinematics and scored on simulated throws
-under realistic contact, minus a penalty for mass above 130 g. The newest search tunes all 21 knobs of the parametric hooded catcher
-(<code>design/legacy/hooded_catcher.py</code>), whose default is the printed v3.</p>
-<div class="grid g2">
-  <figure class="wide"><img src="charts/designs_static.png" alt="Static catch test per design" loading="lazy">
-    <figcaption><b>Static catch test, all designs</b>Held-out throws, catcher held still. The roof costs v3 everything; a foam liner is worth more than any shape change.</figcaption></figure>
-  <figure><img src="charts/hood_optimizer.png" alt="Hooded catcher optimizer progress" loading="lazy">
-    <figcaption><b>Optimizing the hooded catcher</b>Two CMA-ES runs of 35 generations (840 designs), one starting from v3 with the roof removed, one from v3 itself.
-    Starting from v3 won: 0.57 on the training throws (before the loose-lid fix). The top 6 were then re-tested on 60 unseen throws; hoodB_2 (0.56) appeared to beat rigid_1 (0.52), but only thanks to a loose dome lid (0.19 without it, see above).</figcaption></figure>
-  <figure><img src="designs/hood_check.png" alt="Generated collision model vs STL" loading="lazy">
-    <figcaption><b>Validating the generator</b>The collision model generated from the parameters overlaid on the printed v3 STL. Rest point: 65.0 mm generated vs 64.8 mm real.</figcaption></figure>
-  <figure><img src="designs/sections_v2_vs_v3.png" alt="Cross-sections of v2 vs v3" loading="lazy">
-    <figcaption><b>Why v3 is worse</b>Cross-sections: v3's roof and narrow throat against v2's open mouth.</figcaption></figure>
-  <figure><img src="designs/candidates.png" alt="Optimizer candidate designs" loading="lazy">
-    <figcaption><b>Optimizer winners vs v3, in section</b>rigid_1 is a shallow wide dish with an inward lip (red), compact_1 a deep bowl with a short hood,
-    liner30_1 a wide flared bowl meant for a foam lining. None of them has a roof.</figcaption></figure>
-  <figure><img src="designs/ref_designs.png" alt="Reference designs" loading="lazy">
-    <figcaption><b>Reference shapes vs a 60&deg; throw</b>Side and front sections of v3-like, v2-like and a lipped hood, with the 67 mm ball at its rest point.
-    The roof (purple) sits right in the incoming ball's path.</figcaption></figure>
-  <figure><img src="designs/catcher_v2t_collision.png" alt="v2t collision tiles" loading="lazy">
-    <figcaption><b>Collision model: v2t tiles</b>MJX needs convex shapes, so each catcher becomes a few hundred thin boxes.</figcaption></figure>
-  <figure><img src="designs/catcher_v2_views.png" alt="Catcher v2 views" loading="lazy">
-    <figcaption><b>Catcher v2, orthographic views</b></figcaption></figure>
-</div>
+<h3>6. The star cup: shape and policy together</h3>
+<p>With sensing better, the cup was the limit again: with perfect sensing e2 tops out at 78.9% (1024 throws), while an imaginary
+sticky cup that keeps any ball it touches reaches 86.2%. Our first tries kept the policy fixed and tweaked e2. A search that
+replayed recorded arm motions never beat its starting point (63.0%), and every single-parameter change to e2 made it worse. The
+policy and the cup had adapted to each other, so changing one alone only hurts. A free-form deformation search hit the same wall.</p>
+<p>So we searched them together. The star cup's inner wall is a radius at 8 angles and 6 heights, plus a rim height at 8 angles
+and a floor radius: 57 numbers, always one printable solid. It's always built from the same 216 collision tiles, so every GPU
+env can hold a different cup and one policy can learn many. Each round trains a family policy that reads the 57 numbers, runs
+CMA-ES with that policy in the loop (with a small penalty for mass over 100 g and a hard cap at 250 g), and fine-tunes a
+specialist on the winner.</p>
+<p>Round 1 trained on wide random cups (18.8% when we stopped it) and found a 241 g cup scoring 58.1% on held-out throws. Round 2
+trained near that cup and found one at 83.6% (245 g); its specialist reached 85.6%. Round 3 found 87.4% (239 g). With one policy
+on the same 1024 throws, the round-3 cup beats round 2's by 87.6% to 85.2%, and its specialist, <code>star_spec3_s</code>, is
+today's best.</p>
+<figure><img src="designs/star_r3.png" alt="The round-1, round-2 and round-3 star cups at the same scale" loading="lazy">
+<figcaption><b>The three star-cup winners, same scale.</b> Round 3 (green) is the current cup. The lumps on its wall are on purpose
+(see below). Printable STLs are in <code>design/star/stl/</code>.</figcaption></figure>
 
-<footer>Built from <code>docs/gallery/_build/</code>: <code>make_charts.py</code> (charts), <code>render_designs.py</code> (renders),
-<code>videos.py</code> (contact video and policy reel). Last updated 2026-11-23.</footer>
+<h2 id="benchmark">The benchmark</h2>
+<p>The headline test is the round-3 cup with <code>star_spec3_s</code> against e2 with its best policy, on the same 2048 throws
+with the same 60 fps webcams: <b>86.3% vs 68.4%</b>. The arm usually gets there: e2 brings the cup within 8 cm of the ball on
+93.6% of throws, but the ball gets inside on only 73.6%; for the star cup that's 90.9%. The win is mostly the cup. It also seems
+to survive print errors: random noise on the round-2 cup's shape code (our stand-in for print tolerance) cost it 2 points on
+average (83.6% to 81.6%).</p>
+<figure><img src="charts/catch_by_generation.png" alt="Bar chart of catch rate by cup generation, from 1.4% for v3 to 86.3% for the round-3 star cup" loading="lazy">
+<figcaption><b>Each cup with its best webcam policy, realistic contact.</b> The jump at e2 (43.0% to 68.4%, same cup) is the
+spin-aware tracker and 60 fps. The star cups add about 18 points on top.</figcaption></figure>
+
+<h2 id="tried">Tried after round 3, and not better</h2>
+<p><b>More cup tweaks.</b> Internal ribs (round 4) scored 85.6% against 86.6% for round 3 on the same 2048 throws. Smoothing out the
+wall's lumps lost points (85.1%, 79.9%), and so did exaggerating them (84.3%, 83.4%), against 86.7% for the original. The lumps
+are doing something.</p>
+<p><b>Training tricks.</b> A reward for "giving" with the ball like a soft hand changed nothing (85.2%, 84.8%): the arm can only
+move the cup at 0.41 m/s along the path of a 6.4 m/s ball. A privileged critic (a value net that also sees the true ball) dragged
+the specialist from 83.1% to 68.5% in about 6M steps. A policy given the true ball state catches 97.7%, but distilling it into a
+webcam policy either collapsed (83.1% to 24.9%) or slowly declined (best 80.4%).</p>
+<p><b>More or different cameras.</b> A third webcam on e2 did nothing (67.5% vs 67.6%). Spreading the two webcams wider made
+things worse. Retraining with 3x better calibration added nothing over just evaluating with it (88.5% from the first step).</p>
+<figure class="narrow"><img src="charts/camera_spacing.png" alt="Catch rate against webcam spacing, falling from 86.4% at 1.2 m to 72.6% at 3.0 m" loading="lazy">
+<figcaption><b>Webcam spacing: keep 1.2 m.</b> 86.4%, 84.7%, 79.6% and 72.6% at 1.2, 1.8, 2.4 and 3.0 m on 1024 throws. The ball
+stays in frame, but tracking blows up near the cup more often. From <code>runs/eval/baseline_sweep.out</code>.</figcaption></figure>
+
+<h2 id="next">Where it stands</h2>
+<p>Simulation has plateaued at about 86&ndash;87%. What's left there is sensing: 3x smaller calibration errors or 2x smaller
+detection errors each buy about 2.5&ndash;3 points, both together 90.1%, and perfect sensing only half a point more. So careful
+camera calibration is worth more than any further training.</p>
+<figure class="narrow"><img src="charts/sense_sweep.png" alt="Catch rate with smaller calibration and detection errors, from 86.4% today to 90.1% with both improved" loading="lazy">
+<figcaption><b>The round-3 system with better sensing,</b> 1024 throws. From <code>runs/eval/sense_sweep.out</code>.</figcaption></figure>
+<p>Next is the real rig. Print the round-3 cup and drop-test it. Redo system ID with the printed 239 g cup, since the arm model
+was fitted with a 110 g one. Mount the webcams 1.2 m apart, calibrate them and tune the ball detector. Then build the two pieces
+that don't exist yet: an LED test to measure the real camera delay, and the live loop (cameras &rarr; detector &rarr; tracker
+&rarr; policy &rarr; arm, at 100 Hz). Then we find out how much of the 86% survives contact with reality.</p>
+
+<footer>
+<p>All catch rates on this page are from simulation. The numbers come from <code>README.md</code>, <code>design/README.md</code>,
+<code>design/legacy/README.md</code>, <code>runs/rl/README.md</code>, <code>runs/eval/</code> and each run's <code>metrics.csv</code>.</p>
+<p>Rebuild the figures from the repository root: <code>bash docs/gallery/_build/charts.sh</code> (charts),
+<code>bash docs/gallery/_build/designs.sh</code> (cup renders; add <code>star lineage</code> for only the star cups and the cup lineage)
+and <code>bash docs/gallery/_build/videos.sh</code> (videos, on the CPU; add <code>star_gif star_reel</code> for only the star cup).
+Other renders, charts and videos from earlier work stay in <code>charts/</code>, <code>designs/</code> and <code>media/</code>.
+Updated 2026-12-10.</p>
+</footer>
 </main>
 </body>
 </html>
