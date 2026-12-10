@@ -2,6 +2,7 @@
 # Round 4 (ribs) -> search r4 -> specialist -> head-to-head vs round 3 (log: runs/pipelines/chain_r4.log)
 ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)}"   # project root (override with NERO_ROOT)
 cd "$ROOT"; source "$ROOT/.venv/bin/activate"
+unset RUN   # each launcher this calls writes its own run
 export XLA_PYTHON_CLIENT_MEM_FRACTION=${XLA_PYTHON_CLIENT_MEM_FRACTION:-0.6}
 log() { echo "[chain $(date +%H:%M)] $*" >> runs/pipelines/chain_r4.log; }
 log "start"

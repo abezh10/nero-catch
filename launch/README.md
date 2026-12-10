@@ -5,7 +5,7 @@ Shell launchers for long jobs (run inside WSL: `bash launch/...`). Each finds th
 
 | Path | What |
 |---|---|
-| `train/<run>.sh` | One per training run, named after the run: it writes `runs/rl/<run>/` (overwriting it). Current best: `train/star_spec3_s.sh`. Which runs are current, superseded or stopped: [`runs/rl/README.md`](../runs/rl/README.md) |
+| `train/<run>.sh` | One per training run, named after the run; it writes `runs/rl/<run>/`. To train it again without touching the old run: `RUN=<new name> bash launch/train/<run>.sh`. It refuses to overwrite a finished run unless `OVERWRITE=1`. Current best: `train/star_spec3_s.sh`. Which runs are current, superseded or stopped: [`runs/rl/README.md`](../runs/rl/README.md) |
 | `train/v1_ppo.sh`, `train/v2_ppo.sh` | The first CPU runs (Stable-Baselines3, `catch/legacy/train.py`); every other training launcher is GPU (MJX, `catch/train_mjx.py`) |
 | `train/v1_gpu_and_v2t_gpu.sh` | Runs `v2t_gpu.sh` then `v1_gpu.sh`, one after the other |
 | `pipelines/` | Chains and queues of several runs; logs in `runs/pipelines/<pipeline>.log` |
@@ -19,7 +19,8 @@ Pipelines:
 | Pipeline | What |
 |---|---|
 | `chain_r2_distill.sh` | After round 2 (`star_sc2_s`): round-2 cup search, specialist `star_spec_s`, teacher `star_teacher_s`, distillation `star_student_s`, student fine-tune `star_studentft_s` |
-| `chain_r3.sh`, `chain_r4.sh`, `chain_r5.sh` | Round N shape-conditioned policy, cup search, specialist on the winner (r4, r5: plus a head-to-head with r3) |
+| `chain_round.sh N` | **Use this for new rounds.** Round N on the star cup: shape-conditioned policy near a start design (default r3), cup search, specialist on the winner, head-to-head with the current best. Refuses to overwrite anything |
+| `chain_r3.sh`, `chain_r4.sh`, `chain_r5.sh` | The rounds as they were run (r4, r5: plus a head-to-head with r3). Kept for the record; their runs exist, so the launchers they call now stop instead of overwriting them |
 | `queue_v3_vs_v2t.sh` | Printed v3 cup vs the v2t hooded catcher: v3 fine-tune ("B"), v3 + privileged critic ("D"), v2t control ("C"). Soft contact; aborted during B for the contact fix |
 | `queue_v3_vs_v2t_s.sh` | The same three runs with realistic contact (`v3_stereo_ft_s`, `v3_stereo_pc_s`, `v2t_stereo_v2c_s`) |
 

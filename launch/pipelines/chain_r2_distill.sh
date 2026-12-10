@@ -3,6 +3,7 @@
 # one stage after another on the GPU (log: runs/pipelines/chain_r2_distill.log).
 ROOT="${NERO_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)}"   # project root (override with NERO_ROOT)
 cd "$ROOT"; source "$ROOT/.venv/bin/activate"
+unset RUN   # each launcher this calls writes its own run
 export XLA_PYTHON_CLIENT_MEM_FRACTION=${XLA_PYTHON_CLIENT_MEM_FRACTION:-0.6}
 log() { echo "[chain $(date +%H:%M)] $*" >> runs/pipelines/chain_r2_distill.log; }
 until grep -q "^EXIT" runs/rl/star_sc2_s/train.log; do sleep 60; done

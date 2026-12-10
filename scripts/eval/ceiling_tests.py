@@ -10,7 +10,7 @@ Same throws (full realism, 60 fps, Magnus spin) under:
                        IK (position + cup facing the ball within 45 deg, joint limits) at points along the true
                        path; joint time = |dq| / vmax + servo lag; the arm may start moving REACT s after release.
 
-    JAX_PLATFORMS=cpu python scripts/eval/ceiling_tests.py --run e2_60m_s --catcher e2 --n 512
+    JAX_PLATFORMS=cpu python scripts/eval/ceiling_tests.py --n 512     # the current best: star_spec3_s on the r3 cup
 """
 import argparse, json, sys, time
 from pathlib import Path
@@ -103,8 +103,8 @@ class Reach:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--run", default="e2_60m_s"); ap.add_argument("--catcher", default="e2")
-    ap.add_argument("--design", default=None, help="star design json (catcher star)")
+    ap.add_argument("--run", default="star_spec3_s"); ap.add_argument("--catcher", default="star")
+    ap.add_argument("--design", default=None, help="star design json (catcher star; default: the round-3 winner)")
     ap.add_argument("--n", type=int, default=512); ap.add_argument("--react", type=float, default=0.15)
     ap.add_argument("--n_reach", type=int, default=256)
     ap.add_argument("--tag", default=None)
@@ -118,6 +118,8 @@ def main():
     ap.add_argument("--cam_x", type=float, default=None, help="camera x (m, behind the arm); default -1.2")
     ap.add_argument("--aim_x", type=float, default=0.9, help="cameras aim at this point on the throw line")
     a = ap.parse_args()
+    if a.catcher == "star" and a.design is None:
+        a.design = str(ROOT / "design/star/designs/r3_best.json")
     kw = dict(n_cams=a.cams, calib=a.calib, det=a.det, hold_r=a.hold_r, incup_latch=True, arm="fit", obs="v2", contact="stiff", tracker="magnus", spin_model="magnus", fps=60.0)
     if a.cam_y is not None or a.cam_x is not None:   # wider/narrower stereo pair, both aimed at (aim_x, 0) on the throw line
         from catch import cam_env as CE
