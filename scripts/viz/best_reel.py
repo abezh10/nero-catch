@@ -1,7 +1,7 @@
 """Highlight reel: caught throws from a trained policy, each shown in real time and then a slow-motion replay
 of the catch. Left panel = wide side view of the whole toss, right panel = close-up of the catcher.
 
-    python scripts/viz/best_reel.py --run v2t_gpu --params best --n 5 --video runs/v2t_gpu_reel.mp4
+    python scripts/viz/best_reel.py --run v2t_gpu --params best --n 5 --video runs/rl/v2t_gpu/best_reel.mp4
 
 The policy only picks the caught throws for the reel; the top bar says how many throws it took to get them,
 so the reel is a highlight, not a success rate (use watch_grid.py for that).
