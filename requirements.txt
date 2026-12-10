@@ -1,5 +1,5 @@
 # Exact versions of the project environment .venv/ (made by `bash env/setup.sh`): Python 3.12, Linux x86-64 (WSL2).
-# CUDA comes with the nvidia-* and jax-cuda12-* packages. The real-arm and webcam tools in sysid/ and real/ run in
+# CUDA comes with the nvidia-* and jax-cuda12-* packages. The real-arm and webcam tools in rig/arm/ and rig/cameras/ run in
 # Windows Python instead (USB and cameras), see their READMEs.
 absl-py==2.5.1
 aiofiles==25.1.0

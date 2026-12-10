@@ -1,7 +1,7 @@
 """Mirror the whole project (code + every checkpoint, video, third_party URDF, generated file) to Hugging Face.
 
-    python tools/hf_sync.py [--repo abzhong/nero-catch] [--public] [--exclude PATTERN ...]
-    python tools/hf_sync.py --move archive/moved_*.txt [--apply]
+    python scripts/sync/hf_sync.py [--repo abzhong/nero-catch] [--public] [--exclude PATTERN ...]
+    python scripts/sync/hf_sync.py --move archive/moved_*.txt [--apply]
 Token: $HF_TOKEN, else `huggingface-access-token=` in ROOT/.env, else the saved `hf auth login`. Secrets (.env), .git,
 caches and the Python environments (.venv/, .venv-cad/) are never uploaded.
 The Hugging Face README is the project README with a model-card header and a link back to GitHub.
@@ -16,7 +16,7 @@ from pathlib import Path
 
 from huggingface_hub import CommitOperationCopy, CommitOperationDelete, HfApi, RepoFile
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 GITHUB = "https://github.com/abezh10/nero-catch"
 IGNORE = [".env", ".env.*", "**/.env", ".git/*", ".git", "**/.git/*", "**/__pycache__/*", "*.pyc", ".cache/*", "README.md",
           ".gitignore", ".venv/*", ".venv-cad/*"]
@@ -41,7 +41,7 @@ tags: [robotics, reinforcement-learning, mujoco, mjx, brax, ppo, sim-to-real]
 ---
 
 > **Hugging Face mirror (complete copy).** Code and history live on GitHub: [{GITHUB.split('github.com/')[1]}]({GITHUB}).
-> This repo additionally holds every training checkpoint, the AgileX URDF/meshes (`third_party/`), all videos and generated
+> This repo additionally holds every training checkpoint, the AgileX URDF/meshes (`models/third_party/`), all videos and generated
 > design scenes, so the whole project can be rebuilt elsewhere. See [`REPRODUCE.md`](REPRODUCE.md).
 > Download: `hf download {repo} --local-dir nero-catch`
 

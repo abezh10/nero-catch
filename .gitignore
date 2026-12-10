@@ -1,5 +1,5 @@
-# AgileX URDF + meshes: git clone https://github.com/agilexrobotics/agx_arm_urdf third_party/agx_arm_urdf
-third_party/
+# AgileX URDF + meshes: git clone https://github.com/agilexrobotics/agx_arm_urdf models/third_party/agx_arm_urdf
+models/third_party/
 __pycache__/
 # Python environments (made by env/setup.sh)
 .venv/
@@ -9,7 +9,7 @@ __pycache__/
 
 # videos: only the curated gallery copies are committed
 *.mp4
-!gallery/media/*.mp4
+!docs/gallery/media/*.mp4
 
 # runs/ holds outputs only (launchers live in launch/). Commit evaluation, pipeline and cup-search logs, and per training run
 # config + metrics + log + best policy (intermediate checkpoints and videos are on Hugging Face only)
@@ -27,7 +27,7 @@ runs/rl/*/*
 
 # generated / scratch
 design/legacy/gen/
-gallery/_build/*.log
+docs/gallery/_build/*.log
 
 # secrets (Hugging Face token etc.) - never commit or upload
 .env

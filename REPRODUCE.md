@@ -5,7 +5,7 @@ Two copies of this project exist:
 | Where | What it holds |
 |---|---|
 | GitHub `abezh10/nero-catch` | Code, models, catcher STLs, sysid data, design and evaluation logs, gallery, launch scripts, and each training run's config, metrics, log and best policy. |
-| Hugging Face `abzhong/nero-catch` | Everything above **plus** what git leaves out: every training checkpoint (`runs/rl/<run>/params_*.pkl` other than `params_best.pkl`), the AgileX URDF/meshes (`third_party/`), all videos, recorded throws (`runs/catch_records/*.npz`; `python scripts/eval/record_catches.py` remakes the default one) and generated legacy design scenes (`design/legacy/gen/`). This is the complete copy. |
+| Hugging Face `abzhong/nero-catch` | Everything above **plus** what git leaves out: every training checkpoint (`runs/rl/<run>/params_*.pkl` other than `params_best.pkl`), the AgileX URDF/meshes (`models/third_party/`), all videos, recorded throws (`runs/catch_records/*.npz`; `python scripts/eval/record_catches.py` remakes the default one) and generated legacy design scenes (`design/legacy/gen/`). This is the complete copy. |
 
 ## 1. Get the files
 
@@ -18,9 +18,9 @@ hf download abzhong/nero-catch --local-dir nero-catch
 That copy has no git history. To work with git, clone and then lay the Hugging Face-only files over the clone:
 ```bash
 git clone https://github.com/abezh10/nero-catch && cd nero-catch
-hf download abzhong/nero-catch --local-dir . --include "third_party/*" --include "runs/rl/star_spec3_s/*"   # add what you need
+hf download abzhong/nero-catch --local-dir . --include "models/third_party/*" --include "runs/rl/star_spec3_s/*"   # add what you need
 ```
-The AgileX URDF alone also comes from `git clone https://github.com/agilexrobotics/agx_arm_urdf third_party/agx_arm_urdf`.
+The AgileX URDF alone also comes from `git clone https://github.com/agilexrobotics/agx_arm_urdf models/third_party/agx_arm_urdf`.
 
 ## 2. Environment
 
@@ -45,7 +45,7 @@ Rendering in WSL uses software GL: `MUJOCO_GL=egl GALLIUM_DRIVER=llvmpipe`.
 
 | Step | Command | Notes |
 |---|---|---|
-| Build MuJoCo models from URDF + catcher STLs | `python tools/build_model.py v2t` | needs `third_party/`; writes `models/` (already included). With no argument it rebuilds every catcher, including `nero_catcher_v3.xml`, the arm template the design tools copy. The star-cup template is `python design/star/star_build.py --template` |
+| Build MuJoCo models from URDF + catcher STLs | `python models/build_model.py v2t` | needs `models/third_party/`; writes `models/` (already included). With no argument it rebuilds every catcher, including `nero_catcher_v3.xml`, the arm template the design tools copy. The star-cup template is `python design/star/star_build.py --template` |
 | Sanity check: ball drop into catcher | `python scripts/physics/drop_test.py` | |
 | Train the current best policy (GPU) | `bash launch/train/star_spec3_s.sh` | one launcher per run, `launch/train/<run>.sh`; output in `runs/rl/<run>/`, which it overwrites, so copy the launcher under a new run name first; index of runs in `runs/rl/README.md` |
 | Run a whole co-design round (GPU) | `bash launch/pipelines/chain_r3.sh` | shape-conditioned training -> cup search -> specialist; log in `runs/pipelines/`. It overwrites `star_sc3_s`, `star_spec3_s` (the current best) and `design/star/designs/r3_best.json`, so copy it as a new round first |
@@ -53,7 +53,7 @@ Rendering in WSL uses software GL: `MUJOCO_GL=egl GALLIUM_DRIVER=llvmpipe`.
 | Evaluate (CPU is fine) | `python scripts/eval/ceiling_tests.py --catcher star --run star_spec3_s --design design/star/designs/r3_best.json --n 1024 --senses cam --no_reach` | results so far in `runs/eval/` |
 | Export a star cup to STL | `python design/star/star_build.py --export design/star/designs/r3_best.json r3_best` | into `design/star/stl/` |
 | Watch the best policy catch | `python scripts/viz/star_reel.py --run star_spec3_s --designs design/star/designs/r3_best.json --video runs/rl/star_spec3_s/reel.mp4` | `--n` throws per design; `scripts/viz/watch_policy.py` does the same for pre-star runs (no star cup) |
-| Rebuild the gallery | `bash gallery/_build/charts.sh`, `designs.sh`, `videos.sh` | open `gallery/index.html` |
+| Rebuild the gallery | `bash docs/gallery/_build/charts.sh`, `designs.sh`, `videos.sh` | open `docs/gallery/index.html` |
 
 Earlier cup generations (`design/legacy/`, see its README) still run:
 
@@ -66,11 +66,11 @@ Earlier cup generations (`design/legacy/`, see its README) still run:
 
 ## 4. Real arm
 
-The webcams and the CAN adapter are attached to Windows, so the rig tools (`real/`, `sysid/`) run in **Windows Python**, not in WSL:
+The webcams and the CAN adapter are attached to Windows, so the rig tools (`rig/cameras/`, `rig/arm/`) run in **Windows Python**, not in WSL:
 `py -m pip install -r env/requirements-windows.txt`, plus AgileX's `pyAgxArm` SDK, which is not on PyPI.
 The new laptop has no Windows Python yet. The repo now lives inside WSL, so run the tools from
 `\\wsl.localhost\Ubuntu-24.04\home\abzhong\projects\nero-catch` or from a Windows-side clone.
 
-- Camera calibration and ball detection: [`real/README.md`](real/README.md). Nothing there moves the arm.
-- Arm interface (CAN via a gs_usb adapter): `sysid/nero_link.py`. System-ID tests, logs and the fitted arm response: [`sysid/README.md`](sysid/README.md).
+- Camera calibration and ball detection: [`rig/cameras/README.md`](rig/cameras/README.md). Nothing there moves the arm.
+- Arm interface (CAN via a gs_usb adapter): `rig/arm/nero_link.py`. System-ID tests, logs and the fitted arm response: [`rig/arm/README.md`](rig/arm/README.md).
   The simulated arm was fitted with a 110 g cup; the round-3 cup is 239 g, so repeat the system ID with the printed cup before trusting the simulation.

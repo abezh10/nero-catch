@@ -1,5 +1,5 @@
 """Gallery charts (PNG). Run in WSL with the training venv (needs matplotlib, mujoco):
-    python gallery/_build/make_charts.py
+    python docs/gallery/_build/make_charts.py
 Palette: reference data-viz palette, first three categorical slots (validated all-pairs) + slot 4 where 4 series.
 """
 import csv
@@ -12,8 +12,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "gallery" / "charts"; OUT.mkdir(parents=True, exist_ok=True)
+ROOT = Path(__file__).resolve().parents[3]
+OUT = ROOT / "docs" / "gallery" / "charts"; OUT.mkdir(parents=True, exist_ok=True)
 SURF, INK, INK2, GRID, REF = "#fcfcfb", "#0b0b0b", "#52514e", "#e6e5e1", "#8a8984"
 S = ["#2a78d6", "#eb6834", "#1baf7a", "#6250d6"]   # slots 1,2,3 + violet (slot 7) for a 4th, non-adjacent to blue in use
 
@@ -155,9 +155,9 @@ def chart_e2():
 def chart_sysid():
     """Real arm step responses vs the sim before/after system identification."""
     import mujoco
-    stem = str(ROOT / "sysid/logs/20261121_235032_L1")
+    stem = str(ROOT / "rig/arm/logs/20261121_235032_L1")
     sys.argv = ["fit_arm.py", stem]
-    sys.path.insert(0, str(ROOT / "sysid"))
+    sys.path.insert(0, str(ROOT / "rig" / "arm"))
     import fit_arm as F
     fit = json.load(open(stem + "_fit.json"))
     m = mujoco.MjModel.from_xml_path(str(ROOT / "models/scene_v2t.xml")); d = mujoco.MjData(m)

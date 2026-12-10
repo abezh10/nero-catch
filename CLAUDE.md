@@ -11,7 +11,7 @@ Start with `README.md` (current best, folder map). Each main folder has its own 
   of GPU memory (`XLA_PYTHON_CLIENT_MEM_FRACTION`). Run at most one CPU evaluation next to a training run.
 - Render with `MUJOCO_GL=egl GALLIUM_DRIVER=llvmpipe`. Never use `GALLIUM_DRIVER=d3d12`.
 - Run evaluations on the CPU (`JAX_PLATFORMS=cpu CUDA_VISIBLE_DEVICES=`) so they don't take GPU memory from training.
-- The real-rig tools (`real/`, `sysid/`) run in Windows Python, not in WSL. `sysid/arm_response.py` moves the arm.
+- The real-rig tools (`rig/cameras/`, `rig/arm/`) run in Windows Python, not in WSL. `rig/arm/arm_response.py` moves the arm.
 
 ## Conventions
 
@@ -23,11 +23,11 @@ Start with `README.md` (current best, folder map). Each main folder has its own 
   (`--star_code` in training, `--design` or `--designs` in the evaluation and viewing scripts).
 - Some files have CRLF line endings on purpose (`git ls-files --eol | grep i/crlf`). Edit them without converting.
 - When moving files, add `old new` lines to `archive/moved_<date>.txt`, then mirror the moves on Hugging Face with
-  `python tools/hf_sync.py --move archive/moved_<date>.txt` (a dry run; add `--apply`).
+  `python scripts/sync/hf_sync.py --move archive/moved_<date>.txt` (a dry run; add `--apply`).
 
 ## Hugging Face mirror (`abzhong/nero-catch`, private)
 
-- It holds everything git leaves out: all checkpoints, `third_party/` (AgileX URDF), videos, `runs/catch_records/`,
+- It holds everything git leaves out: all checkpoints, `models/third_party/` (AgileX URDF), videos, `runs/catch_records/`,
   `design/legacy/gen/`. Download pieces with `hf download abzhong/nero-catch --local-dir . --include "<pattern>"`.
-- `python tools/hf_sync.py` uploads the working tree; it never deletes on the Hub. GitHub Actions also syncs on push.
+- `python scripts/sync/hf_sync.py` uploads the working tree; it never deletes on the Hub. GitHub Actions also syncs on push.
 - `.env` holds the Hugging Face token. Never commit or upload it.

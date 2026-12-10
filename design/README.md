@@ -5,6 +5,7 @@ Catcher (cup) design. The current design is the round-3 star cup.
 | Folder | What |
 |---|---|
 | `star/` | The current design family, the "star cup": any smooth wall around the cup axis, searched with the trained policy in the loop |
+| `manual/` | The first cups, designed by hand in CAD: `Nero_Catcher_Cup.stl` (v1), `catcher_v2.stl` (+ `_w130`, `_w150` widened), `catcher_v3.stl` (printed), and `cup_profile_mm.csv` (a cup's inner radius by height; no code reads it). `models/build_model.py` builds scenes from them |
 | `legacy/` | Earlier generations (parametric rigid cup, hooded cup, replay-based co-design, free-form deformation), kept runnable for comparisons. See [`legacy/README.md`](legacy/README.md) |
 
 ## star/
@@ -28,7 +29,7 @@ printed 120 g), so `legacy/` is still a dependency of the current code.
 
 | Generation | Where | Outcome |
 |---|---|---|
-| User-designed cups v1, v2, v2t, v3 | `assets/catcher/` | Starting points; v3 printed (120 g) |
+| Cups designed by hand: v1, v2, v2t, v3 | `manual/` | Starting points; v3 printed (120 g) |
 | Parametric rigid cup, CMA-ES on a scripted catch test | `legacy/` (`gen.py`, `optimize.py`, ...) | rigidE2_2 = cup `e2`, 68.4% with its webcam policy |
 | Hooded cup | `legacy/` (`hood_*.py`), `design/legacy/hooded_catcher.py` | hoodB_2 = cup `h1`; relied on a detached dome lid, dropped |
 | Replay-based co-design, free-form deformation | `legacy/` (`replay_*.py`, `ffd.py`) | Showed the policy and shape lock in; led to the star cup |

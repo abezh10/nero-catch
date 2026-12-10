@@ -61,7 +61,7 @@ def project(p, pos, R, f, radius):
     return jp.array([W_PX / 2 + f * pc[0] / zc, H_PX / 2 + f * pc[1] / zc, f * radius / zc]), pc[2]
 
 
-# Real-arm model fitted from sysid/logs/20261121_235032_L1 (move_js streaming at 100 Hz, catcher cup 110 g):
+# Real-arm model fitted from rig/arm/logs/20261121_235032_L1 (move_js streaming at 100 Hz, catcher cup 110 g):
 # every joint behaves like a ~70 ms first-order filter on the commanded target followed by a stiff servo.
 FIT_KP = [640.0, 640.0, 240.0, 480.0, 240.0, 80.0, 80.0]
 FIT_KV = [-3.95, -7.02, -1.63, -4.96, -0.56, -0.51, -0.49]     # MuJoCo biasprm[2] convention (negative)

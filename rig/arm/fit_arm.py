@@ -4,7 +4,7 @@ Model per joint (matches how the env drives the arm): 100 Hz joint targets -> pu
 steps) -> first-order command filter (time constant tau) -> MuJoCo position servo with scaled kp and kv.
 Grid search per joint; score = RMS error between real and sim joint angle over that joint's segments.
 
-    python sysid/fit_arm.py sysid/logs/<stem>
+    python rig/arm/fit_arm.py rig/arm/logs/<stem>
 """
 import itertools, json, sys
 from multiprocessing import Pool

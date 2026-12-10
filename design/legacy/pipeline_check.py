@@ -1,4 +1,4 @@
-"""Build a candidate the way tools/build_model.py would (STL -> k-means surface tiles + bowl_rest_and_rim) and write
+"""Build a candidate the way models/build_model.py would (STL -> k-means surface tiles + bowl_rest_and_rim) and write
 its MJCF under design/legacy/gen/ (NOT models/), so its scripted score can be compared with the analytic-tile model.
 
     python design/legacy/pipeline_check.py <candidate key> [n_tiles]

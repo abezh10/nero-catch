@@ -1,6 +1,6 @@
 # Non-parametric catcher design and shape-policy co-design
 
-*Research survey for nero-catch. Compiled 2026-11-25. Companion to `research/related_work.md`, which covers catching systems and perception.*
+*Research survey for nero-catch. Compiled 2026-11-25. Companion to `docs/research/related_work.md`, which covers catching systems and perception.*
 
 **How this was checked.** Every reference in the bibliography (Section 6) was looked up on the web. Its title, authors, year and venue were matched against arXiv, the publisher, the proceedings, or the project or GitHub page. For almost all papers only the abstract, project page or metadata was read, not the full text. "The paper reports X" means the abstract or project page says so. Anything I could not confirm is marked **(unverified)**. Preprints from 2025-2026 have not been peer reviewed unless a venue is listed. Statements labelled *analysis* are my own reasoning or arithmetic, not results from a paper.
 

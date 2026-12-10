@@ -1,11 +1,11 @@
-# Windows Python packages for the real-rig tools (real/, sysid/). They run on Windows, not in WSL, because the webcams
+# Windows Python packages for the real-rig tools (rig/cameras/, rig/arm/). They run on Windows, not in WSL, because the webcams
 # and the CAN adapter are attached to Windows. Versions were not recorded on the old machine, so nothing is pinned.
 #   py -m pip install -r env/requirements-windows.txt
-opencv-python      # cameras and ball detection (real/)
+opencv-python      # cameras and ball detection (rig/cameras/)
 numpy
-scipy              # real/calib_extrinsics.py
-mujoco             # real/calib_extrinsics.py (forward kinematics of the arm model)
-pyusb              # sysid/nero_link.py talks to the candleLight CAN adapter through libusb
-libusb             # bundles libusb-1.0.dll, which sysid/nero_link.py loads directly
+scipy              # rig/cameras/calib_extrinsics.py
+mujoco             # rig/cameras/calib_extrinsics.py (forward kinematics of the arm model)
+pyusb              # rig/arm/nero_link.py talks to the candleLight CAN adapter through libusb
+libusb             # bundles libusb-1.0.dll, which rig/arm/nero_link.py loads directly
 python-can         # gs_usb interface used by pyAgxArm
 # pyAgxArm: AgileX's Python SDK for the Nero (firmware 1.21). It is not on PyPI; install it from AgileX's release.

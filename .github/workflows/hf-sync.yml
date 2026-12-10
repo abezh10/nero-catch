@@ -16,6 +16,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install "huggingface_hub[hf_xet]"
-      - run: python tools/hf_sync.py --message "Sync from GitHub ${GITHUB_SHA::7}"
+      - run: python scripts/sync/hf_sync.py --message "Sync from GitHub ${GITHUB_SHA::7}"
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}

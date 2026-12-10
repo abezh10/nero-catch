@@ -6,7 +6,7 @@ scripted catch test, then a replay-based co-design evaluator and a free-form def
 
 Run the scripts from the repo root inside WSL (`source .venv/bin/activate`). They are CPU only. Each one puts
 this folder on its path, so they import each other by bare module name (`import gen`, `from fasteval import ...`).
-They also use `tools/build_model.py`, `hooded_catcher.py` (here), `scripts/physics/catcher_test.py` and
+They also use `models/build_model.py`, `hooded_catcher.py` (here), `scripts/physics/catcher_test.py` and
 `catch/throws.py`. STEP export needs the CadQuery environment `.venv-cad/` (`bash env/setup.sh cad`).
 
 ## Generations and outcomes
@@ -36,7 +36,7 @@ aim error unless three numbers are given (0 / 1.5 / 3 cm).
 | `validate_final.py` | Held-out validation: 60 unseen throws (seed 99), fixed aim errors, tilt x aim x error grid. Writes `logs/val_<label>_<contact>_<liner>.json` | `python design/legacy/validate_final.py <label> <scene.xml or candidate key>` |
 | `plot_designs.py` | XZ and YZ cross-sections of parametric designs with the ball at rest | `python design/legacy/plot_designs.py out.png <label>=<candidate key or JSON>` |
 | `hand.py` | Scores the reference scenes (`v3`, `v2t`) and a few hand-made shapes with `objective.py` | `python design/legacy/hand.py <name> [contact] [liner]` |
-| `pipeline_check.py` | Builds a candidate the way `tools/build_model.py` does (STL -> k-means tiles) to compare with the analytic tiles | `python design/legacy/pipeline_check.py <candidate key> [n_tiles]` |
+| `pipeline_check.py` | Builds a candidate the way `models/build_model.py` does (STL -> k-means tiles) to compare with the analytic tiles | `python design/legacy/pipeline_check.py <candidate key> [n_tiles]` |
 
 ### Hooded cup
 
@@ -144,7 +144,7 @@ Same conventions as the other launchers (see `launch/README.md`). Outputs go to 
 - `models/nero_catcher_r1.xml` loads its cup mesh from `stl/catcher_rigid_1.stl`.
 - `catch/shape_field.py` is the JAX port of `ffd.py` and must match it; `scripts/design/shape_field_check.py` imports
   `ffd.py` to check.
-- `gallery/_build/render_designs.py` renders `stl/catcher_{rigid_1,rigid_3,compact_1,liner30_1}.stl`, and
-  `gallery/_build/make_charts.py` plots `logs/hood_hoodA.jsonl` and `logs/hood_hoodB.jsonl`.
+- `docs/gallery/_build/render_designs.py` renders `stl/catcher_{rigid_1,rigid_3,compact_1,liner30_1}.stl`, and
+  `docs/gallery/_build/make_charts.py` plots `logs/hood_hoodA.jsonl` and `logs/hood_hoodB.jsonl`.
 - The training catchers `models/scene_r1.xml`, `scene_h1.xml`, `scene_h1c.xml` and `scene_e2.xml` are designs from
   these searches (`rigid_1`, `hoodB_2`, `hoodB_2` on a coarser grid, `rigidE2_2`).

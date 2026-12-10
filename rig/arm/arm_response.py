@@ -16,9 +16,9 @@ Levels (each includes the ones below it):
 Safety: aborts (holds the current pose) if a non-tested joint drifts > 0.08 rad, the tested joint lags its
 command by > 0.35 rad, the controller reports an error, or on Ctrl-C.
 
-    python sysid/arm_response.py --dry-run              # print the plan, send nothing
-    python sysid/arm_response.py --level 1               # gentle tests on all joints
-    python sysid/arm_response.py --level 2 --joints 1 2  # medium tests on J1 and J2
+    python rig/arm/arm_response.py --dry-run              # print the plan, send nothing
+    python rig/arm/arm_response.py --level 1               # gentle tests on all joints
+    python rig/arm/arm_response.py --level 2 --joints 1 2  # medium tests on J1 and J2
 """
 import argparse, ctypes, json, math, os, signal, sys, threading, time
 import numpy as np
@@ -29,7 +29,7 @@ sys.path.insert(0, HERE)
 Q_READY = np.array([0, -0.879, 0, 0.381, 0, 0, -0.146])          # catch/mjx_env.py
 LO = np.array([-2.70526, -1.74, -2.75, -1.01, -2.75, -0.7330383, -1.5707963])   # URDF limits
 HI = -LO.copy(); HI[3] = 2.14; HI[5] = 0.8726646
-VMAX = np.array([3.14, 3.14, 3.14, 3.14, 3.92, 3.92, 3.92])      # tools/build_model.py
+VMAX = np.array([3.14, 3.14, 3.14, 3.14, 3.92, 3.92, 3.92])      # models/build_model.py
 DT = 0.01                                                          # 100 Hz, the policy's control rate
 
 LEVELS = {
@@ -254,7 +254,7 @@ def main():
                     raise RuntimeError(abort["why"])
                 nxt += DT
                 # Sleep, never busy-wait: spinning starves the SDK's CAN receive thread and makes the
-                # feedback ~370 ms stale (measured with sysid/fb_latency.py).
+                # feedback ~370 ms stale (measured with rig/arm/fb_latency.py).
                 while (rem := nxt - time.perf_counter()) > 0:
                     time.sleep(min(rem, 0.001))
             meta["segments"][-1]["t_end"] = time.perf_counter()

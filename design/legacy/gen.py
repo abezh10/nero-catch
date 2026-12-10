@@ -1,6 +1,6 @@
 """Parametric catcher generator: axisymmetric bowl (+ optional inward lip) + hood sector on +x (+ optional roof).
 
-Catcher frame (same as tools/build_model.py): z = bowl axis, mount face at z=0 on the flange boss, +x = hood side,
+Catcher frame (same as models/build_model.py): z = bowl axis, mount face at z=0 on the flange boss, +x = hood side,
 the opening faces -x (toward the thrower).  All lengths in mm in the parameter dict, metres in the outputs.
 
   design -> collision tiles (thin boxes laid analytically on the surfaces; ~150-250 primitives, MJX friendly)
@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "models"))
 from build_model import fmt, mat_to_quat  # noqa: E402  (pure helpers; build_model has no side effects on import)
 
 OUT = Path(__file__).resolve().parent / "gen"

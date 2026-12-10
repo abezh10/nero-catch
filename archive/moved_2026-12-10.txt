@@ -457,3 +457,13 @@ tools/build_model.py.bak_v3 archive/backups/tools/build_model.py.bak_v3
 tools/hooded_catcher.py.bak_clean archive/backups/tools/hooded_catcher.py.bak_clean
 
 # Deleted on Hugging Face, with no new path (stale or empty): gallery/_build/contact.log, gallery/_build/videos.log, requirements-gpu.txt, runs/tracker_bench.out
+
+# Second pass the same day: fewer top-level folders (old path or folder, new path or folder).
+assets/catcher/ design/manual/
+real/ rig/cameras/
+sysid/ rig/arm/
+gallery/ docs/gallery/
+research/ docs/research/
+third_party/ models/third_party/
+tools/build_model.py models/build_model.py
+tools/hf_sync.py scripts/sync/hf_sync.py

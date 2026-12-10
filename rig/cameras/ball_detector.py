@@ -5,9 +5,9 @@ motion blur stretches the ball along its motion, so the minor axis (not the area
 ellipse centre the true centre. Optional background subtraction rejects static yellow things during catching
 (off for calibration, where the ball sits still in the cup).
 
-    py real/ball_detector.py --cam 0                 # live view with overlay (q quits); press t to re-tune on the ball
-    py real/ball_detector.py --video clip.mp4        # same on a recording
-Accuracy check on simulated camera frames (WSL): python real/ball_detector.py --sim_test
+    py rig/cameras/ball_detector.py --cam 0                 # live view with overlay (q quits); press t to re-tune on the ball
+    py rig/cameras/ball_detector.py --video clip.mp4        # same on a recording
+Accuracy check on simulated camera frames (WSL): python rig/cameras/ball_detector.py --sim_test
 """
 import argparse, json, sys, time
 from pathlib import Path
@@ -113,7 +113,7 @@ def sim_test(n_frames=150, scale=1.0):
     import os
     os.environ.setdefault("MUJOCO_GL", "egl"); os.environ.setdefault("GALLIUM_DRIVER", "llvmpipe")
     import mujoco
-    ROOT = HERE.parent
+    ROOT = HERE.parents[1]
     sys.path.insert(0, str(ROOT))
     from catch import cam_env as CE
     m = mujoco.MjModel.from_xml_path(str(ROOT / "models/scene_r3.xml"))

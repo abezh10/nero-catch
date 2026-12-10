@@ -8,10 +8,10 @@ in both cameras with the same detector used for catching (so its small lighting 
 Forward kinematics (models/scene_r3.xml, the round-3 cup) gives the ball's 3D position; a bundle adjustment then
 solves both camera poses + where exactly the ball sits in the cup.
 
-    py real/calib_extrinsics.py --cams 0 1                 # capture + solve (needs cam0/cam1 intrinsics first)
-    py real/calib_extrinsics.py --solve real/calib/extrinsics_log.json      # re-solve a saved capture
-    python real/calib_extrinsics.py --synthetic            # self-test on simulated data (no hardware)
-Saves real/calib/cam<N>_extrinsics.json and prints the accuracy reached vs what the simulator assumed.
+    py rig/cameras/calib_extrinsics.py --cams 0 1                 # capture + solve (needs cam0/cam1 intrinsics first)
+    py rig/cameras/calib_extrinsics.py --solve rig/cameras/calib/extrinsics_log.json      # re-solve a saved capture
+    python rig/cameras/calib_extrinsics.py --synthetic            # self-test on simulated data (no hardware)
+Saves rig/cameras/calib/cam<N>_extrinsics.json and prints the accuracy reached vs what the simulator assumed.
 """
 import argparse, json, sys, time
 from pathlib import Path
@@ -20,7 +20,7 @@ import cv2
 from scipy.optimize import least_squares
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = HERE.parents[1]
 BALL_R = 0.0335
 SIM_CAL = dict(rot_deg=0.15, pos_mm=10.0)          # what the simulator assumed (calib = 1): +-0.15 deg, +-1 cm
 
@@ -101,7 +101,7 @@ def solve(poses, intr, fk, verbose=True):
 
 
 def capture(cams, n_target):
-    sys.path.insert(0, str(ROOT / "sysid"))
+    sys.path.insert(0, str(ROOT / "rig" / "arm"))
     from nero_link import connect, joints                 # read-only use: connect + read joint angles
     from ball_detector import BallDetector, open_cam
     robot = connect(1.5)
@@ -204,7 +204,7 @@ def main():
     out, off, err = solve(poses, intr, FK())
     for c, o in out.items():
         (HERE / "calib" / f"cam{c}_extrinsics.json").write_text(json.dumps(dict(o, ball_offset_m=off.tolist()), indent=1))
-    print("saved real/calib/cam<N>_extrinsics.json")
+    print("saved rig/cameras/calib/cam<N>_extrinsics.json")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 """Gallery videos (MuJoCo offscreen via EGL with software llvmpipe, JAX on CPU).
-    python gallery/_build/videos.py contact      # v3 roof: soft vs realistic ball contact, side by side, slow motion
-    python gallery/_build/videos.py reel         # best webcam policy on v2t, realistic contact: highlight reel
+    python docs/gallery/_build/videos.py contact      # v3 roof: soft vs realistic ball contact, side by side, slow motion
+    python docs/gallery/_build/videos.py reel         # best webcam policy on v2t, realistic contact: highlight reel
 """
 import os
 os.environ.setdefault("JAX_PLATFORMS", "cpu")
@@ -14,9 +14,9 @@ import mujoco
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT)); sys.path[:0] = [str(d) for d in (ROOT / "scripts").iterdir() if d.is_dir()]
-OUT = ROOT / "gallery" / "media"
+OUT = ROOT / "docs" / "gallery" / "media"
 W, H, BAR = 640, 480, 56
 try:
     FONT = ImageFont.truetype("DejaVuSans.ttf", 20); FONT_S = ImageFont.truetype("DejaVuSans.ttf", 16)

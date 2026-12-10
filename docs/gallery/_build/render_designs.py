@@ -1,5 +1,5 @@
-"""Render every catcher design STL (MuJoCo offscreen, EGL) to gallery/designs/render_<name>.png + a contact sheet.
-    MUJOCO_GL=egl python gallery/_build/render_designs.py [extra_name=path.stl ...]
+"""Render every catcher design STL (MuJoCo offscreen, EGL) to docs/gallery/designs/render_<name>.png + a contact sheet.
+    MUJOCO_GL=egl python docs/gallery/_build/render_designs.py [extra_name=path.stl ...]
 """
 import os
 os.environ.setdefault("MUJOCO_GL", "egl")
@@ -12,14 +12,14 @@ import numpy as np
 import trimesh
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "gallery" / "designs"
+ROOT = Path(__file__).resolve().parents[3]
+OUT = ROOT / "docs" / "gallery" / "designs"
 DESIGNS = [
-    ("v1 cup", "assets/catcher/Nero_Catcher_Cup.stl", (0.55, 0.60, 0.68)),
-    ("v2 / v2t hooded", "assets/catcher/catcher_v2.stl", (0.16, 0.47, 0.84)),
-    ("v2 widened 130%", "assets/catcher/catcher_v2_w130.stl", (0.16, 0.47, 0.84)),
-    ("v2 widened 150%", "assets/catcher/catcher_v2_w150.stl", (0.16, 0.47, 0.84)),
-    ("v3 (printed, roof)", "assets/catcher/catcher_v3.stl", (0.92, 0.41, 0.20)),
+    ("v1 cup", "design/manual/Nero_Catcher_Cup.stl", (0.55, 0.60, 0.68)),
+    ("v2 / v2t hooded", "design/manual/catcher_v2.stl", (0.16, 0.47, 0.84)),
+    ("v2 widened 130%", "design/manual/catcher_v2_w130.stl", (0.16, 0.47, 0.84)),
+    ("v2 widened 150%", "design/manual/catcher_v2_w150.stl", (0.16, 0.47, 0.84)),
+    ("v3 (printed, roof)", "design/manual/catcher_v3.stl", (0.92, 0.41, 0.20)),
     ("rigid_1 (optimized)", "design/legacy/stl/catcher_rigid_1.stl", (0.11, 0.69, 0.48)),
     ("rigid_3 (optimized)", "design/legacy/stl/catcher_rigid_3.stl", (0.11, 0.69, 0.48)),
     ("compact_1 (optimized)", "design/legacy/stl/catcher_compact_1.stl", (0.11, 0.69, 0.48)),

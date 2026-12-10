@@ -14,7 +14,7 @@ scene2, info2 = hg.write_scene(p2, "hood_noroof"); print("no-roof:", info2)
 m = mujoco.MjModel.from_xml_path(str(scene)); d = mujoco.MjData(m); mujoco.mj_forward(m, d)
 cb = m.body("cup").id
 P = np.array([m.geom_pos[i] for i in range(m.ngeom) if m.geom_bodyid[i] == cb and m.geom_type[i] == mujoco.mjtGeom.mjGEOM_BOX]) * 1000
-stl = trimesh.load(hg.ROOT / "assets/catcher/catcher_v3.stl")
+stl = trimesh.load(hg.ROOT / "design/manual/catcher_v3.stl")
 fig, ax = plt.subplots(1, 2, figsize=(12, 7))
 for k, (nrm, ij, lab) in enumerate([([0, 1, 0], (0, 2), "XZ"), ([1, 0, 0], (1, 2), "YZ")]):
     s = stl.section(plane_origin=[0, 0, 0], plane_normal=nrm)

@@ -1,9 +1,9 @@
 """Generate the MuJoCo model (MJCF) for the Nero arm + catcher cup + tennis ball.
 
-Runs with only numpy + trimesh (no MuJoCo needed). Needs the AgileX URDF in third_party/ (see README).
+Runs with only numpy + trimesh (no MuJoCo needed). Needs the AgileX URDF in models/third_party/ (see README).
 Re-run after changing a cup STL or any parameter below.
 
-    python tools/build_model.py v2t     # one catcher; with no argument it rebuilds every catcher in CATCHERS,
+    python models/build_model.py v2t     # one catcher; with no argument it rebuilds every catcher in CATCHERS,
                                         # including nero_catcher_v3.xml, the arm template the design tools copy
 
 Outputs (all under models/), per catcher X:
@@ -22,9 +22,9 @@ import numpy as np
 import trimesh
 
 ROOT = Path(__file__).resolve().parents[1]
-URDF = ROOT / "third_party/agx_arm_urdf/nero/urdf/nero_description.urdf"
-NERO_MESHES = ROOT / "third_party/agx_arm_urdf/nero/meshes"
-CUP_STL = ROOT / "assets/catcher/Nero_Catcher_Cup.stl"
+URDF = ROOT / "models/third_party/agx_arm_urdf/nero/urdf/nero_description.urdf"
+NERO_MESHES = ROOT / "models/third_party/agx_arm_urdf/nero/meshes"
+CUP_STL = ROOT / "design/manual/Nero_Catcher_Cup.stl"
 OUT = ROOT / "models"
 
 # ---------------------------------------------------------------- parameters
@@ -38,17 +38,17 @@ BALL_SOLREF = "-20000 -28"   # COR ~0.75 = ITF spec middle (scripts/physics/boun
 # Catcher designs. "profile" = axisymmetric cup -> ring of boxes; "coacd" = any shape -> convex decomposition.
 # Mount: catcher base keys onto the flange's raised D boss (top at z=10.5-12 mm, flat at +x; no rotation).
 CATCHERS = {
-    "v1": dict(stl="assets/catcher/Nero_Catcher_Cup.stl", mass=0.100, mount_z=0.006, collision="profile"),
-    "v2": dict(stl="assets/catcher/catcher_v2.stl", mass=0.180, mount_z=0.010, collision="coacd",
+    "v1": dict(stl="design/manual/Nero_Catcher_Cup.stl", mass=0.100, mount_z=0.006, collision="profile"),
+    "v2": dict(stl="design/manual/catcher_v2.stl", mass=0.180, mount_z=0.010, collision="coacd",
                coacd_threshold=0.02),   # mass ESTIMATED from volume (169 cm3 PLA); replace with measured
     # same hooded catcher, collision as ~160 thin boxes tiling its surface: fast enough for GPU (MJX) training
-    "v2t": dict(stl="assets/catcher/catcher_v2.stl", mass=0.180, mount_z=0.010, collision="tiles", n_tiles=160),
+    "v2t": dict(stl="design/manual/catcher_v2.stl", mass=0.180, mount_z=0.010, collision="tiles", n_tiles=160),
     # experiments: hooded catcher with its opening widened (x/y scaled about the mount axis, depth unchanged)
-    "v2w13": dict(stl="assets/catcher/catcher_v2_w130.stl", mass=0.125, mount_z=0.010, collision="tiles", n_tiles=200),
-    "v2w15": dict(stl="assets/catcher/catcher_v2_w150.stl", mass=0.125, mount_z=0.010, collision="tiles", n_tiles=240),
+    "v2w13": dict(stl="design/manual/catcher_v2_w130.stl", mass=0.125, mount_z=0.010, collision="tiles", n_tiles=200),
+    "v2w15": dict(stl="design/manual/catcher_v2_w150.stl", mass=0.125, mount_z=0.010, collision="tiles", n_tiles=240),
     # 2026-11-23 redesign: deeper cone bowl (ball seats ~59 mm up), taller hood with a roof (opening faces -x).
     # mass: printed part 120 g (user, 2026-11-23); + mounting hardware -> ~128-140 g randomized in cam_env
-    "v3": dict(stl="assets/catcher/catcher_v3.stl", mass=0.130, mount_z=0.010, collision="tiles", n_tiles=200),
+    "v3": dict(stl="design/manual/catcher_v3.stl", mass=0.130, mount_z=0.010, collision="tiles", n_tiles=200),
 }
 CATCHER = "v2"
 CUP_MASS = CATCHERS[CATCHER]["mass"]
