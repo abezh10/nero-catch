@@ -111,7 +111,7 @@ def grouped_bars(fname, title, groups, series, ylabel, note, ymax=100):
 def chart_designs_static():
     rows = [("v3 (printed, with roof)", 0.00), ("v2t (hooded)", 0.29), ("compact_1 (optimized)", 0.39),
             ("rigid_1 (optimized)", 0.52), ("rigidE2_2 (round 2, trained on)*", 0.57),
-            ("hoodM_2 (your script, ~284 g)*", 0.60), ("hoodB_2 as buildable (no loose lid)*", 0.19),
+            ("hoodM_2 (hood search, ~284 g)*", 0.60), ("hoodB_2 as buildable (no loose lid)*", 0.19),
             ("liner30_1 + foam liner (optimized)", 0.87)]
     rows.sort(key=lambda r: r[1])
     fig, ax = plt.subplots(figsize=(9, 0.55 * len(rows) + 1.4))
