@@ -1,0 +1,6 @@
+[chain 18:52] start
+[chain 20:21] round 4 done: [star_sc4_s]    89.0 min  step   41,287,680  EVAL catch  73.4%  reach  85.7%
+[chain 20:53] search r4 done: [r4] HOLDOUT cma_mean: catch 84.7%  mass 243 g [r4] HOLDOUT best_sample: catch 85.4%  mass 246 g 
+[chain 22:17] specialist r4 done: [star_spec4_s]    83.4 min  step   41,287,680  EVAL catch  83.5%  reach  88.4%
+[chain 22:21] head-to-head: [cam    ] catch  86.6% | sticky cup: within 6 cm  90.7%  within 8 cm  90.7%  ever inside  90.9%  | miss >15 cm  6.1%   [117s] [cam    ] catch  85.6% | sticky cup: within 6 cm  90.6%  within 8 cm  91.3%  ever inside  91.4%  | miss >15 cm  5.3%   [124s] 
+[chain 22:21] ALL DONE

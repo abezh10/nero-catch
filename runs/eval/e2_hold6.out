@@ -1,0 +1,2 @@
+[cam    ] catch  67.6% | sticky cup: within 6 cm  86.2%  within 8 cm  93.7%  ever inside  73.5%  | miss >15 cm  1.1%   [499s]
+{"cam": {"catch": 0.67578125, "sticky6": 0.8623046875, "sticky8": 0.9365234375}}

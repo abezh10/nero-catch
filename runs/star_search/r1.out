@@ -1,0 +1,43 @@
+[r1] policy best: step 26,214,400 (eval 18.8%) | lam 16 x 192 throws per generation
+[r1] gen   0  catch best  31.8% mean  23.2%  f best 0.250  overall 0.250 (31.8%, 235 g)  sigma 0.142  81s
+[r1] gen   1  catch best  34.4% mean  25.1%  f best 0.272  overall 0.272 (34.4%, 244 g)  sigma 0.135  43s
+[r1] gen   2  catch best  37.0% mean  30.0%  f best 0.305  overall 0.305 (37.0%, 229 g)  sigma 0.131  44s
+[r1] gen   3  catch best  42.2% mean  29.8%  f best 0.353  overall 0.353 (42.2%, 239 g)  sigma 0.127  43s
+[r1] gen   4  catch best  40.1% mean  31.0%  f best 0.328  overall 0.353 (42.2%, 239 g)  sigma 0.124  44s
+[r1] gen   5  catch best  43.8% mean  36.0%  f best 0.372  overall 0.372 (43.8%, 231 g)  sigma 0.122  44s
+[r1] gen   6  catch best  47.4% mean  40.1%  f best 0.400  overall 0.400 (47.4%, 249 g)  sigma 0.120  43s
+[r1] gen   7  catch best  47.9% mean  38.9%  f best 0.408  overall 0.408 (47.9%, 243 g)  sigma 0.118  44s
+[r1] gen   8  catch best  47.9% mean  38.7%  f best 0.408  overall 0.408 (47.9%, 243 g)  sigma 0.117  43s
+[r1] gen   9  catch best  50.0% mean  44.4%  f best 0.426  overall 0.426 (50.0%, 248 g)  sigma 0.116  44s
+[r1] gen  10  catch best  53.1% mean  47.8%  f best 0.460  overall 0.460 (53.1%, 243 g)  sigma 0.115  44s
+[r1] gen  11  catch best  50.0% mean  43.2%  f best 0.427  overall 0.460 (53.1%, 243 g)  sigma 0.115  43s
+[r1] gen  12  catch best  51.6% mean  44.4%  f best 0.446  overall 0.460 (53.1%, 243 g)  sigma 0.116  48s
+[r1] gen  13  catch best  53.6% mean  48.8%  f best 0.469  overall 0.469 (53.6%, 234 g)  sigma 0.116  44s
+[r1] gen  14  catch best  58.3% mean  50.2%  f best 0.510  overall 0.510 (58.3%, 247 g)  sigma 0.116  47s
+[r1] gen  15  catch best  52.1% mean  48.5%  f best 0.449  overall 0.510 (58.3%, 247 g)  sigma 0.115  46s
+[r1] gen  16  catch best  57.3% mean  48.5%  f best 0.503  overall 0.510 (58.3%, 247 g)  sigma 0.115  48s
+[r1] gen  17  catch best  56.8% mean  50.7%  f best 0.500  overall 0.510 (58.3%, 247 g)  sigma 0.114  46s
+[r1] gen  18  catch best  59.4% mean  51.5%  f best 0.523  overall 0.523 (59.4%, 241 g)  sigma 0.113  47s
+[r1] gen  19  catch best  56.2% mean  50.1%  f best 0.494  overall 0.523 (59.4%, 241 g)  sigma 0.112  45s
+[r1] gen  20  catch best  62.0% mean  57.0%  f best 0.553  overall 0.553 (62.0%, 234 g)  sigma 0.111  47s
+[r1] gen  21  catch best  62.5% mean  57.4%  f best 0.558  overall 0.558 (62.5%, 234 g)  sigma 0.110  46s
+[r1] gen  22  catch best  58.3% mean  53.9%  f best 0.515  overall 0.558 (62.5%, 234 g)  sigma 0.108  47s
+[r1] gen  23  catch best  62.0% mean  51.8%  f best 0.558  overall 0.558 (62.0%, 224 g)  sigma 0.107  45s
+[r1] gen  24  catch best  61.5% mean  55.5%  f best 0.549  overall 0.558 (62.0%, 224 g)  sigma 0.106  47s
+[r1] gen  25  catch best  56.8% mean  50.6%  f best 0.503  overall 0.558 (62.0%, 224 g)  sigma 0.104  45s
+[r1] gen  26  catch best  58.3% mean  53.4%  f best 0.518  overall 0.558 (62.0%, 224 g)  sigma 0.103  47s
+[r1] gen  27  catch best  59.4% mean  54.1%  f best 0.525  overall 0.558 (62.0%, 224 g)  sigma 0.100  45s
+[r1] gen  28  catch best  57.8% mean  53.2%  f best 0.510  overall 0.558 (62.0%, 224 g)  sigma 0.098  47s
+[r1] gen  29  catch best  58.3% mean  52.8%  f best 0.517  overall 0.558 (62.0%, 224 g)  sigma 0.096  45s
+[r1] gen  30  catch best  60.4% mean  52.6%  f best 0.538  overall 0.558 (62.0%, 224 g)  sigma 0.095  47s
+[r1] gen  31  catch best  60.4% mean  55.3%  f best 0.538  overall 0.558 (62.0%, 224 g)  sigma 0.094  46s
+[r1] gen  32  catch best  66.1% mean  58.8%  f best 0.601  overall 0.601 (66.1%, 222 g)  sigma 0.093  47s
+[r1] gen  33  catch best  56.2% mean  51.9%  f best 0.499  overall 0.601 (66.1%, 222 g)  sigma 0.092  45s
+[r1] gen  34  catch best  57.3% mean  53.3%  f best 0.507  overall 0.601 (66.1%, 222 g)  sigma 0.091  46s
+[r1] gen  35  catch best  63.5% mean  56.2%  f best 0.569  overall 0.601 (66.1%, 222 g)  sigma 0.091  44s
+[r1] gen  36  catch best  61.5% mean  52.1%  f best 0.546  overall 0.601 (66.1%, 222 g)  sigma 0.090  44s
+[r1] gen  37  catch best  56.2% mean  50.0%  f best 0.494  overall 0.601 (66.1%, 222 g)  sigma 0.089  45s
+[r1] gen  38  catch best  65.1% mean  59.3%  f best 0.582  overall 0.601 (66.1%, 222 g)  sigma 0.088  44s
+[r1] gen  39  catch best  61.5% mean  55.1%  f best 0.543  overall 0.601 (66.1%, 222 g)  sigma 0.087  45s
+[r1] HOLDOUT cma_mean: catch 58.1%  mass 241 g
+[r1] HOLDOUT best_sample: catch 56.2%  mass 222 g

@@ -1,0 +1,5 @@
+[chain 07:41] round 2 done
+[chain 08:06] search r2 done: [r2] HOLDOUT cma_mean: catch 83.1%  mass 242 g [r2] HOLDOUT best_sample: catch 83.6%  mass 245 g 
+[chain 10:14] specialist done: [star_spec_s]   128.5 min  step   64,880,640  EVAL catch  82.0%  reach  87.1%
+[chain 11:36] teacher done: [star_teacher_s]    81.3 min  step   41,287,680  EVAL catch  97.6%  reach  98.6%
+[chain 11:40] STOPPED by hand: distillation v1 degraded the student (83.1 -> 52.1 -> 24.9%)

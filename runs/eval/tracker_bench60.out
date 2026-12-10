@@ -1,0 +1,6 @@
+[magnus 60fps] ekf6                                     | 0.30s:  54.7 mm  0.20s:  36.2 mm  0.10s:  27.8 mm | caught 52.0%  [49s]
+[magnus 60fps] spin                                     | 0.30s:  63.4 mm  0.20s:  46.8 mm  0.10s:  35.9 mm | caught 50.6%  [52s]
+[magnus 60fps] magnus                                   | 0.30s:  62.9 mm  0.20s:  39.5 mm  0.10s:  28.2 mm | caught 54.7%  [53s]
+[magnus 60fps] magnus SIGMA_A_SPIN=0.3 SIGMA_SW=0.0 S_PRIOR=0.04 | 0.30s:  62.3 mm  0.20s:  40.2 mm  0.10s:  29.4 mm | caught 53.1%  [55s]
+[magnus 60fps] magnus SIGMA_A_SPIN=0.3 SIGMA_SW=0.0 S_PRIOR=0.07 | 0.30s:  67.2 mm  0.20s:  42.6 mm  0.10s:  30.5 mm | caught 53.8%  [55s]
+[magnus 60fps] magnus SIGMA_A_SPIN=0.3 SIGMA_SW=0.0 S_PRIOR=0.1 | 0.30s:  70.8 mm  0.20s:  45.1 mm  0.10s:  31.2 mm | caught 48.9%  [54s]
