@@ -1,8 +1,9 @@
-# Real-rig camera tools (options 1 and 2)
+# Real-rig camera tools (camera calibration and ball detection)
 
 None of these scripts move the arm. The extrinsic calibration only *reads* joint angles; you move the arm yourself.
 
-One-time setup (Windows Python): `py -m pip install opencv-python`
+One-time setup (Windows Python): `py -m pip install -r env/requirements-windows.txt`, plus AgileX's `pyAgxArm` SDK for step 3
+(see [`REPRODUCE.md`](../REPRODUCE.md#4-real-arm)).
 
 | Step | Command | Good result |
 |---|---|---|

@@ -3,14 +3,14 @@
 > **Do not print these (found 2026-11-24).** In every finalist the window cut runs through the whole hood a few mm
 > below the dome top, so the top of the dome is a separate loose piece (the STL has 2 bodies). The simulator kept it
 > as a floating roof, and the designs depend on it: without the lid, hoodB_2's held-out catch falls from 0.56 to 0.19
-> (perfect aim 0.61 to 0.07). `design_opt/hood_gen.py` now drops detached pieces and `tools/hooded_catcher.py` removes
-> them from the CAD. The best buildable design is now the rigid **rigidE2_2** (`design_opt/stl/catcher_rigidE2_2_mm_merged.stl`,
+> (perfect aim 0.61 to 0.07). `design/legacy/hood_gen.py` now drops detached pieces and `design/legacy/hooded_catcher.py` removes
+> them from the CAD. The best buildable design is now the rigid **rigidE2_2** (`design/legacy/stl/catcher_rigidE2_2_mm_merged.stl`,
 > held-out 0.79 / 0.57 / 0.36 at 0 / 1.5 / 3 cm aim error). A new hood search (hoodM) runs with the fix.
 
-These come from CMA-ES over `tools/hooded_catcher.py` (`design_opt/hood_opt.py`, runs hoodA/hoodB, 35 generations each).
+These come from CMA-ES over `design/legacy/hooded_catcher.py` (`design/legacy/hood_opt.py`, runs hoodA/hoodB, 35 generations each).
 Each design has a `.step` for CAD, an `.stl` for slicing, and a `.json` with the full `Params`.
 
-Held-out static catch test (`design_opt/launch/hood_validate.sh`): 60 throws the optimizer never saw, realistic ball contact,
+Held-out static catch test (`launch/design/hood_validate.sh`): 60 throws the optimizer never saw, realistic ball contact,
 1.5 cm aim error, mean of the best 3 tilt/aim settings.
 
 | Design | Held-out catch | Est. mass (print + 10 g hardware) | Notes |
@@ -21,7 +21,7 @@ Held-out static catch test (`design_opt/launch/hood_validate.sh`): 60 throws the
 | hood_hoodA_1 | 0.48 | 177 g | |
 | hood_hoodA_2 | 0.46 | 163 g | |
 | hood_hoodA_3 | 0.42 | 163 g | |
-| *rigid_1 (earlier search)* | *0.52* | *127 g* | `design_opt/stl/catcher_rigid_1.stl` |
+| *rigid_1 (earlier search)* | *0.52* | *127 g* | `design/legacy/stl/catcher_rigid_1.stl` |
 | *v2t (current)* | *0.29* | | |
 | *v3 (printed)* | *0.00* | 130 g | The roof blocks throws arriving at about 60° |
 

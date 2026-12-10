@@ -4,8 +4,8 @@ Two copies of this project exist:
 
 | Where | What it holds |
 |---|---|
-| GitHub `abezh10/nero-catch` | Code, models, catcher STLs, sysid data, design-optimizer logs, gallery, launch scripts, and each training run's config, metrics, log and best policy. |
-| Hugging Face `abzhong/nero-catch` | Everything above **plus** what git leaves out: every training checkpoint, the AgileX URDF/meshes (`third_party/`), all videos, and generated design scenes. This is the complete copy. |
+| GitHub `abezh10/nero-catch` | Code, models, catcher STLs, sysid data, design and evaluation logs, gallery, launch scripts, and each training run's config, metrics, log and best policy. |
+| Hugging Face `abzhong/nero-catch` | Everything above **plus** what git leaves out: every training checkpoint (`runs/rl/<run>/params_*.pkl` other than `params_best.pkl`), the AgileX URDF/meshes (`third_party/`), all videos, recorded throws (`runs/catch_records/*.npz`; `python scripts/eval/record_catches.py` remakes the default one) and generated legacy design scenes (`design/legacy/gen/`). This is the complete copy. |
 
 ## 1. Get the files
 
@@ -15,44 +15,62 @@ pip install -U "huggingface_hub[hf_xet]"
 hf auth login                                   # a token with read access to the repo
 hf download abzhong/nero-catch --local-dir nero-catch
 ```
-Code only: `git clone https://github.com/abezh10/nero-catch`, then
-`git clone https://github.com/agilexrobotics/agx_arm_urdf nero-catch/third_party/agx_arm_urdf`.
+That copy has no git history. To work with git, clone and then lay the Hugging Face-only files over the clone:
+```bash
+git clone https://github.com/abezh10/nero-catch && cd nero-catch
+hf download abzhong/nero-catch --local-dir . --include "third_party/*" "runs/rl/star_spec3_s/*"   # add what you need
+```
+The AgileX URDF alone also comes from `git clone https://github.com/agilexrobotics/agx_arm_urdf third_party/agx_arm_urdf`.
 
 ## 2. Environment
 
-Reference machine: `env/system.txt` (WSL2 Ubuntu 24.04, Python 3.12, RTX 2080 Super, JAX 0.12.1 / MuJoCo 4.0.1 / Brax 0.14.2).
+Machines: `env/system.txt`. All results so far came from a desktop with an RTX 2080 Super eGPU; work continues on a laptop
+with an RTX 5070 Ti (12 GB). Both run WSL2 Ubuntu 24.04, Python 3.12, JAX 0.12.1 / MuJoCo 4.0.1 / Brax 0.14.2.
 On Windows, everything runs inside WSL2. Install the normal Windows NVIDIA driver only, with no driver inside WSL.
 
 ```bash
-sudo apt install -y python3-venv python3-pip git ffmpeg libegl1 libgl1-mesa-dri
-python3 -m venv ~/venvs/catch && source ~/venvs/catch/bin/activate
-pip install -r env/requirements-catch-frozen.txt   # exact versions; or requirements.txt + requirements-gpu.txt for loose ones
-deactivate
-python3 -m venv ~/venvs/cad && source ~/venvs/cad/bin/activate
-pip install -r env/requirements-cad-frozen.txt     # CadQuery, only for exporting catcher STEP/STL
+sudo apt install -y python3-venv python3-pip git libegl1 libgl1-mesa-dri   # system-wide, once
+bash env/setup.sh         # .venv/ in the repo: exact versions from requirements.txt, CUDA included
+bash env/setup.sh cad     # optional: .venv-cad/, CadQuery, only for exporting legacy hood designs to STEP
+source .venv/bin/activate
 ```
 
 Every `*.sh` script finds the project root from its own location (override with `NERO_ROOT=/path/to/nero-catch`).
-The scripts expect the venvs at `~/venvs/catch` and `~/venvs/cad`.
+The launchers activate `.venv/` themselves. Video files are written with the ffmpeg that `imageio-ffmpeg` bundles, so no system ffmpeg is needed.
 
 Rendering in WSL uses software GL: `MUJOCO_GL=egl GALLIUM_DRIVER=llvmpipe`.
-**Do not** use `GALLIUM_DRIVER=d3d12`; on the reference laptop the Intel iGPU driver crashed Windows.
+**Do not** use `GALLIUM_DRIVER=d3d12`; on the old machine the Intel iGPU driver crashed Windows. It hasn't been tried on the new laptop.
 
 ## 3. Pipeline
 
 | Step | Command | Notes |
 |---|---|---|
-| Build MuJoCo models from URDF + catcher STLs | `python tools/build_model.py` | writes `models/` (already included) |
+| Build MuJoCo models from URDF + catcher STLs | `python tools/build_model.py v2t` | needs `third_party/`; writes `models/` (already included). With no argument it rebuilds every catcher, including `nero_catcher_v3.xml`, the arm template the design tools copy. The star-cup template is `python design/star/star_build.py --template` |
 | Sanity check: ball drop into catcher | `python scripts/physics/drop_test.py` | |
-| Train a webcam policy (GPU) | `bash launch/train/train_gpu_v2t_control_s.sh` | any `launch/train/train_gpu_*.sh`; output in `runs/rl/<name>/` |
-| Fine-tune on the optimized catcher h1 | `bash launch/train/train_gpu_h1_ft_s.sh` | starts from run C's best policy |
-| Watch a policy | `python scripts/viz/watch_policy.py ...` | |
-| Optimize the hooded catcher (CPU) | `bash design_opt/launch/hood_opt_run.sh` | CMA-ES over `tools/hooded_catcher.py`, ~2 h on 12 cores; `hood_opt_resume.sh` continues after an interruption |
-| Held-out validation of top designs | `bash design_opt/launch/hood_validate.sh` | 60 unseen throws, realistic contact |
-| Export a design to STEP/STL | `~/venvs/cad/bin/python design_opt/hood_export_one.py hood_hoodB_3` | into `design_opt/stl/hood/` |
-| Install a design for training | `hood_gen.write_scene(params, "name", models_dir="models")` | then add a mass range in `catch/cam_env.py` |
+| Train the current best policy (GPU) | `bash launch/train/star_spec3_s.sh` | one launcher per run, `launch/train/<run>.sh`; output in `runs/rl/<run>/`, which it overwrites, so copy the launcher under a new run name first; index of runs in `runs/rl/README.md` |
+| Run a whole co-design round (GPU) | `bash launch/pipelines/chain_r3.sh` | shape-conditioned training -> cup search -> specialist; log in `runs/pipelines/`. It overwrites `star_sc3_s`, `star_spec3_s` (the current best) and `design/star/designs/r3_best.json`, so copy it as a new round first |
+| Search cup shapes with the policy in the loop | `python scripts/design/star_search.py --help` | winners in `runs/star_search/`, kept ones in `design/star/designs/` |
+| Evaluate (CPU is fine) | `python scripts/eval/ceiling_tests.py --catcher star --run star_spec3_s --design design/star/designs/r3_best.json --n 1024 --senses cam --no_reach` | results so far in `runs/eval/` |
+| Export a star cup to STL | `python design/star/star_build.py --export design/star/designs/r3_best.json r3_best` | into `design/star/stl/` |
+| Watch the best policy catch | `python scripts/viz/star_reel.py --run star_spec3_s --designs design/star/designs/r3_best.json --video runs/rl/star_spec3_s/reel.mp4` | `--n` throws per design; `scripts/viz/watch_policy.py` does the same for pre-star runs (no star cup) |
 | Rebuild the gallery | `bash gallery/_build/charts.sh`, `designs.sh`, `videos.sh` | open `gallery/index.html` |
+
+Earlier cup generations (`design/legacy/`, see its README) still run:
+
+| Step | Command | Notes |
+|---|---|---|
+| Optimize the hooded catcher (CPU) | `bash launch/design/hood_opt_run.sh` | CMA-ES over `design/legacy/hooded_catcher.py`, ~2 h on 12 cores; `hood_opt_resume.sh` continues after an interruption |
+| Held-out validation of top designs | `bash launch/design/hood_validate.sh` | 60 unseen throws, realistic contact |
+| Export a design to STEP/STL | `.venv-cad/bin/python design/legacy/hood_export_one.py hood_hoodB_3` | into `design/legacy/stl/hood/` |
+| Install a design for training | `hood_gen.write_scene(params, "name", models_dir="models")` | then add a mass range in `catch/cam_env.py` |
 
 ## 4. Real arm
 
-The arm interface (CAN via a gs_usb adapter) is in `sysid/nero_link.py`. System-ID logs and the fitted arm response are in `sysid/`.
+The webcams and the CAN adapter are attached to Windows, so the rig tools (`real/`, `sysid/`) run in **Windows Python**, not in WSL:
+`py -m pip install -r env/requirements-windows.txt`, plus AgileX's `pyAgxArm` SDK, which is not on PyPI.
+The new laptop has no Windows Python yet. The repo now lives inside WSL, so run the tools from
+`\\wsl.localhost\Ubuntu-24.04\home\abzhong\projects\nero-catch` or from a Windows-side clone.
+
+- Camera calibration and ball detection: [`real/README.md`](real/README.md). Nothing there moves the arm.
+- Arm interface (CAN via a gs_usb adapter): `sysid/nero_link.py`. System-ID tests, logs and the fitted arm response: [`sysid/README.md`](sysid/README.md).
+  The simulated arm was fitted with a 110 g cup; the round-3 cup is 239 g, so repeat the system ID with the printed cup before trusting the simulation.
