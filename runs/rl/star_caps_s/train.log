@@ -1,0 +1,18 @@
+Failed to import warp: No module named 'warp'
+Failed to import mujoco_warp: No module named 'warp'
+[star_caps_s] starting from runs/rl/star_aim_s/params_best.pkl
+[star_caps_s] CAPS smoothness loss on: lam_t, lam_s = 0.1,0.05
+[star_caps_s] PPO on star: 4096 envs, 30,000,000 steps, devices [CudaDevice(id=0)]
+[star_caps_s]     3.2 min  step            0  EVAL catch  88.5%  reach  92.1%
+[star_caps_s]     7.8 min  step    2,621,440  train catch  61.0%  reach  78.0%
+[star_caps_s]    10.7 min  step    3,276,800  EVAL catch  83.2%  reach  88.1%
+[star_caps_s]    14.6 min  step    5,242,880  train catch  54.0%  reach  96.0%
+[star_caps_s]    16.8 min  step    6,553,600  EVAL catch  83.8%  reach  88.4%
+[star_caps_s]    18.5 min  step    7,864,320  train catch  61.0%  reach  84.0%
+[star_caps_s]    21.6 min  step    9,830,400  EVAL catch  86.4%  reach  89.5%
+[star_caps_s]    22.5 min  step   10,485,760  train catch  71.0%  reach  97.0%
+[star_caps_s]    25.9 min  step   13,107,200  train catch  68.0%  reach  92.0%
+[star_caps_s]    26.4 min  step   13,107,200  EVAL catch  88.6%  reach  91.5%
+[star_caps_s]    29.8 min  step   15,728,640  train catch  75.0%  reach  94.0%
+[star_caps_s]    31.2 min  step   16,384,000  EVAL catch  89.0%  reach  91.7%
+[star_caps_s]    33.7 min  step   18,350,080  train catch  75.0%  reach  91.0%
