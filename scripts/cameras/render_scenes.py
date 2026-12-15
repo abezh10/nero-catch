@@ -14,6 +14,7 @@ import blenderproc as bproc  # must be the first line: BlenderProc checks, and i
 import argparse, json, random
 from pathlib import Path
 import bpy
+from blenderproc.python.loader.HavenMaterialLoader import identify_texture_maps
 import cv2
 import numpy as np
 
@@ -158,7 +159,7 @@ def main():
     scene.render.motion_blur_shutter = 1.0       # frame 0 -> 1 = exposure start of the top row -> end of the bottom row
     scene.cycles.rolling_shutter_type = "TOP"
     hdris = sorted(ASSETS.glob("hdris/*/*.hdr"))
-    textures = sorted(p.name for p in (ASSETS / "textures").iterdir() if p.is_dir())
+    textures = sorted(p.name for p in (ASSETS / "textures").iterdir() if p.is_dir() and identify_texture_maps(p))  # some lack a colour map
     models = sorted(ASSETS.glob("models/*/*.blend"))
     robot = load_robot(set_dir)
     ball, felt, seam = ball_object()
