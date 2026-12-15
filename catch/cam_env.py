@@ -151,13 +151,18 @@ class CatchCamMJX(CatchMJX):
                  tracker: str = "ekf6", spin_model: str = "const", fps: float = FPS,
                  shape_amp: float = 0.0, shape_zero_frac: float = 0.2, shape_coef=None,
                  star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, star_smooth: bool = False, cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, det: float = 1.0, hold_r: float = 0.035,
-                 reward: str = "v1", aim: str = "shortcut", **kw):
+                 reward: str = "v1", aim: str = "shortcut", effort: float = 0.0, rot_effort: float = 0.0,
+                 still: float = 0.0, effort_ramp: float = 0.0, **kw):
         super().__init__(catcher, randomize=True, **kw)
         # reward "v1": intercept/align shaping against the true ball's drag-free path (CatchMJX._predict), which misses
         # where the ball really arrives by ~15 cm 1 s out; "v2": against the true path with drag and spin, fixed at reset.
         self.reward_ver = reward
         # aim "shortcut": first-order drag compensation (balls arrive ~0.3 m above the target box); "exact": shooting.
         self.aim = aim
+        # motion costs per step: effort per metre the cup moves (the plain distance, so one steady move is cheapest),
+        # rot_effort per radian its axis turns, still per (m/s)^2 of cup speed once the ball has been held 10 steps;
+        # all scaled by a ramp from 0 to 1 over effort_ramp env steps (per env, counted across episodes)
+        self.effort, self.rot_effort, self.still, self.effort_ramp = effort, rot_effort, still, effort_ramp
         if mass_range is None:   # catcher + mounting hardware, per design (v3: printed part 120 g + bolts)
             mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140), "h1": (0.140, 0.165), "h1c": (0.140, 0.165), "e2": (0.120, 0.165)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%; h1/h1c: hood optimizer winner hoodB_2, est. 142 g + 10 g, +-8% (h1c = same part, 12x16 collision grid, ~2x faster MJX); e2: round-2 rigid winner rigidE2_2, 119 g calibrated / ~150 g solid print + 8 g
         m = self.mj_model
@@ -620,7 +625,8 @@ class CatchCamMJX(CatchMJX):
             "c_incup": jp.array(False), "c_cupv": jp.zeros(3), "c_away": jp.array(False),
             "c_rng": rng, "c_target": q0, "c_noise_key": k_noise, "c_cd": cd, "c_T": T,
             "c_prev_a": jp.zeros(7), "c_hold": jp.array(0), "c_prev_cup": self._cup(data)[0],
-            "c_reached": jp.array(False)})
+            "c_prev_z": self._cup(data)[1], "c_reached": jp.array(False),
+            "ramp_steps": jp.array(0.0)})   # no c_ prefix: FreshAutoReset keeps it across episodes
         obs = self._obs(data, info)
         metrics = {"caught": jp.array(0.0), "reached": jp.array(0.0), "intercept_r": jp.array(0.0),
                    "hold_r": jp.array(0.0)}
@@ -710,7 +716,12 @@ class CatchCamMJX(CatchMJX):
         p_act = 0.01 * jp.sum((a - info["c_prev_a"]) ** 2)
         p_vel = 0.0005 * jp.sum(data.qvel[:7] ** 2)
         p_low = jp.where(c[2] < 0.15, 1.0, 0.0)
-        reward = r_intercept + r_near + r_align + r_hold + reward_c - p_act - p_vel - p_low
+        ramp = jp.clip(info["ramp_steps"] / self.effort_ramp, 0.0, 1.0) if self.effort_ramp > 0 else 1.0
+        p_move = ramp * (self.effort * jp.linalg.norm(cup_v) * self.ctrl_dt
+                         + self.rot_effort * jp.arccos(jp.clip(z @ info["c_prev_z"], -1.0, 1.0))
+                         + self.still * (cup_v @ cup_v) * (hold >= 10))
+        info["c_prev_z"], info["ramp_steps"] = z, info["ramp_steps"] + 1
+        reward = r_intercept + r_near + r_align + r_hold + reward_c - p_act - p_vel - p_low - p_move
         info["c_prev_a"] = a
 
         bad = jp.any(~jp.isfinite(data.qpos)) | jp.any(~jp.isfinite(data.qvel))
