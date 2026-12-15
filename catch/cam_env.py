@@ -94,6 +94,40 @@ SIGMA_SW = 0.02         # magnus tracker: spin-vector random walk, 1/s per sqrt(
 S_PRIOR = 0.03          # magnus tracker: prior std of the spin vector per axis, 1/s (tuned)
 
 
+NG, T_GRID = 64, 1.6     # meeting-point search: path sampled at NG times over T_GRID s (as CatchMJX._predict)
+
+
+def flight_path(p, v, e, c_drag, magnus, n=NG, T=T_GRID):
+    """Ball flight from (p, v) with quadratic drag c_drag and spin e (magnus: spin vector, push e x v; else a constant
+    push e): positions, velocities and accelerations at n times over T s, t = 0 included (4 substeps per interval)."""
+    h = T / (n - 1) / 4
+    acc = lambda vv: G - c_drag * jp.linalg.norm(vv) * vv + (jp.cross(e, vv) if magnus else e)
+
+    def step(carry, _):
+        pp, vv = carry
+        for _ in range(4):
+            a = acc(vv); pp = pp + vv * h + 0.5 * a * h * h; vv = vv + a * h
+        return (pp, vv), (pp, vv)
+    _, (P, V) = jax.lax.scan(step, (p, v), None, length=n - 1)
+    P, V = jp.concatenate([p[None], P]), jp.concatenate([v[None], V])
+    return P, V, jax.vmap(acc)(V)
+
+
+def closest(P, V, A, c, valid=None):
+    """Closest approach of a sampled path (flight_path, t = 0 at its first sample) to point c, refined between samples
+    by one Newton step on the distance: -> point, time, velocity there, distance."""
+    h = T_GRID / (P.shape[0] - 1)
+    d = jp.linalg.norm(P - c, axis=1)
+    if valid is not None:
+        d = jp.where(valid, d, jp.inf)
+    i = jp.argmin(d)
+    r, v, a = P[i] - c, V[i], A[i]
+    dt = jp.clip(-(r @ v) / (v @ v + r @ a + 1e-6), -h, h)
+    dt = jp.where(i == 0, jp.maximum(dt, 0.0), dt)
+    Pc = P[i] + v * dt + 0.5 * a * dt * dt
+    return Pc, i * h + dt, v + a * dt, jp.linalg.norm(Pc - c)
+
+
 def ekf_predict(x, P, dt, c, magnus=False):
     n = x.shape[0]
     if n == 9 and magnus:                       # nonlinear (s x v): linearise the propagation numerically
@@ -116,8 +150,14 @@ class CatchCamMJX(CatchMJX):
                  arm: str = "fit", obs: str = "v1", sense: str = "cam", dpow: float = 1.0, priv: bool = False, contact: str = "soft",
                  tracker: str = "ekf6", spin_model: str = "const", fps: float = FPS,
                  shape_amp: float = 0.0, shape_zero_frac: float = 0.2, shape_coef=None,
-                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, star_smooth: bool = False, cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, det: float = 1.0, hold_r: float = 0.035, **kw):
+                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, star_smooth: bool = False, cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, det: float = 1.0, hold_r: float = 0.035,
+                 reward: str = "v1", aim: str = "shortcut", **kw):
         super().__init__(catcher, randomize=True, **kw)
+        # reward "v1": intercept/align shaping against the true ball's drag-free path (CatchMJX._predict), which misses
+        # where the ball really arrives by ~15 cm 1 s out; "v2": against the true path with drag and spin, fixed at reset.
+        self.reward_ver = reward
+        # aim "shortcut": first-order drag compensation (balls arrive ~0.3 m above the target box); "exact": shooting.
+        self.aim = aim
         if mass_range is None:   # catcher + mounting hardware, per design (v3: printed part 120 g + bolts)
             mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140), "h1": (0.140, 0.165), "h1c": (0.140, 0.165), "e2": (0.120, 0.165)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%; h1/h1c: hood optimizer winner hoodB_2, est. 142 g + 10 g, +-8% (h1c = same part, 12x16 collision grid, ~2x faster MJX); e2: round-2 rigid winner rigidE2_2, 119 g calibrated / ~150 g solid print + 8 g
         m = self.mj_model
@@ -164,7 +204,9 @@ class CatchCamMJX(CatchMJX):
         self.hold_r = float(hold_r)  # non-star catchers: held = ball within hold_r of cup_center (+ moving with it)
         self.sense = sense  # "cam" = tracker estimate (real); "perfect" = true ball state (ceiling analysis only)
         self.priv = priv    # True: obs = {"state": policy obs, "privileged_state": policy obs + true state for the critic}
-        self.obs_ver = obs  # "v1": original 48-dim layout; "v2": no release time, + tracker lock/uncertainty, action history
+        self.obs_ver = obs  # "v1": original 48-dim layout; "v2": no release time, + tracker lock/uncertainty, action history;
+                            # "v3": v2 with the meeting point from the tracker's own path model (drag + spin, refined
+                            # between samples) + meeting-point uncertainty and tracker health (6 inputs, at the very end)
         self.arm = arm      # "fit": measured real-arm response (command filter + stiff servo); "legacy": old guess
         if arm == "fit":
             self.kp0, self.kv0, self.tau0 = jp.array(FIT_KP), jp.array(FIT_KV), jp.array(FIT_TAU)
@@ -366,11 +408,13 @@ class CatchCamMJX(CatchMJX):
 
     # ------------------------------------------------------------------ observation
     def _obs(self, data, info):
-        o = self._obs_policy(data, info)
+        o, extra = self._obs_policy(data, info)
         if self.star:
             o = jp.concatenate([o, SC.code_obs(info["c_star"])])
         if self.shape_on:      # shape code for the policy (unit scale)
             o = jp.concatenate([o, jp.ravel(info["c_ffd"]) / max(self.shape_amp, 1.0)])
+        if self.obs_ver == "v3":   # last, so a v2 checkpoint extends to v3 by appending zero weights
+            o = jp.concatenate([o, extra])
         o = jp.where(jp.isfinite(o), o, 0.0)
         if not self.priv:
             return o
@@ -409,12 +453,16 @@ class CatchCamMJX(CatchMJX):
                 - info["c_cdrag"] * jp.linalg.norm(bv) * bv
         else:
             side = self._a_side(info)
-        if self.sense in ("perfect", "true_state"):
-            P, t, vP, miss = self._predict_acc(bp, bv, c, G + side)
+        if self.sense not in ("perfect", "true_state") and self.incup_latch:
+            bp = jp.where(info["c_incup"], c, bp)
+            bv = jp.where(info["c_incup"], info["c_cupv"], bv)
+        if self.obs_ver == "v3":       # the path model the tracker itself uses (or the true one for the oracles)
+            if self.sense in ("perfect", "true_spin"):
+                e, cd, mag = info["c_spin"], info["c_cdrag"], self.spin_model == "magnus"
+            else:
+                e, cd, mag = (info["c_x"][6:9] if self.nx == 9 else jp.zeros(3)), self.c_nom, self.mag
+            P, t, vP, miss = closest(*flight_path(bp, bv, e, cd, mag), c)
         else:
-            if self.incup_latch:
-                bp = jp.where(info["c_incup"], c, bp)
-                bv = jp.where(info["c_incup"], info["c_cupv"], bv)
             P, t, vP, miss = self._predict_acc(bp, bv, c, G + side)
         k1, k2 = jax.random.split(info["c_noise_key"])
         q = data.qpos[:7] + jax.random.normal(k1, (7,)) * 0.002
@@ -431,13 +479,33 @@ class CatchCamMJX(CatchMJX):
         age = jp.minimum(data.time - info["c_tx"], 1.0) * lock
         if self.sense in ("perfect", "true_state"):
             lock, t_lock, sd, age = jp.float32(1.0), data.time, jp.zeros(6), jp.float32(0.0)
-        return jp.concatenate([q, qd * 0.2, info["c_target"], c, z, x, bp - c, bv * 0.2, bp,
-                               jp.array([t_lock]), P - c, jp.array([t]), vP * 0.2, jp.array([miss]),
-                               jp.array([lock, age]), sd, info["c_abuf"][0], info["c_abuf"][1]])
+        o = jp.concatenate([q, qd * 0.2, info["c_target"], c, z, x, bp - c, bv * 0.2, bp,
+                            jp.array([t_lock]), P - c, jp.array([t]), vP * 0.2, jp.array([miss]),
+                            jp.array([lock, age]), sd, info["c_abuf"][0], info["c_abuf"][1]])
+        if self.obs_ver != "v3":
+            return o, None
+        # meeting-point uncertainty: the filter's position covariance carried (constant velocity) to the meeting time,
+        # seen across the ball's direction (2 std + correlation) and along it (as a time std); tracker health: the last
+        # detection's NIS and the count of rejected detections in a row
+        Pm = info["c_P"]
+        tau = t + jp.maximum(data.time - info["c_tx"], 0.0)
+        S = Pm[:3, :3] + tau * (Pm[:3, 3:6] + Pm[3:6, :3]) + tau * tau * Pm[3:6, 3:6]
+        sp = jp.linalg.norm(vP) + 1e-6
+        vh = vP / sp
+        e1 = jp.cross(vh, jp.array([0.0, 0.0, 1.0])); e1 = e1 / (jp.linalg.norm(e1) + 1e-6)
+        E = jp.stack([e1, jp.cross(vh, e1)], axis=1)
+        C = E.T @ S @ E
+        s1, s2 = jp.sqrt(jp.maximum(C[0, 0], 1e-12)), jp.sqrt(jp.maximum(C[1, 1], 1e-12))
+        st = jp.sqrt(jp.maximum(vh @ S @ vh, 0.0)) / sp
+        extra = jp.array([jp.minimum(s1, 1.0) * 10, jp.minimum(s2, 1.0) * 10, jp.clip(C[0, 1] / (s1 * s2), -1, 1),
+                          jp.minimum(st, 1.0) * 10, jp.minimum(info["c_dbg"][1], 50.0) / 10, info["c_nrej"] / 4.0])
+        if self.sense in ("perfect", "true_state"):
+            extra = jp.zeros(6)
+        return o, extra
 
     @property
     def observation_size(self):
-        n = (48 if self.obs_ver == "v1" else 70) + (SF.NT * SF.NZ if self.shape_on else 0) + ((SC.N_CODE_RIB if self.star_rib else SC.N_CODE) if self.star else 0)
+        n = {"v1": 48, "v2": 70, "v3": 76}[self.obs_ver] + (SF.NT * SF.NZ if self.shape_on else 0) + ((SC.N_CODE_RIB if self.star_rib else SC.N_CODE) if self.star else 0)
         if not self.priv:
             return n
         return {"state": (n,), "privileged_state": (n + self.n_priv_extra,)}
@@ -484,7 +552,12 @@ class CatchCamMJX(CatchMJX):
         mb = U(kd[0], 0.0560, 0.0594)
         c_drag = 0.5 * RHO * cd * jp.pi * self.radius ** 2 / mb
         v0 = (pt - p0 - 0.5 * G * T ** 2) / T
-        v0 = v0 + c_drag * jp.linalg.norm(v0) * v0 * T / 2
+        if self.aim == "exact":     # shooting: correct the release velocity until the drag path ends at the target
+            for _ in range(3):
+                Pa, _, _ = flight_path(p0, v0, jp.zeros(3), c_drag, False, n=33, T=T)
+                v0 = v0 + (pt - Pa[-1]) / T
+        else:
+            v0 = v0 + c_drag * jp.linalg.norm(v0) * v0 * T / 2
         d = U(kd[9], 0.0, 1.0) ** self.dpow if self.mixed else jp.array(1.0 if self.fixed_d is None else self.fixed_d)
         spin = jax.random.normal(kd[1], (3,)) * (SPIN_S if self.spin_model == "magnus" else 0.3) * d
 
@@ -495,6 +568,9 @@ class CatchCamMJX(CatchMJX):
                 "c_adelay": jp.where(U(kd[10], 0.0, 1.0) < d, jax.random.randint(kd[8], (), 0, 3), 0),
                 "c_abuf": jp.zeros((3, 7)), "c_spin": spin, "c_cdrag": c_drag,
                 "c_tau": self.tau0 * (1 + d * U(kd[11], -0.15, 0.15, (7,))), "c_tf": q0}
+        if self.reward_ver == "v2":   # the ball's true flight (until it touches something), for the shaping reward
+            Pt, Vt, _ = flight_path(p0, v0, spin, c_drag, self.spin_model == "magnus")
+            info["c_tpath"] = jp.concatenate([Pt, Vt], axis=1)
         if self.shape_on:
             ks = jax.random.split(jax.random.fold_in(k_dr, 7))
             if self.shape_coef is not None:
@@ -599,6 +675,15 @@ class CatchCamMJX(CatchMJX):
         info["c_hold"] = hold
 
         _, t_star, v_star, miss = self._predict(bp, bv, c)     # privileged (true-state) reward shaping
+        if self.reward_ver == "v2":   # until the ball first reaches the cup: its true path (drag + spin) from reset
+            tp = info["c_tpath"]
+            valid = jp.arange(NG) * (T_GRID / (NG - 1)) >= data.time
+            mag = self.spin_model == "magnus"
+            A = jax.vmap(lambda vv: G - info["c_cdrag"] * jp.linalg.norm(vv) * vv
+                         + (jp.cross(info["c_spin"], vv) if mag else info["c_spin"]))(tp[:, 3:])
+            _, tc, vc, mc = closest(tp[:, :3], tp[:, 3:], A, c, valid)
+            use = ~info["c_reached"] & jp.any(valid)
+            t_star, v_star, miss = jp.where(use, tc - data.time, t_star), jp.where(use, vc, v_star), jp.where(use, mc, miss)
         in_flight = (t_star > 0.0) & (~held)
         r_intercept = 0.5 * jp.exp(-(miss / 0.08) ** 2) * in_flight
         r_near = 0.3 * jp.exp(-(dist / 0.15) ** 2)

@@ -127,7 +127,14 @@ def main():
                     help="cam env only: mixed = each TRAINING throw draws a difficulty 0-1 (eval is always full)")
     ap.add_argument("--cams", type=int, default=1, help="cam env only: number of webcams (2 = stereo)")
     ap.add_argument("--arm", default="fit", choices=["fit", "legacy"], help="cam env only: measured arm response or the old guess")
-    ap.add_argument("--obs", default="v1", choices=["v1", "v2"], help="cam env only: v2 = no release time, + tracker state, action history")
+    ap.add_argument("--obs", default="v1", choices=["v1", "v2", "v3"],
+                    help="cam env only: v2 = no release time, + tracker state, action history; v3 = v2 with a drag-aware "
+                         "meeting point + its uncertainty and tracker health")
+    ap.add_argument("--reward", default="v1", choices=["v1", "v2"],
+                    help="cam env only: v2 = intercept/align shaping against the true path with drag and spin (v1: drag-free)")
+    ap.add_argument("--aim", default="shortcut", choices=["shortcut", "exact"],
+                    help="cam env only: exact = throws really pass through the target box (shortcut arrives ~0.3 m high)")
+    ap.add_argument("--entropy", type=float, default=5e-3, help="PPO entropy cost (exploration)")
     ap.add_argument("--dpow", type=float, default=1.0,
                     help="mixed difficulty: d = U**dpow (0.5 = skewed toward full realism, mean 0.67)")
     ap.add_argument("--lr_sched", default="none", choices=["none", "adaptive_kl"])
@@ -147,7 +154,7 @@ def main():
         from catch.cam_env import CatchCamMJX
         kw = dict(n_cams=a.cams, incup_latch=True, arm=a.arm, obs=a.obs, priv=a.priv, contact=a.contact, tracker=a.tracker, spin_model=a.spin_model, fps=a.fps,
                   shape_amp=a.shape_amp, shape_zero_frac=a.shape_zero_frac, cushion=a.cushion, cushion_mode=a.cushion_mode,
-                  sense=a.sense, calib=a.calib)
+                  sense=a.sense, calib=a.calib, reward=a.reward, aim=a.aim)
         if a.catcher in ("star", "star_rib"):
             kw.update(star_spread=a.star_spread, star_smooth=a.star_smooth)
             if a.star_center:
@@ -211,7 +218,7 @@ def main():
         environment=env, eval_env=eval_env, wrap_env_fn=wrap_fresh_light,
         num_timesteps=a.steps, episode_length=260, action_repeat=1,
         num_envs=a.envs, num_eval_envs=a.eval_envs, num_evals=a.evals, deterministic_eval=True,
-        learning_rate=a.lr, entropy_cost=5e-3, restore_params=restore, restore_value_fn=not a.fresh_critic,
+        learning_rate=a.lr, entropy_cost=a.entropy, restore_params=restore, restore_value_fn=not a.fresh_critic,
         learning_rate_schedule=None if a.lr_sched == "none" else "ADAPTIVE_KL", desired_kl=0.01, discounting=0.99, gae_lambda=0.95,
         unroll_length=20, batch_size=1024, num_minibatches=32, num_updates_per_batch=4,
         normalize_observations=True, reward_scaling=1.0, clipping_epsilon=0.2, max_grad_norm=1.0,
