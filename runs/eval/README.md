@@ -24,5 +24,6 @@ detection errors, spin) on a fixed set of throws, from `scripts/eval/ceiling_tes
 | `star_sc2_r1best.out` | Shape-conditioned policy `star_sc2_s` on the round-1 winning cup | 70.5% webcam, 62.8% perfect sensing | Hugging Face only until 2026-12-10 |
 | `tracker_bench.json` | Error of the tracker's predicted meeting point (median, p75, share within 30 mm) at 0.4 / 0.3 / 0.2 / 0.1 s before arrival, per tracker variant and noise setting (`scripts/eval/tracker_bench.py`, appends) | — | `2430215` |
 | `tracker_bench60.out`, `60b`, `60c`, `60d` | Four rounds of tuning the 60 fps tracker on 2048 recorded throws (`runs/catch_records/e2_stereo_ft_s_60fps.npz`) | Best: `magnus SIGMA_A_SPIN=1.6 S_PRIOR=0.03`, meeting-point error 41 / 30 / 23 mm at 0.3 / 0.2 / 0.1 s | Hugging Face only until 2026-12-10 |
+| `tile_cost.out` | MJX physics speed of `scene_star.xml` with and without the cup's 216 collision tiles, batch 4096, GPU (`scripts/checks/mjx_bench.py --no_cup_collision`) | 280k vs 600k steps/s: the tiles take half the physics time | — |
 
 These files were in `design_opt/logs/`, `runs/ceiling/` and loose in `runs/` before the 2026-12-10 reorganisation.

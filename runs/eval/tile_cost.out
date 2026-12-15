@@ -1,0 +1,7 @@
+jax 0.12.1 devices: [CudaDevice(id=0)]
+models/scene_star.xml: batch 1024: 97,174 physics steps/s (compile 29s)
+models/scene_star.xml: batch 4096: 279,532 physics steps/s (compile 21s)
+cup collision off: 217 geoms
+jax 0.12.1 devices: [CudaDevice(id=0)]
+models/scene_star.xml: batch 1024: 286,375 physics steps/s (compile 17s)
+models/scene_star.xml: batch 4096: 600,111 physics steps/s (compile 15s)
