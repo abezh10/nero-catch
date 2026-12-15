@@ -1,0 +1,22 @@
+# Changes and their before/after scores
+
+One row per change to the policy, its training or the benchmark, with the score before and after on the same throws.
+Records come from `scripts/eval/record_catches.py` (2048 throws, round-3 cup, seed 2024, magnus tracker, CPU),
+calmness from `scripts/eval/calm_metrics.py`, and paired catch tests from `scripts/eval/compare_runs.py`.
+
+What the columns mean:
+- **catch**: share of throws held at the end of the episode. Differences under 2 points are noise unless the paired
+  test says otherwise.
+- **path**: median distance the cup travels from release to the ball's entry, divided by the straight-line distance
+  between where it started and where it caught. 1.0 = one straight move.
+- **peaks**: median number of separate speed peaks in that move (1 = one smooth move).
+- **peak speed**: median of the cup's top speed, m/s.
+- **after**: median cup speed 0.5 s after the ball entered, caught throws only, m/s (0 = still once it has the ball).
+
+Throw sets: **shortcut** = the throws every number before 2026-12-15 used (they arrive about 0.29 m above the target
+box, because the release velocity's drag correction is only first-order); **exact** = release velocity solved so the
+ball really reaches the target box (`--aim exact`).
+
+| Date | Change | Throws | Policy | catch | path | peaks | peak speed | after | Files |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-15 | Baseline: current best | shortcut | `star_spec3_s` | 86.6% | 2.05 | 7 | 1.07 | 0.34 | `calm_star_spec3_s_r3.json` |
