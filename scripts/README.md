@@ -10,6 +10,7 @@ each one puts every `scripts/<group>/` folder on its path.
 | `design/` | Search and check star-cup designs | `star_search.py` (CMA-ES with the policy in the loop), `star_top.py` (re-score the best), `star_spread_check.py`, `rib_check.py`, `shape_field_check.py`, `star_e2like.py` |
 | `physics/` | Physics calibration and scripted (non-RL) feasibility tests | `bounce_cal.py`, `drop_test.py`, `feasibility.py`, `give_feasibility.py`, `reach_map.py`, `scoop_test.py`, `catcher_test.py`, `throw_preview.py` |
 | `viz/` | Watch and record | `watch_policy.py` (live, also the shared policy loader), `watch_grid.py`, `camera_view.py` (webcam view), `star_reel.py`, `best_reel.py`, `watch_throws.py`, `view.py`, `rl_watch.py` (old SB3 runs) |
+| `cameras/` | Make webcam data to measure the ball detector: rendered frames with known ball positions | `make_render_jobs.py` (per-frame camera, ball and arm poses from recorded throws); formats in [`cameras/README.md`](cameras/README.md) |
 | `checks/` | Smoke tests and benchmarks of the environments and MJX | `env_smoke.py`, `mjx_check.py`, `mjx_env_smoke.py`, `mjx_bench.py`, `mjx_profile.py`, `mjx_batch.py`, `mjx_variants.py`, `mjx_pershape_check.py`, `shape_env_check.py`, `star_env_check.py`, `grid_profile.py`, `render_bench.py`, `wsl_check.sh` |
 | `train/` | Training extras beyond `catch/train_mjx.py` | `distill.py` (teacher-student DAgger) |
 | `sync/` | Mirror the project to Hugging Face | `hf_sync.py` (upload everything git leaves out; `--move` replays a reorganisation on the Hub) |
