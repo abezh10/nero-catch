@@ -6,7 +6,7 @@ each one puts every `scripts/<group>/` folder on its path.
 
 | Folder | Use it to | Main entry points |
 |---|---|---|
-| `eval/` | Measure a trained system: catch rate, where catches are lost, sensitivity | `ceiling_tests.py` (catch rate + ceilings; `--calib`, `--det`, `--cam_y` sweeps), `cam_sweep.py`, `diagnose.py`, `star_robust.py`, `tracker_bench.py`, `mass_sweep.py`, `cushion_diag.py`, `record_catches.py` (every step of every throw, `--design`, `--env`), `calm_metrics.py` (how much the cup moves per catch), `cam_check.py` |
+| `eval/` | Measure a trained system: catch rate, where catches are lost, sensitivity | `ceiling_tests.py` (catch rate + ceilings; `--calib`, `--det`, `--cam_y` sweeps), `cam_sweep.py`, `diagnose.py`, `star_robust.py`, `tracker_bench.py`, `mass_sweep.py`, `cushion_diag.py`, `record_catches.py` (every step of every throw, `--design`, `--env`), `calm_metrics.py` (how much the cup moves per catch), `compare_runs.py` (two records on the same throws, paired test), `cam_check.py` |
 | `design/` | Search and check star-cup designs | `star_search.py` (CMA-ES with the policy in the loop), `star_top.py` (re-score the best), `star_spread_check.py`, `rib_check.py`, `shape_field_check.py`, `star_e2like.py` |
 | `physics/` | Physics calibration and scripted (non-RL) feasibility tests | `bounce_cal.py`, `drop_test.py`, `feasibility.py`, `give_feasibility.py`, `reach_map.py`, `scoop_test.py`, `catcher_test.py`, `throw_preview.py` |
 | `viz/` | Watch and record | `watch_policy.py` (live, also the shared policy loader), `watch_grid.py`, `camera_view.py` (webcam view), `star_reel.py`, `best_reel.py`, `watch_throws.py`, `view.py`, `rl_watch.py` (old SB3 runs) |
