@@ -20,3 +20,4 @@ ball really reaches the target box (`--aim exact`).
 | Date | Change | Throws | Policy | catch | path | peaks | peak speed | after | Files |
 |---|---|---|---|---|---|---|---|---|---|
 | 2026-12-15 | Baseline: current best | shortcut | `star_spec3_s` | 86.6% | 2.05 | 7 | 1.07 | 0.34 | `calm_star_spec3_s_r3.json` |
+| 2026-12-15 | Drag-aware meeting point inputs (`obs v3`), zero-shot: same weights, the 6 new inputs unused | shortcut | `star_spec3_s` | 86.7% (p = 0.93) | 2.01 | 7 | 1.06 | 0.34 | `compare.out`; action changes 15% smaller (0.229 vs 0.268 rms) |

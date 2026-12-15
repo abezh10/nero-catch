@@ -1,0 +1,17 @@
+== star_spec3_s_r3  vs  star_spec3_s_r3_obs3
+   A: params_best.pkl  env ''
+   B: params_best.pkl  env 'obs=v3'
+   catch  A  86.6%   B  86.7%   (paired on 2048 identical throws: only A caught 69, only B caught 71, McNemar p = 0.933)
+   bounced out  A  4.2%  B  4.2%   never in  A  9.1%  B  9.0%
+   metric            A median  B median    A p90    B p90
+   path_ratio           2.049     2.012    3.662    3.614
+   path_ratio_1hz       1.199     1.186    1.728    1.711
+   settle_s             0.090     0.090    0.150    0.150
+   to_go_0p3_m          0.081     0.079    0.144    0.142
+   speed_peaks          7.000     7.000    9.000    9.000
+   jerk_ratio          59.568    59.082  130.694  129.481
+   rot_ratio            3.075     3.027    5.154    5.027
+   peak_speed           1.065     1.061    1.368    1.349
+   speed_after_0p5      0.335     0.339    0.583    0.576
+   dact_rms             0.268     0.229    0.346    0.298
+
