@@ -1,0 +1,16 @@
+detector on synth_r3: 966 frames, 394 clear views, median HSV window {'lo': [20, 15, 68], 'hi': [49, 212, 255]} (32 throws)
+                                measured         cam_env assumes
+sig_c (px)                [0.364, 1.139]              [0.3, 1.5]
+blur_c (/px)                       0.087                    0.15
+sig_r (px)                [0.591, 0.591]              [0.3, 1.0]
+blur_r (/px)                       0.147                     0.1
+rbias (px)               [-1.155, 0.489]             [-0.6, 0.6]
+pdrop                              0.183            [0.02, 0.15]
+p_det_hidden                       0.584                     0.3
+pout                               0.159                    0.01
+dropout by r_px (r, p, n): [[9.42, 0.133, 15], [12.82, 0.174, 201], [18.11, 0.2, 165], [30.05, 0.154, 13]]
+dropout by blur (blur, p, n): [[1.38, 0.168, 131], [3.13, 0.189, 212], [6.44, 0.208, 48]]
+radius bias by r_px: [[9.3, -0.717], [12.8, -0.405], [18.2, -0.569], [30.7, -0.124]]
+detection by visible fraction (vis, p, n): [[0.04, 0.5, 60], [0.36, 0.882, 17], [0.69, 0.744, 129], [0.83, 0.744, 312], [0.97, 0.82, 400]]
+first lock: {'found': 0.652, 'false': 0.4493, 'by_r_px': [[9.42, 0.4, 15], [12.82, 0.353, 201], [18.11, 0.339, 165], [30.05, 0.308, 13]]}
+static false detections: {'rate': 0.1118, 'share_of_outliers': 0.249}
