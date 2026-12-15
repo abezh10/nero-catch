@@ -55,7 +55,8 @@ training eval; the 2048-throw scores and calmness are in `runs/eval/changes.md`.
 | `star_aim_s` | `star` r3 | Control for `star_calm1_s`: new throws and inputs only, old reward | `star_spec3_s` | 88.1% | Finished |
 | `star_calm_w2_s` | `star` r3 | Motion costs, weight 2 (cup travel, cup turning, staying still once caught) | `star_calm1_s` | 87.9% | Finished |
 | `star_calm_w5_s` | `star` r3 | Motion costs, weight 5 | `star_calm1_s` | 88.8% | Finished |
-| `star_calm_w10_s` | `star` r3 | Motion costs, weight 10 | `star_calm1_s` | | Running |
+| `star_calm_w10_s` | `star` r3 | Motion costs, weight 10 | `star_calm1_s` | 88.9% | Finished |
+| `star_caps_s` | `star` r3 | CAPS smoothness loss on the policy mean (`--caps 0.1,0.05`) | `star_aim_s` | | Running |
 
 ## Other star-cup experiments
 

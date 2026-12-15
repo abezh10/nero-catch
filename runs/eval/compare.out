@@ -66,3 +66,71 @@
    speed_after_0p5      0.438     0.415    0.619    0.578
    dact_rms             0.239     0.259    0.301    0.322
 
+== star_spec3_s_r3_obs3_exact  vs  star_aim_s_r3_exact
+   A: params_best.pkl  env 'obs=v3,aim=exact'
+   B: best: step 22,937,600 (eval 88.1%)  env 'obs=v3,aim=exact'
+   catch  A  80.2%   B  88.6%   (paired on 2048 identical throws: only A caught 89, only B caught 260, McNemar p = 1.47e-20)
+   bounced out  A  4.1%  B  3.6%   never in  A 15.7%  B  7.8%
+   metric            A median  B median    A p90    B p90
+   path_ratio           3.071     3.155    6.328    6.622
+   path_ratio_1hz       1.530     1.596    3.088    3.196
+   settle_s             0.080     0.070    0.120    0.100
+   to_go_0p3_m          0.107     0.101    0.163    0.160
+   speed_peaks          7.000     7.000    8.000    8.000
+   jerk_ratio          92.680    93.139  256.155  247.914
+   rot_ratio            3.638     3.521    6.546    6.125
+   peak_speed           1.052     1.060    1.332    1.379
+   speed_after_0p5      0.438     0.410    0.619    0.552
+   dact_rms             0.239     0.249    0.301    0.312
+
+== star_calm1_s_r3_exact  vs  star_calm_w2_s_r3_exact
+   A: best: step 13,107,200 (eval 87.6%)  env 'obs=v3,aim=exact'
+   B: best: step 26,214,400 (eval 87.9%)  env 'obs=v3,aim=exact'
+   catch  A  86.4%   B  87.5%   (paired on 2048 identical throws: only A caught 108, only B caught 131, McNemar p = 0.155)
+   bounced out  A  4.2%  B  4.5%   never in  A  9.4%  B  7.9%
+   metric            A median  B median    A p90    B p90
+   path_ratio           3.084     3.210    6.275    6.740
+   path_ratio_1hz       1.524     1.509    2.951    2.926
+   settle_s             0.080     0.070    0.110    0.120
+   to_go_0p3_m          0.102     0.095    0.160    0.152
+   speed_peaks          7.000     7.000    9.000    9.000
+   jerk_ratio          94.794   101.121  245.524  270.961
+   rot_ratio            3.582     3.501    6.315    5.966
+   peak_speed           1.071     1.101    1.391    1.422
+   speed_after_0p5      0.415     0.311    0.578    0.464
+   dact_rms             0.259     0.279    0.322    0.343
+
+== star_calm1_s_r3_exact  vs  star_calm_w5_s_r3_exact
+   A: best: step 13,107,200 (eval 87.6%)  env 'obs=v3,aim=exact'
+   B: best: step 13,107,200 (eval 88.8%)  env 'obs=v3,aim=exact'
+   catch  A  86.4%   B  86.7%   (paired on 2048 identical throws: only A caught 98, only B caught 104, McNemar p = 0.725)
+   bounced out  A  4.2%  B  4.6%   never in  A  9.4%  B  8.6%
+   metric            A median  B median    A p90    B p90
+   path_ratio           3.084     3.075    6.275    6.257
+   path_ratio_1hz       1.524     1.484    2.951    2.829
+   settle_s             0.080     0.080    0.110    0.120
+   to_go_0p3_m          0.102     0.097    0.160    0.154
+   speed_peaks          7.000     7.000    9.000    9.000
+   jerk_ratio          94.794    97.162  245.524  253.001
+   rot_ratio            3.582     3.597    6.315    6.122
+   peak_speed           1.071     1.079    1.391    1.412
+   speed_after_0p5      0.415     0.356    0.578    0.498
+   dact_rms             0.259     0.274    0.322    0.338
+
+== star_aim_s_r3_exact  vs  star_calm1_s_r3_exact
+   A: best: step 22,937,600 (eval 88.1%)  env 'obs=v3,aim=exact'
+   B: best: step 13,107,200 (eval 87.6%)  env 'obs=v3,aim=exact'
+   catch  A  88.6%   B  86.4%   (paired on 2048 identical throws: only A caught 128, only B caught 84, McNemar p = 0.00305)
+   bounced out  A  3.6%  B  4.2%   never in  A  7.8%  B  9.4%
+   metric            A median  B median    A p90    B p90
+   path_ratio           3.155     3.084    6.622    6.275
+   path_ratio_1hz       1.596     1.524    3.196    2.951
+   settle_s             0.070     0.080    0.100    0.110
+   to_go_0p3_m          0.101     0.102    0.160    0.160
+   speed_peaks          7.000     7.000    8.000    9.000
+   jerk_ratio          93.139    94.794  247.914  245.524
+   rot_ratio            3.521     3.582    6.125    6.315
+   peak_speed           1.060     1.071    1.379    1.391
+   speed_after_0p5      0.410     0.415    0.552    0.578
+   dact_rms             0.249     0.259    0.312    0.322
+

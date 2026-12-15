@@ -1,0 +1,32 @@
+Failed to import warp: No module named 'warp'
+Failed to import mujoco_warp: No module named 'warp'
+[star_calm_w5_s] starting from runs/rl/star_calm1_s/params_best.pkl
+[star_calm_w5_s] PPO on star: 4096 envs, 30,000,000 steps, devices [CudaDevice(id=0)]
+W1215 13:09:08.113379  169843 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+[star_calm_w5_s]     3.3 min  step            0  EVAL catch  84.7%  reach  88.9%
+[star_calm_w5_s]     7.6 min  step    2,621,440  train catch  64.0%  reach  75.0%
+[star_calm_w5_s]    10.4 min  step    3,276,800  EVAL catch  85.2%  reach  90.1%
+[star_calm_w5_s]    13.9 min  step    5,242,880  train catch  80.0%  reach  97.0%
+[star_calm_w5_s]    16.0 min  step    6,553,600  EVAL catch  86.2%  reach  90.3%
+[star_calm_w5_s]    17.6 min  step    7,864,320  train catch  70.0%  reach  87.0%
+[star_calm_w5_s]    20.4 min  step    9,830,400  EVAL catch  88.0%  reach  91.7%
+[star_calm_w5_s]    21.2 min  step   10,485,760  train catch  87.0%  reach  97.0%
+[star_calm_w5_s]    24.3 min  step   13,107,200  train catch  80.0%  reach  89.0%
+[star_calm_w5_s]    24.8 min  step   13,107,200  EVAL catch  88.8%  reach  92.4%
+[star_calm_w5_s]    28.0 min  step   15,728,640  train catch  90.0%  reach  99.0%
+[star_calm_w5_s]    29.3 min  step   16,384,000  EVAL catch  86.6%  reach  91.1%
+[star_calm_w5_s]    31.7 min  step   18,350,080  train catch  86.0%  reach  93.0%
+[star_calm_w5_s]    33.8 min  step   19,660,800  EVAL catch  86.7%  reach  90.6%
+[star_calm_w5_s]    35.3 min  step   20,971,520  train catch  93.0%  reach  97.0%
+[star_calm_w5_s]    38.2 min  step   22,937,600  EVAL catch  86.9%  reach  91.0%
+[star_calm_w5_s]    39.0 min  step   23,592,960  train catch  86.0%  reach  93.0%
+[star_calm_w5_s]    42.2 min  step   26,214,400  train catch  87.0%  reach  96.0%
+[star_calm_w5_s]    42.7 min  step   26,214,400  EVAL catch  87.6%  reach  92.3%
+[star_calm_w5_s]    45.9 min  step   28,835,840  train catch  84.0%  reach  91.0%
+[star_calm_w5_s]    47.1 min  step   29,491,200  EVAL catch  86.0%  reach  90.5%
+[star_calm_w5_s]    49.5 min  step   31,457,280  train catch  90.0%  reach  96.0%
+[star_calm_w5_s]    51.6 min  step   32,768,000  EVAL catch  88.1%  reach  92.1%
+[star_calm_w5_s]    53.2 min  step   34,078,720  train catch  97.0%  reach  98.0%
+[star_calm_w5_s]    56.1 min  step   36,044,800  EVAL catch  87.3%  reach  92.1%
+[star_calm_w5_s] done in 0.94 h
+EXIT 0
