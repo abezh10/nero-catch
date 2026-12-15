@@ -290,7 +290,8 @@ def printable(u, g_per_cm3=1.0058, n_th=96, n_s=121):
     """Can the cup be printed (rim up) and carried? -> (ok, list of failures). Rules:
       - clearance: every ring is >= ball diameter + 4 mm across wherever the ball passes (main wall above the
         ball's rest height, and all of a hooked lip's fold, so a fold can't close the mouth);
-      - overhang: the main wall leans <= 60 deg from vertical;
+      - overhang: the main wall leans <= 60 deg from vertical, except in a hooked lip's band (the heights its fold
+        drops through, where the wall has to turn over; printed with supports);
       - a hooked lip's fold drops <= 15 mm below its top, and keeps >= 2 WALL_T from the wall it folds over;
       - mass <= MAX_MASS_G."""
     u = np.asarray(u, np.float32)
@@ -307,6 +308,8 @@ def printable(u, g_per_cm3=1.0058, n_th=96, n_s=121):
         fails.append(f"clearance {across[passes].min() * 1000:.1f} mm < {(2 * BALL_R + 0.004) * 1000:.0f} mm")
     dP = np.gradient(P, axis=1)[:, :j + 1]
     lean = np.degrees(np.arccos(np.clip(dP[..., 2] / np.linalg.norm(dP, axis=-1), -1, 1)))
+    if fold.any():                                   # the lip band: at or above the fold's lowest point
+        lean = np.where(P[:, :j + 1, 2] >= P[:, j:, 2].min(axis=1, keepdims=True), 0.0, lean)
     if lean.max() > 60.0:
         fails.append(f"overhang {lean.max():.0f} deg > 60 deg")
     if fold.any():

@@ -150,7 +150,7 @@ class CatchCamMJX(CatchMJX):
                  arm: str = "fit", obs: str = "v1", sense: str = "cam", dpow: float = 1.0, priv: bool = False, contact: str = "soft",
                  tracker: str = "ekf6", spin_model: str = "const", fps: float = FPS,
                  shape_amp: float = 0.0, shape_zero_frac: float = 0.2, shape_coef=None,
-                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, star_smooth: bool = False, cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, det: float = 1.0, hold_r: float = 0.035,
+                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, star_smooth: bool = False, star_family: str = "radial", cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, det: float = 1.0, hold_r: float = 0.035,
                  reward: str = "v1", aim: str = "shortcut", effort: float = 0.0, rot_effort: float = 0.0,
                  still: float = 0.0, effort_ramp: float = 0.0, **kw):
         super().__init__(catcher, randomize=True, **kw)
@@ -186,13 +186,22 @@ class CatchCamMJX(CatchMJX):
         # (57-number code, random prior unless star_code fixes one design); the policy sees the code.
         self.star = catcher in ("star", "star_rib")
         self.star_rib = catcher == "star_rib"     # + internal ribs (69-number code)
+        # loft family (68-number code: rings that lean, free ring heights): star_family "loft" or a 68-number design;
+        # 57-number designs given to a loft env become the same cup as a loft code (SC.to_loft)
+        self.star_loft = self.star and (star_family == "loft" or any(
+            c is not None and len(c) == SC.N_CODE_LOFT for c in (star_code, star_center)))
         if self.star:
             ids, _, _, _ = SF.base_tiles(self.mj_model, int(self.mj_model.body("cup").id))
             assert len(ids) == SC.n_tiles(self.star_rib), len(ids)
             self.st_ids = jp.array(ids)
             self.st_floor = int(self.mj_model.geom("cup_col_floor").id)
             self.st_site = int(self.mj_model.site("cup_center").id)
-            pad = lambda c: None if c is None else jp.asarray(SC.pad_code(c, self.star_rib), jp.float32)
+            def pad(c):
+                if c is None:
+                    return None
+                if self.star_loft:
+                    return jp.asarray(c if len(c) == SC.N_CODE_LOFT else SC.to_loft(c), jp.float32)
+                return jp.asarray(SC.pad_code(c, self.star_rib), jp.float32)
             self.star_code = pad(star_code)
             self.star_spread, self.star_gpc = float(star_spread), float(star_g_per_cm3)
             self.star_smooth = bool(star_smooth)   # prior: smooth designs (noise around the centre, then smoothed)
@@ -510,7 +519,7 @@ class CatchCamMJX(CatchMJX):
 
     @property
     def observation_size(self):
-        n = {"v1": 48, "v2": 70, "v3": 76}[self.obs_ver] + (SF.NT * SF.NZ if self.shape_on else 0) + ((SC.N_CODE_RIB if self.star_rib else SC.N_CODE) if self.star else 0)
+        n = {"v1": 48, "v2": 70, "v3": 76}[self.obs_ver] + (SF.NT * SF.NZ if self.shape_on else 0) + ((SC.N_CODE_RIB if self.star_rib else SC.N_CODE_LOFT if self.star_loft else SC.N_CODE) if self.star else 0)
         if not self.priv:
             return n
         return {"state": (n,), "privileged_state": (n + self.n_priv_extra,)}
@@ -598,7 +607,7 @@ class CatchCamMJX(CatchMJX):
                 if self.star_rib:                    # ribs: explore the whole rib range around the current wall
                     u = u.at[SC.N_CODE:].set(SC.random_rib(jax.random.fold_in(ks[0], 7)))
             else:
-                u = SC.random_code(ks[0], self.star_spread)
+                u = SC.random_code(ks[0], self.star_spread, family="loft" if self.star_loft else "radial")
                 if self.star_rib:
                     u = jp.concatenate([u, SC.random_rib(jax.random.fold_in(ks[0], 7))])
             gp, gq, gs, fp, fs = SC.tiles(u)

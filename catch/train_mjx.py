@@ -28,6 +28,7 @@ from brax.training.agents.ppo import networks as ppo_networks
 from brax.training.agents.ppo import train as ppo
 
 from catch.mjx_env import CatchMJX, wrap_fresh_light
+from catch import star_cup as SC
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -65,8 +66,9 @@ def priv_restore(env, restore, name, n_envs=256, n_steps=260):
     return (new_norm, pol_params) + tuple(restore[2:])
 
 
-def extend_obs_restore(restore, n_new, name):
-    """Checkpoint with n_old inputs -> n_new inputs (new inputs appended, e.g. the catcher shape code):
+def extend_obs_restore(restore, n_new, name, at=None):
+    """Checkpoint with n_old inputs -> n_new inputs (new inputs inserted at index `at`, default appended, e.g. the
+    catcher shape code):
     first-layer weights for the new inputs start at 0 (the restored policy behaves exactly as before), and the
     normalizer gets mean 0 / std 1 for them (they are already unit-scaled; brax's running stats share one huge
     sample count, so they would barely move from whatever they start at)."""
@@ -74,17 +76,17 @@ def extend_obs_restore(restore, n_new, name):
     n_old = norm.mean.shape[-1]
     k = n_new - n_old
     cnt = float(norm.count.hi) * 2.0 ** 32 + float(norm.count.lo) if hasattr(norm.count, "hi") else float(norm.count)
-    dt = norm.mean.dtype
-    new_norm = norm.replace(mean=jnp.concatenate([norm.mean, jnp.zeros(k, dt)]),
-                            summed_variance=jnp.concatenate([norm.summed_variance, jnp.full(k, cnt, dt)]),
-                            std=jnp.concatenate([norm.std, jnp.ones(k, dt)]))
+    at = n_old if at is None else at
+    ins = lambda x, fill: jnp.concatenate([x[:at], jnp.full((k,) + x.shape[1:], fill, x.dtype), x[at:]])
+    new_norm = norm.replace(mean=ins(norm.mean, 0.0), summed_variance=ins(norm.summed_variance, cnt),
+                            std=ins(norm.std, 1.0))
 
     def pad(p):
         p = jax.tree_util.tree_map(lambda x: x, p)
         h0 = dict(p["params"]["hidden_0"])
-        h0["kernel"] = jnp.concatenate([h0["kernel"], jnp.zeros((k, h0["kernel"].shape[1]), h0["kernel"].dtype)])
+        h0["kernel"] = ins(h0["kernel"], 0.0)
         return {"params": dict(p["params"], hidden_0=h0)}
-    print(f"[{name}] restore: observation {n_old} -> {n_new} inputs (new ones start with zero weight)", flush=True)
+    print(f"[{name}] restore: observation {n_old} -> {n_new} inputs ({k} new at {at}, zero weight)", flush=True)
     return (new_norm, pad(restore[1]), pad(restore[2])) + tuple(restore[3:])
 
 
@@ -102,6 +104,8 @@ def main():
                     help="--catcher star: JSON file with a design code 'u'; the prior is centred on it (later rounds)")
     ap.add_argument("--star_smooth", action="store_true", help="--star_center prior: smooth the sampled designs")
     ap.add_argument("--star_code", default=None, help="--catcher star: JSON with 'u': train on this ONE design (specialist)")
+    ap.add_argument("--star_family", default="radial", choices=["radial", "loft"],
+                    help="--catcher star: loft = 68-number designs with leaning rings and free ring heights")
     ap.add_argument("--cushion", type=float, default=0.0,
                     help="cam env: reward weight for matching the ball's velocity at/in the cup (soft catch, fewer bounce-outs)")
     ap.add_argument("--sense", default="cam", choices=["cam", "perfect"],
@@ -164,7 +168,7 @@ def main():
                   sense=a.sense, calib=a.calib, reward=a.reward, aim=a.aim,
                   effort=a.effort, rot_effort=a.rot_effort, still=a.still, effort_ramp=a.effort_ramp / a.envs)
         if a.catcher in ("star", "star_rib"):
-            kw.update(star_spread=a.star_spread, star_smooth=a.star_smooth)
+            kw.update(star_spread=a.star_spread, star_smooth=a.star_smooth, star_family=a.star_family)
             if a.star_center:
                 kw.update(star_center=json.loads(Path(a.star_center).read_text())["u"])
             if a.star_code:
@@ -179,8 +183,12 @@ def main():
         with open(a.restore, "rb") as f:
             restore = pickle.load(f)
         print(f"[{name}] starting from {a.restore}", flush=True)
-        if not a.priv and restore[0].mean.shape[-1] < env.observation_size:
-            restore = extend_obs_restore(restore, env.observation_size, name)
+        n_old = restore[0].mean.shape[-1]
+        if not a.priv and n_old < env.observation_size:
+            at = None   # radial checkpoint -> loft env: the 11 loft numbers follow the design code (before obs v3's 6)
+            if getattr(env, "star_loft", False) and env.observation_size - n_old == SC.N_CODE_LOFT - SC.N_CODE:
+                at = n_old - (6 if a.obs == "v3" else 0)
+            restore = extend_obs_restore(restore, env.observation_size, name, at)
         if a.priv and not isinstance(restore[0].mean, dict):
             restore = priv_restore(env, restore, name)
             a.fresh_critic = True
