@@ -6,6 +6,7 @@ the detector-error model in `catch/cam_env.py` to that instead of to guesses. Pl
 | Script | What |
 |---|---|
 | `make_render_jobs.py` | Recorded throws (`scripts/eval/record_catches.py`) -> `jobs.jsonl`: per webcam frame the true camera, ball and arm-link poses, plus the arm and cup meshes |
+| `render_scenes.py` | Renders the jobs in random rooms from CC0 Poly Haven assets (BlenderProc, CPU): motion blur, rolling shutter, auto exposure, noise, white balance, JPEG q80 -> `frames/` + `labels.jsonl`. About 14 s per 1080p frame on 16 threads |
 
 Data sets live in `runs/camera_data/<set>/` (git-ignored, mirrored on Hugging Face). Only fitted numbers and
 summaries are committed, in `runs/eval/`.
@@ -36,4 +37,8 @@ JAX_PLATFORMS=cpu python scripts/eval/record_catches.py --run star_spec3_s --cat
     --design design/star/designs/r3_best.json --tracker magnus --seed 2024 --n 64 --tag r3cam
 JAX_PLATFORMS=cpu python scripts/cameras/make_render_jobs.py --records runs/catch_records/star_spec3_s_r3cam.npz \
     --design design/star/designs/r3_best.json --out runs/camera_data/synth_r3
+
+# render every 2nd frame of 32 throws (~960 frames, ~3.7 h on 16 CPU threads; keep the GPU for training)
+.venv-blenderproc/bin/blenderproc run --custom-blender-path .cache/blender/blender-4.2.1-linux-x64 \
+    scripts/cameras/render_scenes.py runs/camera_data/synth_r3 --throws 0:32 --every 2
 ```
