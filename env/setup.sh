@@ -4,7 +4,7 @@
 #   bash env/setup.sh cad    -> .venv-cad  CadQuery, only for exporting legacy hood designs to STEP
 #   bash env/setup.sh legacy -> .venv plus torch + Stable-Baselines3 for the old CPU trainer (catch/legacy/, ~6 GB)
 #   bash env/setup.sh blenderproc -> .venv-blenderproc, Blender in .cache/blender and CC0 Poly Haven assets in
-#                               .cache/assets/haven (indoor HDRIs, floor/wall textures, props) for scripts/cameras/
+#                               .cache/assets/haven (indoor HDRIs, indoor/plaster/fabric textures, props) for scripts/cameras/
 # Needs these system packages once: sudo apt install -y python3-venv python3-pip libegl1 libgl1-mesa-dri
 # The GPU driver comes from Windows: install no NVIDIA driver inside WSL. CUDA comes with the pip packages.
 set -e
