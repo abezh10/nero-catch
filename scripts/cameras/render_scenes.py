@@ -88,7 +88,12 @@ def dress_room(rng, textures, hdris, models):
         light.set_location([rng.uniform(0, 5), rng.uniform(-2, 2), rng.uniform(2.2, 2.8)])
         made.append(light)
     for _ in range(rng.randint(0, 6)):
-        objs = [o for o in bproc.loader.load_blend(str(rng.choice(models)), obj_types="mesh") if isinstance(o, bproc.types.MeshObject)]
+        path = rng.choice(models)
+        try:
+            objs = [o for o in bproc.loader.load_blend(str(path), obj_types="mesh") if isinstance(o, bproc.types.MeshObject)]
+        except OSError:  # saved by a newer Blender than 4.2: drop it for the rest of the run
+            models.remove(path)
+            continue
         if not objs:
             continue
         y = rng.choice([-1, 1]) * rng.uniform(1.3, side_y - 0.2)
