@@ -44,6 +44,19 @@ The current best policy comes from a single chain of runs that started from scra
 | `star_sc3_s` | `star` near r2 (spread 0.05) | Round 3: designs near the round-2 winner | `star_spec_s` | 84.4% | Finished |
 | `star_spec3_s` | `star` r3 | Specialist for the round-3 winner | `star_sc3_s` | 86.6% | **Current best policy.** Stopped at 29.5M on a plateau (`EXIT 143`; no note in the log, reason in commit 2e8199d) |
 
+## Calm-policy line (`docs/plans/calm_policy.md`)
+
+All on throws aimed at the target box (`--aim exact`) with the drag-aware inputs (`--obs v3`). Best eval is the
+training eval; the 2048-throw scores and calmness are in `runs/eval/changes.md`.
+
+| Run | Cup | What it tested | Starts from | Best eval | Status |
+|---|---|---|---|---|---|
+| `star_calm1_s` | `star` r3 | Reward shaped against the true (drag + spin) path, less exploration noise | `star_spec3_s` | 87.6% | Finished |
+| `star_aim_s` | `star` r3 | Control for `star_calm1_s`: new throws and inputs only, old reward | `star_spec3_s` | 88.1% | Finished |
+| `star_calm_w2_s` | `star` r3 | Motion costs, weight 2 (cup travel, cup turning, staying still once caught) | `star_calm1_s` | 87.9% | Finished |
+| `star_calm_w5_s` | `star` r3 | Motion costs, weight 5 | `star_calm1_s` | 88.8% | Finished |
+| `star_calm_w10_s` | `star` r3 | Motion costs, weight 10 | `star_calm1_s` | | Running |
+
 ## Other star-cup experiments
 
 | Run | Cup | What it tested | Starts from | Best eval | Status |
