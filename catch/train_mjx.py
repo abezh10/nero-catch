@@ -140,6 +140,8 @@ def main():
     ap.add_argument("--still", type=float, default=0.0, help="cam env: cost per (m/s)^2 of cup speed while holding the ball")
     ap.add_argument("--effort_ramp", type=float, default=0.0,
                     help="cam env: training steps over which the three motion costs ramp in from 0")
+    ap.add_argument("--caps", default=None, metavar="LAM_T,LAM_S",
+                    help="CAPS smoothness loss on the mean action (catch/smooth_loss.py), e.g. 0.1,0.05")
     ap.add_argument("--dpow", type=float, default=1.0,
                     help="mixed difficulty: d = U**dpow (0.5 = skewed toward full realism, mean 0.67)")
     ap.add_argument("--lr_sched", default="none", choices=["none", "adaptive_kl"])
@@ -188,7 +190,7 @@ def main():
     def progress(step, metrics):
         row = {"wall_min": round((time.time() - t0) / 60, 2), "step": int(step)}
         for k, v in metrics.items():
-            if any(s in k for s in ("caught", "reached", "reward", "length", "hold_r", "intercept_r", "sps")):
+            if any(s in k for s in ("caught", "reached", "reward", "length", "hold_r", "intercept_r", "sps", "caps")):
                 row[k] = float(np.asarray(v))
         rows.append(row)
         keys = sorted({k for r in rows for k in r})
@@ -219,6 +221,10 @@ def main():
                                         policy_hidden_layer_sizes=(256, 256, 256),
                                         value_hidden_layer_sizes=(256, 256, 256),
                                         **(dict(policy_obs_key="state", value_obs_key="privileged_state") if a.priv else {}))
+    if a.caps:
+        from catch.smooth_loss import install_caps
+        install_caps(*map(float, a.caps.split(",")))
+        print(f"[{name}] CAPS smoothness loss on: lam_t, lam_s = {a.caps}", flush=True)
     print(f"[{name}] PPO on {a.catcher}: {a.envs} envs, {a.steps:,} steps, devices {jax.devices()}", flush=True)
     make_inference_fn, params, _ = ppo.train(
         environment=env, eval_env=eval_env, wrap_env_fn=wrap_fresh_light,
