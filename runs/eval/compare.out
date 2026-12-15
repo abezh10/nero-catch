@@ -15,3 +15,37 @@
    speed_after_0p5      0.335     0.339    0.583    0.576
    dact_rms             0.268     0.229    0.346    0.298
 
+== star_spec3_s_r3  vs  star_spec3_s_r3_exact
+   A: params_best.pkl  env ''
+   B: params_best.pkl  env 'aim=exact'
+   catch  A  86.6%   B  79.8%   (DIFFERENT throws: unpaired comparison (about +-1 point standard error per rate))
+   bounced out  A  4.2%  B  4.5%   never in  A  9.1%  B 15.7%
+   metric            A median  B median    A p90    B p90
+   path_ratio           2.049     3.100    3.662    6.375
+   path_ratio_1hz       1.199     1.526    1.728    3.041
+   settle_s             0.090     0.080    0.150    0.120
+   to_go_0p3_m          0.081     0.108    0.144    0.162
+   speed_peaks          7.000     7.000    9.000    8.000
+   jerk_ratio          59.568    93.513  130.694  254.511
+   rot_ratio            3.075     3.671    5.154    6.728
+   peak_speed           1.065     1.057    1.368    1.340
+   speed_after_0p5      0.335     0.433    0.583    0.619
+   dact_rms             0.268     0.277    0.346    0.353
+
+== star_spec3_s_r3_exact  vs  star_spec3_s_r3_obs3_exact
+   A: params_best.pkl  env 'aim=exact'
+   B: params_best.pkl  env 'obs=v3,aim=exact'
+   catch  A  79.8%   B  80.2%   (paired on 2048 identical throws: only A caught 68, only B caught 77, McNemar p = 0.507)
+   bounced out  A  4.5%  B  4.1%   never in  A 15.7%  B 15.7%
+   metric            A median  B median    A p90    B p90
+   path_ratio           3.100     3.071    6.375    6.328
+   path_ratio_1hz       1.526     1.530    3.041    3.088
+   settle_s             0.080     0.080    0.120    0.120
+   to_go_0p3_m          0.108     0.107    0.162    0.163
+   speed_peaks          7.000     7.000    8.000    8.000
+   jerk_ratio          93.513    92.680  254.511  256.155
+   rot_ratio            3.671     3.638    6.728    6.546
+   peak_speed           1.057     1.052    1.340    1.332
+   speed_after_0p5      0.433     0.438    0.619    0.619
+   dact_rms             0.277     0.239    0.353    0.301
+
