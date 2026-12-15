@@ -4,6 +4,7 @@ __pycache__/
 # Python environments (made by env/setup.sh)
 .venv/
 .venv-cad/
+.venv-blenderproc/
 *.pyc
 *.bak*
 
