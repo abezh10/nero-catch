@@ -134,3 +134,20 @@
    speed_after_0p5      0.410     0.415    0.552    0.578
    dact_rms             0.249     0.259    0.312    0.322
 
+== star_calm1_s_r3_exact  vs  star_calm_w10_s_r3_exact
+   A: best: step 13,107,200 (eval 87.6%)  env 'obs=v3,aim=exact'
+   B: best: step 26,214,400 (eval 88.9%)  env 'obs=v3,aim=exact'
+   catch  A  86.4%   B  86.8%   (paired on 2048 identical throws: only A caught 107, only B caught 115, McNemar p = 0.639)
+   bounced out  A  4.2%  B  4.6%   never in  A  9.4%  B  8.5%
+   metric            A median  B median    A p90    B p90
+   path_ratio           3.084     2.992    6.275    6.347
+   path_ratio_1hz       1.524     1.471    2.951    2.828
+   settle_s             0.080     0.080    0.110    0.130
+   to_go_0p3_m          0.102     0.092    0.160    0.150
+   speed_peaks          7.000     7.000    9.000    9.000
+   jerk_ratio          94.794    97.422  245.524  262.527
+   rot_ratio            3.582     3.353    6.315    5.645
+   peak_speed           1.071     1.044    1.391    1.377
+   speed_after_0p5      0.415     0.282    0.578    0.451
+   dact_rms             0.259     0.270    0.322    0.336
+
