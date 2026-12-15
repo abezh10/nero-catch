@@ -40,6 +40,23 @@ RIB_S_LO, RIB_S_HI = 0.35, 0.95             # rib height on the wall (normalised
 RIB_TILT_LO, RIB_TILT_HI = -0.52, 0.79      # rad; + = inner edge points up (printable upright when >= ~0.79)
 RIB_D_MAX = 0.022                           # m, how far a rib sticks out from the wall
 RIB_T = 0.003                               # m, printed rib thickness
+# Loft family (68-number code): the 57 numbers + an x offset for each of the NS rings (the wall leans toward the
+# thrower, -x, or away) + free heights for rings 1..NS-1 as a share of the rim height (ring 0 = floor edge, at 0).
+# Heights that fall again fold the top of the wall back down into a hooked lip. Offsets 0 and heights k/(NS-1) give
+# exactly the radial design (to_loft).
+CX_MAX = 0.03                               # m, ring offset bound
+HK_MAX = 1.15                               # ring height bound (share of the rim height)
+N_CODE_LOFT = N_CODE + NS + (NS - 1)        # 68
+MAX_MASS_G = 250.0                          # printable(): heaviest cup the arm takes
+
+
+def family(u):
+    """Design family from the code length: "radial" (57), "loft" (68) or "rib" (69)."""
+    n = jp.asarray(u).shape[-1]
+    fam = {N_CODE: "radial", N_CODE_LOFT: "loft", N_CODE_RIB: "rib"}.get(n)
+    if fam is None:
+        raise ValueError(f"star cup code of length {n}: expected {N_CODE}, {N_CODE_LOFT} or {N_CODE_RIB}")
+    return fam
 
 
 def split(u):
@@ -59,7 +76,41 @@ def rib_params(u):
 
 
 def has_ribs(u):
-    return jp.asarray(u).shape[-1] >= N_CODE_RIB
+    return family(u) == "rib"
+
+
+def split_loft(u):
+    """Loft code -> R (NT, NS), H (NT,), rf, ring offsets cx (NS,) in m, ring heights h (NS,) with h[0] = 0."""
+    R, H, rf = split(u)
+    e = jp.clip(jp.asarray(u, jp.float32)[N_CODE:N_CODE_LOFT], 0.0, 1.0)
+    return R, H, rf, (e[:NS] - 0.5) * 2 * CX_MAX, jp.concatenate([jp.zeros(1), e[NS:] * HK_MAX])
+
+
+def to_loft(u):
+    """Radial design (first 57 numbers) -> the same cup as a loft code (offsets 0, ring heights k/(NS-1))."""
+    u = np.asarray(u, np.float32)[:N_CODE]
+    return np.concatenate([u, np.full(NS, 0.5, np.float32), (np.arange(1, NS) / (NS - 1) / HK_MAX).astype(np.float32)])
+
+
+def _ramp(s):                  # 0 at the floor edge -> 1 from s = RAMP_S up (smoothstep)
+    r = jp.clip(s / RAMP_S, 0, 1)
+    return r * r * (3 - 2 * r)
+
+
+def _loft_axis(u, s):
+    """Loft code at normalised wall position s: x offset of the ring centre and height share. Both are the radial
+    design's (0 and s) plus a clamped spline of the code's departures from it, faded in like the wall itself (_ramp),
+    so the wall still starts at the floor edge."""
+    _, _, _, cx, h = split_loft(u)
+    s = jp.asarray(s, jp.float32)
+    spl = lambda c: _clamp(jp.broadcast_to(c, s.shape + (NS,)), s)
+    return _ramp(s) * spl(cx), s + _ramp(s) * spl(h - jp.arange(NS) / (NS - 1))
+
+
+def _first_rise(hs):
+    """Index of the first maximum of a sampled height share (the rim, or the top of a hooked lip's fold)."""
+    dec = hs[1:] < hs[:-1]
+    return jp.where(dec.any(), jp.argmax(dec), hs.shape[0] - 1)
 
 
 def n_tiles(ribs):
@@ -129,15 +180,32 @@ def surface(u, theta, s):
     theta, s = jp.broadcast_arrays(jp.asarray(theta, jp.float32), jp.asarray(s, jp.float32))
     Rt = _per(R, theta)                                 # (..., NS) radius profile at this angle
     r_wall = _clamp(Rt, s)
-    ramp = jp.clip(s / RAMP_S, 0, 1); ramp = ramp * ramp * (3 - 2 * ramp)
-    r = rf + (r_wall - rf) * ramp
-    z = Z_FLOOR + s * (_per(H, theta) - Z_FLOOR)
-    return jp.stack([r * jp.cos(theta), r * jp.sin(theta), z], axis=-1)
+    r = rf + (r_wall - rf) * _ramp(s)
+    dx, hs = _loft_axis(u, s) if family(u) == "loft" else (0.0, s)   # loft: ring centre offset, free ring heights
+    z = Z_FLOOR + hs * (_per(H, theta) - Z_FLOOR)
+    return jp.stack([dx + r * jp.cos(theta), r * jp.sin(theta), z], axis=-1)
 
 
 def inside(u, X):
-    """Is a ball centre at X (cup frame) inside the cup: above the floor, below the rim at its angle, within the wall?"""
+    """Is a ball centre at X (cup frame) inside the cup: above the floor, below the rim at its angle, within the wall?
+    Loft codes: the wall position s where the wall first reaches X's height (along the first rise of the ring heights)
+    gives the ring centre and wall radius to compare with; above that first rise's top (a hooked lip's fold) is
+    outside, so a ball wedged in the fold is not held."""
     R, H, rf = split(u)
+    if family(u) == "loft":
+        sg = jp.linspace(0.0, 1.0, 65)
+        dxg, hg = _loft_axis(u, sg)
+        j = _first_rise(hg)
+        k = jp.arange(sg.shape[0])
+        hb = jp.where(k <= j, hg, hg[j] + (k - j) * 1e-6)    # the first rise, increasing past its top (for interp)
+        dx = jp.float32(0.0)
+        for _ in range(3):                                   # ring centre <-> angle <-> height: settle in 3 rounds
+            th = jp.arctan2(X[1], X[0] - dx)
+            q = (X[2] - Z_FLOOR) / (_per(H, th) - Z_FLOOR)
+            sq = jp.interp(q, hb, sg)
+            dx = jp.interp(sq, sg, dxg)
+        P = surface(u, th, sq)
+        return (q >= 0.0) & (q <= hg[j]) & (jp.hypot(X[0] - dx, X[1]) <= jp.hypot(P[0] - dx, P[1]))
     r = jp.sqrt(X[0] ** 2 + X[1] ** 2); th = jp.arctan2(X[1], X[0])
     s = (X[2] - Z_FLOOR) / (_per(H, th) - Z_FLOOR)
     P = surface(u, th, jp.clip(s, 0.0, 1.0))
@@ -185,14 +253,22 @@ def tiles(u):
 
 
 def rest_point(u, n_th=48, n_s=60, n_z=160):
-    """Where a ball comes to rest on the axis (lowest centre height clearing the wall and the floor)."""
+    """Where a ball comes to rest on the axis (lowest centre height clearing the wall and the floor). Loft codes: on
+    the leaned axis through the ring centres."""
     th = jp.arange(n_th) * 2 * jp.pi / n_th
     s = jp.linspace(0.0, 1.0, n_s)
     P = surface(u, th[:, None], s[None, :]).reshape(-1, 3)
     zc = Z_FLOOR + BALL_R + jp.linspace(0.0, 0.15, n_z)
-    d = jp.linalg.norm(P[None, :, :] - jp.stack([jp.zeros(n_z), jp.zeros(n_z), zc], -1)[:, None, :], axis=-1)
+    xc = jp.zeros(n_z)
+    if family(u) == "loft":                  # ring-centre offset at each candidate height (mean rim height)
+        _, H, _ = split(u)
+        dxs, hs = _loft_axis(u, s)
+        xc = jp.interp(zc, Z_FLOOR + jax.lax.cummax(hs) * (H.mean() - Z_FLOOR), dxs)
+    C = jp.stack([xc, jp.zeros(n_z), zc], -1)
+    d = jp.linalg.norm(P[None, :, :] - C[:, None, :], axis=-1)
     ok = jp.all(d >= BALL_R - 1e-4, axis=1)
-    return jp.array([0.0, 0.0, jp.where(ok.any(), zc[jp.argmax(ok)], zc[-1])])
+    i = jp.where(ok.any(), jp.argmax(ok), n_z - 1)
+    return C[i]
 
 
 # mass: same calibration as design/legacy/gen.py (generated volume scaled so gen's v3-like design is the printed 120 g)
@@ -210,20 +286,68 @@ def mass_g(u, g_per_cm3):
     return vol * g_per_cm3
 
 
+def printable(u, g_per_cm3=1.0058, n_th=96, n_s=121):
+    """Can the cup be printed (rim up) and carried? -> (ok, list of failures). Rules:
+      - clearance: every ring is >= ball diameter + 4 mm across wherever the ball passes (main wall above the
+        ball's rest height, and all of a hooked lip's fold, so a fold can't close the mouth);
+      - overhang: the main wall leans <= 60 deg from vertical;
+      - a hooked lip's fold drops <= 15 mm below its top, and keeps >= 2 WALL_T from the wall it folds over;
+      - mass <= MAX_MASS_G."""
+    u = np.asarray(u, np.float32)
+    th = np.arange(n_th) * 2 * np.pi / n_th
+    s = np.linspace(0.0, 1.0, n_s)
+    P = np.asarray(surface(u, th[:, None], s[None, :]))                       # (n_th, n_s, 3)
+    hs = np.asarray(_loft_axis(u, s)[1]) if family(u) == "loft" else s
+    j = int(_first_rise(jp.asarray(hs)))
+    fold = np.arange(n_s) > j
+    fails = []
+    across = np.linalg.norm((P - np.roll(P, n_th // 2, axis=0))[..., :2], axis=-1)
+    passes = (P[..., 2] >= float(rest_point(u)[2])) | fold[None, :]
+    if across[passes].min() < 2 * BALL_R + 0.004:
+        fails.append(f"clearance {across[passes].min() * 1000:.1f} mm < {(2 * BALL_R + 0.004) * 1000:.0f} mm")
+    dP = np.gradient(P, axis=1)[:, :j + 1]
+    lean = np.degrees(np.arccos(np.clip(dP[..., 2] / np.linalg.norm(dP, axis=-1), -1, 1)))
+    if lean.max() > 60.0:
+        fails.append(f"overhang {lean.max():.0f} deg > 60 deg")
+    if fold.any():
+        z = P[..., 2]
+        drop = (z[:, j] - z[:, j:].min(axis=1)).max()
+        if drop > 0.015:
+            fails.append(f"hooked lip {drop * 1000:.1f} mm deep > 15 mm")
+        gap = np.inf
+        for i in range(n_th):     # fold points well below the top vs the main wall at the same height
+            low = fold & (z[i] < z[i, j] - 2 * WALL_T)
+            if low.any():
+                sm = np.interp(z[i, low], z[i, :j + 1], s[:j + 1])
+                Pm = np.stack([np.interp(sm, s, P[i, :, a]) for a in (0, 1)], -1)
+                gap = min(gap, np.linalg.norm(P[i, low, :2] - Pm, axis=-1).min())
+        if gap < 2 * WALL_T:
+            fails.append(f"fold {gap * 1000:.1f} mm from the wall < {2 * WALL_T * 1000:.0f} mm")
+    m = float(mass_g(u, g_per_cm3))
+    if m > MAX_MASS_G:
+        fails.append(f"mass {m:.0f} g > {MAX_MASS_G:.0f} g")
+    return not fails, fails
+
+
 def code_obs(u):
     """Policy input for a design: the code mapped to [-1, 1]."""
     return 2.0 * jp.clip(u, 0, 1) - 1.0
 
 
-def random_code(key, spread=0.25):
-    """Training prior: per-design mean levels + correlated noise (smooth after the B-spline)."""
+def random_code(key, spread=0.25, family="radial"):
+    """Training prior: per-design mean levels + correlated noise (smooth after the B-spline). family "loft": the 11
+    loft numbers are drawn around their radial defaults with the same spread."""
     k = jax.random.split(key, 5)
     mR = jax.random.uniform(k[0], (), minval=0.1, maxval=0.8)
     mH = jax.random.uniform(k[1], (), minval=0.1, maxval=0.9)
     R = jp.clip(mR + spread * jax.random.normal(k[2], (NT * NS,)), 0, 1)
     H = jp.clip(mH + spread * jax.random.normal(k[3], (NT,)), 0, 1)
     rf = jax.random.uniform(k[4], (1,))
-    return jp.concatenate([R, H, rf])
+    u = jp.concatenate([R, H, rf])
+    if family == "loft":
+        e = jp.asarray(to_loft(np.zeros(N_CODE))[N_CODE:])
+        u = jp.concatenate([u, jp.clip(e + spread * jax.random.normal(jax.random.fold_in(key, 11), e.shape), 0, 1)])
+    return u
 
 
 def random_rib(key, p_none=0.3):
