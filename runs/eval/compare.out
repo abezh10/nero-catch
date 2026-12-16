@@ -285,3 +285,20 @@
    speed_after_0p5      0.410     0.467    0.552    0.569
    dact_rms             0.249     0.050    0.312    0.063
 
+== star_aim_s_r3_exact  vs  star_aim_s_planner_reach_cam
+   A: best: step 22,937,600 (eval 88.1%)  env 'obs=v3,aim=exact'
+   B: best: step 22,937,600 (eval 88.1%)  env 'obs=v3,aim=exact,control=planner'
+   catch  A  88.6%   B  26.6%   (paired on 2048 identical throws: only A caught 1295, only B caught 26, McNemar p = 0)
+   bounced out  A  3.6%  B 13.2%   never in  A  7.8%  B 60.2%
+   metric            A median  B median    A p90    B p90
+   path_ratio           3.155     1.882    6.622    3.296
+   path_ratio_1hz       1.596     1.143    3.196    1.731
+   settle_s             0.070     0.080    0.100    0.220
+   to_go_0p3_m          0.101     0.119    0.160    0.202
+   speed_peaks          7.000     3.000    8.000   10.000
+   jerk_ratio          93.139    51.085  247.914  344.330
+   rot_ratio            3.521     2.366    6.125    5.780
+   peak_speed           1.060     0.741    1.379    1.114
+   speed_after_0p5      0.410     0.028    0.552    0.110
+   dact_rms             0.249     0.231    0.312    0.569
+
