@@ -1,0 +1,33 @@
+Failed to import warp: No module named 'warp'
+Failed to import mujoco_warp: No module named 'warp'
+[star_caps_lam3_s] starting from runs/rl/star_caps_strong_s/params_000013107200.pkl
+[star_caps_lam3_s] CAPS smoothness loss on: lam_t, lam_s = 3.0,1.5
+[star_caps_lam3_s] PPO on star: 4096 envs, 30,000,000 steps, devices [CudaDevice(id=0)]
+W1216 00:34:16.705154  326955 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+[star_caps_lam3_s]     2.3 min  step            0  EVAL catch  85.6%  reach  88.6%
+[star_caps_lam3_s]     6.6 min  step    2,621,440  train catch  31.0%  reach  47.0%
+[star_caps_lam3_s]     9.3 min  step    3,276,800  EVAL catch  82.4%  reach  85.4%
+[star_caps_lam3_s]    12.7 min  step    5,242,880  train catch  64.0%  reach  86.0%
+[star_caps_lam3_s]    14.7 min  step    6,553,600  EVAL catch  81.7%  reach  84.3%
+[star_caps_lam3_s]    16.3 min  step    7,864,320  train catch  58.0%  reach  75.0%
+[star_caps_lam3_s]    19.0 min  step    9,830,400  EVAL catch  82.2%  reach  85.1%
+[star_caps_lam3_s]    19.8 min  step   10,485,760  train catch  71.0%  reach  94.0%
+[star_caps_lam3_s]    22.9 min  step   13,107,200  train catch  74.0%  reach  90.0%
+[star_caps_lam3_s]    23.4 min  step   13,107,200  EVAL catch  81.1%  reach  84.6%
+[star_caps_lam3_s]    26.5 min  step   15,728,640  train catch  76.0%  reach  93.0%
+[star_caps_lam3_s]    27.8 min  step   16,384,000  EVAL catch  84.9%  reach  87.6%
+[star_caps_lam3_s]    30.1 min  step   18,350,080  train catch  80.0%  reach  87.0%
+[star_caps_lam3_s]    32.1 min  step   19,660,800  EVAL catch  81.8%  reach  85.4%
+[star_caps_lam3_s]    33.7 min  step   20,971,520  train catch  72.0%  reach  96.0%
+[star_caps_lam3_s]    36.5 min  step   22,937,600  EVAL catch  82.3%  reach  87.2%
+[star_caps_lam3_s]    37.2 min  step   23,592,960  train catch  76.0%  reach  89.0%
+[star_caps_lam3_s]    40.3 min  step   26,214,400  train catch  63.0%  reach  93.0%
+[star_caps_lam3_s]    40.8 min  step   26,214,400  EVAL catch  82.8%  reach  87.3%
+[star_caps_lam3_s]    43.9 min  step   28,835,840  train catch  64.0%  reach  91.0%
+[star_caps_lam3_s]    45.1 min  step   29,491,200  EVAL catch  80.0%  reach  84.1%
+[star_caps_lam3_s]    47.5 min  step   31,457,280  train catch  60.0%  reach  93.0%
+[star_caps_lam3_s]    49.5 min  step   32,768,000  EVAL catch  83.6%  reach  88.8%
+[star_caps_lam3_s]    51.0 min  step   34,078,720  train catch  76.0%  reach  94.0%
+[star_caps_lam3_s]    53.8 min  step   36,044,800  EVAL catch  82.0%  reach  86.9%
+[star_caps_lam3_s] done in 0.90 h
+EXIT 0
