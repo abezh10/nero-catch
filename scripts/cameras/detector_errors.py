@@ -8,13 +8,17 @@ and first lock (whole frame, no prediction). The HSV window is tuned once per th
 room, and the rig is tuned once per room. A detection is the ball if it lies within max(2 r + blur, 10) px of the true centre; otherwise it is an
 outlier, and "static" if it repeats within 10 px in another frame of the same throw and camera (a yellow-green thing
 in the room, not random noise). Writes runs/eval/detector_<set>.json (named like the cam_env constants) and .out.
+
+    ... --net runs/ball_net/synth_r3     # the learned detector (scripts/cameras/ball_net.py) on the throws it never
+                                         # saw instead -> runs/eval/detector_<set>_net.json
+    ... --held_out 6                     # the colour detector on those same throws -> detector_<set>_test6.json
 """
 import argparse, json, sys
 from pathlib import Path
 import cv2
 import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "rig" / "cameras"))
+sys.path[:0] = [str(ROOT / "rig" / "cameras"), str(ROOT / "scripts" / "cameras")]
 from ball_detector import BallDetector  # noqa: E402
 
 # what catch/cam_env.py assumes now (per-camera ranges are drawn per throw at full difficulty)
@@ -47,6 +51,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("set_dir")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--net", default=None, help="learned detector run dir instead of the colour detector")
+    ap.add_argument("--held_out", type=int, default=None,
+                    help="score only throws with throw %% K == K - 1 (the learned detector's test rooms; the default with --net)")
     a = ap.parse_args()
     set_dir = Path(a.set_dir)
     L = [json.loads(line) for line in (set_dir / "labels.jsonl").open()]
@@ -64,13 +71,20 @@ def main():
         return dict(lo=np.clip(np.percentile(px, 5, 0) - [6, 40, 50], 0, 255).astype(int).tolist(),
                     hi=np.clip(np.percentile(px, 95, 0) + [6, 40, 50], 0, [180, 255, 255]).astype(int).tolist())
     wins = {}
-    for t in sorted({lab["throw"] for lab in L}):
+    for t in sorted({lab["throw"] for lab in L}) if not a.net else []:
         views = sorted((lab for lab in L if lab["throw"] == t and lab["visible"] > 0.9 and lab["uvr"][2] > 6),
                        key=lambda lab: lab["blur_px"])[:10]
         if views:
             wins[t] = window(views)
     det = {t: BallDetector(hsv=w) for t, w in wins.items()}
-    hsv_win = {k: np.median([w[k] for w in wins.values()], 0).astype(int).tolist() for k in ("lo", "hi")}
+    hsv_win = {k: np.median([w[k] for w in wins.values()], 0).astype(int).tolist() for k in ("lo", "hi")} if wins else None
+    if a.net:
+        from ball_net import BallNet
+        net = BallNet(a.net)
+        det = {t: net for t in {lab["throw"] for lab in L}}
+    K = a.held_out or (net.held_out if a.net else None)
+    det = {t: d for t, d in det.items() if K is None or t % K == K - 1}
+    name = set_dir.name + ("_net" if a.net else f"_test{K}" if K else "")
     rows = []
     for lab in [lab for lab in L if lab["throw"] in det]:
         u, v, r = lab["uvr"]
@@ -105,7 +119,7 @@ def main():
     rbias = [float(np.median(dr[m & (th == t) & (cam == c)])) for t, c in per]
     hidden = in_frame & (vis < 0.5)
     res = dict(
-        set=set_dir.name, frames=len(R), hsv_median=hsv_win, hsv_per_throw=wins,
+        set=set_dir.name, detector=a.net or "colour", frames=len(R), hsv_median=hsv_win, hsv_per_throw=wins,
         sig_c=np.round(np.percentile(sig_c, [10, 90]), 3).tolist(), blur_c=round(b_c, 3), sig_c_mean=round(a_c, 3),
         sig_r=[round(a_r, 3)] * 2, blur_r=round(b_r, 3),
         rbias=np.round(np.percentile(rbias, [10, 90]), 3).tolist(),
@@ -122,7 +136,8 @@ def main():
                         by_r_px=rate_by(r[clear], fl_hit[clear], np.array([0, 6, 10, 15, 25, 99]))),
         static_false=dict(rate=round(float(static.mean()), 4),
                           share_of_outliers=round(float(static.sum() / max(fl_out.sum(), 1)), 3)))
-    lines = [f"detector on {set_dir.name}: {len(R)} frames, {int(clear.sum())} clear views, median HSV window {hsv_win} ({len(wins)} throws)",
+    what = f"learned detector {a.net}" if a.net else f"colour detector, median HSV window {hsv_win}"
+    lines = [f"{what} on {set_dir.name}: {len(R)} frames of {len(det)} throws, {int(clear.sum())} clear views",
              f"{'':16s}{'measured':>24s}{'cam_env assumes':>24s}"]
     for k, meas in (("sig_c (px)", res["sig_c"]), ("blur_c (/px)", res["blur_c"]), ("sig_r (px)", res["sig_r"]),
                     ("blur_r (/px)", res["blur_r"]), ("rbias (px)", res["rbias"]), ("pdrop", res["pdrop"]["all"]),
@@ -133,8 +148,8 @@ def main():
               f"first lock: {res['first_lock']}", f"static false detections: {res['static_false']}"]
     print("\n".join(lines))
     ev = ROOT / "runs" / "eval"
-    (ev / f"detector_{set_dir.name}.json").write_text(json.dumps(res, indent=1))
-    (ev / f"detector_{set_dir.name}.out").write_text("\n".join(lines) + "\n")
+    (ev / f"detector_{name}.json").write_text(json.dumps(res, indent=1))
+    (ev / f"detector_{name}.out").write_text("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":

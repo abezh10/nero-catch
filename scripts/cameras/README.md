@@ -7,6 +7,8 @@ the detector-error model in `catch/cam_env.py` to that instead of to guesses. Pl
 |---|---|
 | `make_render_jobs.py` | Recorded throws (`scripts/eval/record_catches.py`) -> `jobs.jsonl`: per webcam frame the true camera, ball and arm-link poses, plus the arm and cup meshes |
 | `render_scenes.py` | Renders the jobs in random rooms from CC0 Poly Haven assets (BlenderProc, CPU): motion blur, rolling shutter, auto exposure, noise, white balance, JPEG q80 -> `frames/` + `labels.jsonl`. About 14 s per 1080p frame on 16 threads |
+| `detector_errors.py` | Runs a ball detector on the labelled frames and fits `cam_env`'s detector-error model to it -> `runs/eval/detector_<set>.json`: the colour detector by default, the learned one with `--net` |
+| `ball_net.py` | The learned ball detector: a ~180k-parameter heatmap CNN trained on rendered frames (whole rooms held out), with the colour detector's `detect()` -> `runs/ball_net/<name>/` |
 
 Data sets live in `runs/camera_data/<set>/` (git-ignored, mirrored on Hugging Face). Only fitted numbers and
 summaries are committed, in `runs/eval/`.
