@@ -3,6 +3,7 @@
 Checks the cup collision model and ball contact tuning before any RL.
     python scripts/physics/drop_test.py               # table of results
     python scripts/physics/drop_test.py --video out.mp4   # also record the drops (needs imageio[ffmpeg])
+    python scripts/physics/drop_test.py --scene models/scene_star.xml   # another cup
 """
 import argparse
 from pathlib import Path
@@ -40,8 +41,9 @@ def run_drop(model, data, offset_m, height_m, frames=None, renderer=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--video", type=str, default=None)
+    ap.add_argument("--scene", type=str, default=str(SCENE))
     args = ap.parse_args()
-    model = mujoco.MjModel.from_xml_path(str(SCENE))
+    model = mujoco.MjModel.from_xml_path(args.scene)
     data = mujoco.MjData(model)
     renderer, frames = (mujoco.Renderer(model, 720, 1280), []) if args.video else (None, None)
     print(f"model: {model.nbody} bodies, {model.ngeom} geoms, timestep {model.opt.timestep}s")
