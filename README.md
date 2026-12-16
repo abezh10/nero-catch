@@ -10,14 +10,16 @@ is scored by a trained policy that actually tries to catch with it.
 
 ## Current best (in sim)
 
-The best system so far is the round-3 star cup with a policy fine-tuned for it (`star_spec3_s`). On the same 2048
-test throws it catches **86.3%**, against 68.4% for the best earlier cup and policy.
+The best system so far is the round-3 star cup with the calm policy `star_live_s`. On 2048 test throws aimed the
+way a person aims (drag included) it catches **87.6%**, with the cup moving less than any earlier policy, and it keeps
+79.5% under the real loop's timing and dropouts (`--live_gaps`). Every change and its before/after score:
+[`runs/eval/changes.md`](runs/eval/changes.md).
 
 | | |
 |---|---|
-| Catch rate | **86.3%** of 2048 throws at full realism; 90.1% with better camera calibration and ball detection |
+| Catch rate | **87.6%** of 2048 throws at full realism; 79.5% with the live loop's wait, unseen throws, jitter and delays. The older `star_spec3_s` scored 86.3% on throws aimed with a drag shortcut, 79.8% on these |
 | Cup | Round-3 "star" cup, 239 g: [`design/star/stl/star_r3_best_mm.stl`](design/star/stl/star_r3_best_mm.stl) |
-| Policy | [`runs/rl/star_spec3_s/params_best.pkl`](runs/rl/star_spec3_s/) |
+| Policy | [`runs/rl/star_live_s/params_best.pkl`](runs/rl/star_live_s/) (peak cup speed 0.63 m/s, still after the catch) |
 | Cameras | Two 1080p webcams at 60 fps, 1.2 m apart, about 1.2 m behind the arm |
 
 <p align="center">
