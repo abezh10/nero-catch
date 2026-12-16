@@ -25,6 +25,11 @@ SPEED = 0.85         # share of each joint's top speed the reference may use
 PLAN_SIGMA = 0.15    # m: no first plan while the tracker's position uncertainty is larger
 POS_TOL = 0.01       # m: IK counts as reaching a point within this
 COS_FACE = 0.7       # the cup's opening within ~45 degrees of facing the ball
+TILT_UP = 0.19       # rad (11 deg): the opening points this much more upward than straight back along the ball's path,
+                     # as the learned policy holds it at entry; head-on, the ball rebounds straight out
+TRAVEL_AZ = -1.5708  # rad: the ball's travel across the cup, as an angle in the cup's xy plane (0 = toward +x, the
+                     # back). -90 deg is how the learned policy turns the cup and within the wrist's +-90 deg; toward the
+                     # front (+-180 deg) only 10% stay in
 
 
 def new_plan(q0):
@@ -55,19 +60,30 @@ def move_time(dq, vmax, tau):
     return jp.max((B + jp.sqrt(B * B + 4 * A * C)) / (2 * C))
 
 
+def catch_frame(v):
+    """Cup orientation against an incoming ball velocity v: the opening back along the path, tilted TILT_UP up, and
+    the cup turned about its axis so the ball travels across it at TRAVEL_AZ. -> axis, cup +x (unit vectors)."""
+    f = -v / (jp.linalg.norm(v, axis=-1, keepdims=True) + 1e-6)
+    up = jp.array([0.0, 0.0, 1.0]) - f[..., 2:3] * f
+    up = up / (jp.linalg.norm(up, axis=-1, keepdims=True) + 1e-6)
+    axis = jp.cos(TILT_UP) * f + jp.sin(TILT_UP) * up
+    d = -jp.sin(TILT_UP) * f + jp.cos(TILT_UP) * up          # the ball's travel direction across the opening
+    return axis, jp.cos(TRAVEL_AZ) * d - jp.sin(TRAVEL_AZ) * jp.cross(axis, d)
+
+
 def _first_reachable(kin, P, V, t_grid, q_start, q_pref, q_ref, vmax, tau):
     """Earliest path sample the cup can reach (with MARGIN) and get to in time -> ok, p, t, q, axis."""
     p, v, t = P, V, t_grid
-    axis = -v / (jp.linalg.norm(v, axis=1, keepdims=True) + 1e-6)
+    axis, xdir = catch_frame(v)
     out = p - kin.links[0][0]
     p_far = p + MARGIN * out / (jp.linalg.norm(out, axis=1, keepdims=True) + 1e-6)
 
-    def reach(pp, ax):
-        q = kin.ik(q_start, pp, ax, q_pref, iters=8)
+    def reach(pp, ax, xd):
+        q = kin.ik(q_start, pp, ax, q_pref, iters=8, xdir=xd)
         x, R = kin.fk(q)
-        return q, (jp.linalg.norm(x - pp) < POS_TOL) & (R[:, 2] @ ax > COS_FACE)
-    q, ok = jax.vmap(reach)(p, axis)
-    _, ok_far = jax.vmap(reach)(p_far, axis)
+        return q, (jp.linalg.norm(x - pp) < POS_TOL) & (R[:, 2] @ ax > COS_FACE) & (R[:, 0] @ xd > COS_FACE)
+    q, ok = jax.vmap(reach)(p, axis, xdir)
+    _, ok_far = jax.vmap(reach)(p_far, axis, xdir)
     in_time = jax.vmap(lambda qq: move_time(qq - q_ref, vmax, tau))(q) + LEAD <= t
     ok = ok & ok_far & in_time & (t >= REACT) & (p[:, 2] > 0.25)
     i = jp.argmax(ok)
@@ -90,8 +106,8 @@ def plan_step(kin, plan, path, sigma, now, q_target, vmax, tau, dt, q_pref, lock
     step = pc - plan["c_plan_p"]
     step = step * jp.minimum(1.0, STEP_MAX / (jp.linalg.norm(step) + 1e-9))
     p2 = plan["c_plan_p"] + step
-    ax2 = -vc / (jp.linalg.norm(vc) + 1e-6)
-    q2 = kin.ik(plan["c_plan_q"], p2, ax2, q_pref, iters=8)
+    ax2, xd2 = catch_frame(vc)
+    q2 = kin.ik(plan["c_plan_q"], p2, ax2, q_pref, iters=8, xdir=xd2)
     redo = on & locked & ~held & (miss > jp.maximum(0.01, 1.5 * sigma)) & (tc > REACT)
     plan = dict(plan)
     plan["c_plan_on"] = on | start

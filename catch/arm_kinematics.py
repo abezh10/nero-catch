@@ -6,6 +6,7 @@ the cup's hundreds of collision tiles. The cup's opening points along the site's
     kin = ArmKinematics(env.mj_model)
     pos, R = kin.fk(q)                                  # cup centre and orientation (R[:, 2] = opening direction)
     q = kin.ik(q0, pos_goal, axis_goal, q_pref)         # a few damped least-squares steps from q0 (warm start)
+    q = kin.ik(q0, pos_goal, axis_goal, q_pref, xdir=x_goal) # also turn the cup about its axis: its +x along x_goal
 """
 import jax
 import jax.numpy as jp
@@ -61,17 +62,22 @@ class ArmKinematics:
                 p, R = p + R @ (anchor - Rj @ anchor), R @ Rj    # turn about the hinge axis through its anchor
         return p + R @ self.site_pos, R @ self.site_R
 
-    def residual(self, q, pos, axis):
-        """Position error and (weighted) tilt of the cup's opening away from axis; zero when the cup is on target."""
+    def residual(self, q, pos, axis, xdir=None):
+        """Position error and (weighted) error of the cup's opening direction, plus, with xdir, of its +x axis; zero
+        when the cup is on target. Vector differences, not cross products: those vanish when the cup faces backwards."""
         p, R = self.fk(q)
-        return jp.concatenate([p - pos, self.w * jp.cross(R[:, 2], axis)])
+        r = [p - pos, self.w * (R[:, 2] - axis)]
+        if xdir is not None:
+            r.append(self.w * (R[:, 0] - xdir))
+        return jp.concatenate(r)
 
-    def ik(self, q0, pos, axis, q_pref, iters: int = 3):
-        """Damped least squares from q0 toward cup centre pos with its opening along unit axis. The spare freedom
-        (the redundant joint and the spin about the axis) is pulled toward q_pref; joints stay inside their limits."""
+    def ik(self, q0, pos, axis, q_pref, iters: int = 3, xdir=None):
+        """Damped least squares from q0 toward cup centre pos with its opening along unit axis (and its +x along xdir,
+        if given). The spare freedom (the redundant joint, and the spin about the axis without xdir) is pulled toward
+        q_pref; joints stay inside their limits."""
         def step(q, _):
-            r = self.residual(q, pos, axis)
-            J = jax.jacfwd(self.residual)(q, pos, axis)
+            r = self.residual(q, pos, axis, xdir)
+            J = jax.jacfwd(self.residual)(q, pos, axis, xdir)
             Jp = J.T @ jp.linalg.inv(J @ J.T + self.lam * jp.eye(J.shape[0]))
             dq = -Jp @ r + (jp.eye(self.n) - Jp @ J) @ (self.pull * (q_pref - q))
             return jp.clip(q + jp.clip(dq, -0.3, 0.3), self.lo, self.hi), None
