@@ -6,7 +6,8 @@
 #   OBS=v3 AIM=exact TRAIN_EXTRA="--caps 1.0,0.5" bash launch/pipelines/chain_round.sh 6 \
 #     design/star/designs/r3_loft.json runs/rl/star_caps_strong_s/params_000013107200.pkl 0.05 loft
 # START_POLICY is a run (its params_best.pkl) or a checkpoint; FAMILY is radial or loft. From the environment: OBS (v2),
-# AIM (shortcut) and TRAIN_EXTRA (more training flags, e.g. the calm policy's CAPS weights).
+# AIM (shortcut) and TRAIN_EXTRA (more training flags, e.g. the calm policy's CAPS weights). SC_PARAMS=<checkpoint>
+# skips the shape-conditioned training and searches with that checkpoint (to resume a round stopped in that stage).
 # Writes runs/rl/star_sc<N>_s/, runs/star_search/r<N>*, design/star/designs/r<N>_best.json, runs/rl/star_spec<N>_s/ and
 # runs/eval/r<N>_vs_r3.out (START_POLICY on START vs the specialist on the winner, same 2048 throws), and refuses to
 # start if any of them exists. Log: runs/pipelines/chain_r<N>.log.
@@ -23,7 +24,7 @@ case $POLICY in
   *) PARAMS=runs/rl/$POLICY/params_best.pkl; BASE=$POLICY ;;
 esac
 SC=star_sc${N}_s; SPEC=star_spec${N}_s; WIN=design/star/designs/r${N}_best.json; H2H=runs/eval/r${N}_vs_r3.out
-for p in runs/rl/$SC runs/rl/$SPEC runs/star_search/r$N.out $WIN $H2H; do
+for p in $([ -z "$SC_PARAMS" ] && echo runs/rl/$SC) runs/rl/$SPEC runs/star_search/r$N.out $WIN $H2H; do
   [ -e "$p" ] && { echo "$p already exists: pick another round number"; exit 1; }
 done
 [ -f "$START" ] && [ -f "$PARAMS" ] || { echo "missing $START or $PARAMS"; exit 1; }
@@ -32,21 +33,24 @@ TRAIN="python -u -m catch.train_mjx --catcher star --env cam --cams 2 --difficul
   --contact stiff --fps 60 --spin_model magnus --tracker magnus --cushion 0.5 --lr 1e-4 --envs 4096 --eval_envs 2048
   --aim $AIM --star_family $FAMILY $TRAIN_EXTRA"
 
-log "start: $FAMILY designs near $START (spread $SPREAD), policy $PARAMS, obs $OBS, aim $AIM, extra '$TRAIN_EXTRA'"
-mkdir -p runs/rl/$SC
-$TRAIN --star_spread $SPREAD --star_center $START --restore $PARAMS \
-  --steps 40_000_000 --evals 8 --name $SC > runs/rl/$SC/train.log 2>&1
-echo "EXIT $?" >> runs/rl/$SC/train.log
-log "shape-conditioned policy done: $(grep EVAL runs/rl/$SC/train.log | tail -1)"
+log "start${SC_PARAMS:+ (resumed with $SC_PARAMS)}: $FAMILY designs near $START (spread $SPREAD), policy $PARAMS, obs $OBS, aim $AIM, extra '$TRAIN_EXTRA'"
+if [ -z "$SC_PARAMS" ]; then
+  mkdir -p runs/rl/$SC
+  $TRAIN --star_spread $SPREAD --star_center $START --restore $PARAMS \
+    --steps 40_000_000 --evals 8 --name $SC > runs/rl/$SC/train.log 2>&1
+  echo "EXIT $?" >> runs/rl/$SC/train.log
+  log "shape-conditioned policy done: $(grep EVAL runs/rl/$SC/train.log | tail -1)"
+  SC_PARAMS=runs/rl/$SC/params_best.pkl
+fi
 
-python -u scripts/design/star_search.py --run $SC --tag r$N --gens 25 --lam 16 --n 192 --sigma 0.04 \
+python -u scripts/design/star_search.py --run $SC --params $SC_PARAMS --tag r$N --gens 25 --lam 16 --n 192 --sigma 0.04 \
   --start $START --family $FAMILY --obs $OBS --aim $AIM 2>&1 | grep --line-buffered -v W112 > runs/star_search/r$N.out
 log "search done: $(grep HOLDOUT runs/star_search/r$N.out | tr '\n' ' ')"
 [ -f runs/star_search/r${N}_best.json ] || { log "no r${N}_best.json, stopping"; exit 1; }
 cp runs/star_search/r${N}_best.json design/star/designs/   # launchers and evaluations read round winners from there
 
 mkdir -p runs/rl/$SPEC
-$TRAIN --star_code $WIN --restore runs/rl/$SC/params_best.pkl \
+$TRAIN --star_code $WIN --restore $SC_PARAMS \
   --steps 60_000_000 --evals 12 --name $SPEC > runs/rl/$SPEC/train.log 2>&1
 echo "EXIT $?" >> runs/rl/$SPEC/train.log
 log "specialist done: $(grep EVAL runs/rl/$SPEC/train.log | tail -1)"

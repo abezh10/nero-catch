@@ -51,6 +51,7 @@ def mass_g(U):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True, help="shape-conditioned policy run (runs/rl/<run>)")
+    ap.add_argument("--params", default=None, help="checkpoint to use (default: the run's params_best.pkl)")
     ap.add_argument("--tag", default=None)
     ap.add_argument("--gens", type=int, default=60); ap.add_argument("--lam", type=int, default=16)
     ap.add_argument("--n", type=int, default=192); ap.add_argument("--sigma", type=float, default=0.15)
@@ -73,7 +74,7 @@ def main():
               spin_model="magnus", fps=60.0, star_family=a.family)
     env = CatchCamMJX(a.catcher, difficulty="full", **kw)
     ribs, loft = a.catcher == "star_rib", env.star_loft
-    path, label = newest_params(ROOT / "runs/rl" / a.run, "best")
+    path, label = (Path(a.params), Path(a.params).name) if a.params else newest_params(ROOT / "runs/rl" / a.run, "best")
     policy = load_policy(path, env.observation_size, env.action_size)
     run = make_eval(env, policy)
     u0 = np.array(json.loads(Path(a.start).read_text())["u"]) if a.start else np.full(SC.N_CODE, 0.5)
