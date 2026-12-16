@@ -20,6 +20,7 @@ runs/*
 !runs/eval/
 !runs/pipelines/
 !runs/star_search/
+!runs/ball_net/
 runs/rl/*/*
 !runs/rl/*/config.json
 !runs/rl/*/metrics.csv

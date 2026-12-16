@@ -1,0 +1,12 @@
+{
+ "set": "synth_r3",
+ "frames": 1086,
+ "held_out": 6,
+ "thresh": 0.3,
+ "steps": 20000,
+ "batch": 32,
+ "lr": 0.002,
+ "seed": 0,
+ "stride": 4,
+ "crop": 256
+}
