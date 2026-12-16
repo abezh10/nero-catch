@@ -36,7 +36,7 @@ def new_plan(q0):
     """Planner state for info (c_plan_*): no goal yet, reference resting at q0."""
     z = jp.zeros_like(q0)
     return {"c_plan_on": jp.array(False), "c_plan_q": q0, "c_plan_p": jp.zeros(3), "c_plan_t": jp.array(0.0),
-            "c_plan_ref": jp.stack([q0, z, z])}
+            "c_plan_ref": jp.stack([q0, z, z]), "c_plan_new": jp.array(False), "c_plan_a": z}
 
 
 def _quintic(q0, v0, a0, q1, T):
@@ -124,4 +124,5 @@ def plan_step(kin, plan, path, sigma, now, q_target, vmax, tau, dt, q_pref, lock
     plan["c_plan_ref"] = ref
     u = ref[0] + tau * ref[1]
     action = jp.where(held, 0.0, jp.clip((u - q_target) / (vmax * dt), -1.0, 1.0))
+    plan["c_plan_new"], plan["c_plan_a"] = start | redo, action     # for the residual policy's inputs
     return plan, action

@@ -164,7 +164,8 @@ class CatchCamMJX(CatchMJX):
                  shape_amp: float = 0.0, shape_zero_frac: float = 0.2, shape_coef=None,
                  star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, star_smooth: bool = False, star_family: str = "radial", cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, det: float = 1.0, detector: str = "assumed", hold_r: float = 0.035,
                  reward: str = "v1", aim: str = "shortcut", effort: float = 0.0, rot_effort: float = 0.0,
-                 still: float = 0.0, effort_ramp: float = 0.0, control: str = "policy", residual_scale: float = 0.0, **kw):
+                 still: float = 0.0, effort_ramp: float = 0.0, control: str = "policy", residual_scale: float = 0.0,
+                 residual_penalty: float = 0.0, **kw):
         super().__init__(catcher, randomize=True, **kw)
         # reward "v1": intercept/align shaping against the true ball's drag-free path (CatchMJX._predict), which misses
         # where the ball really arrives by ~15 cm 1 s out; "v2": against the true path with drag and spin, fixed at reset.
@@ -228,8 +229,9 @@ class CatchCamMJX(CatchMJX):
         self.det = float(det)       # scale on ball-detector errors (pixel noise, size bias, dropouts, outliers)
         self.det_model = DETECTOR_MODELS[detector]   # which measured or assumed error model det scales
         # control "policy": the action moves the joint targets; "planner": catch/catch_planner.py picks the catch pose
-        # and moves there, and the action adds residual_scale * action on top (0 = the planner alone)
-        self.control, self.residual_scale = control, float(residual_scale)
+        # and moves there, and the action adds residual_scale * action on top (0 = the planner alone), costing
+        # residual_penalty * |residual|^2 per step; the policy also sees the plan (19 inputs at the very end)
+        self.control, self.residual_scale, self.residual_penalty = control, float(residual_scale), float(residual_penalty)
         if control == "planner":
             from catch import catch_planner
             from catch.arm_kinematics import ArmKinematics
@@ -450,6 +452,12 @@ class CatchCamMJX(CatchMJX):
             o = jp.concatenate([o, jp.ravel(info["c_ffd"]) / max(self.shape_amp, 1.0)])
         if self.obs_ver == "v3":   # last, so a v2 checkpoint extends to v3 by appending zero weights
             o = jp.concatenate([o, extra])
+        if self.control == "planner":   # the plan: goal pose and catch point from here, time to the catch, last command
+            on = info["c_plan_on"].astype(jp.float32)
+            o = jp.concatenate([o, (info["c_plan_q"] - data.qpos[:7]) * on,
+                                jp.array([jp.clip(info["c_plan_t"] - data.time, 0.0, 2.0) * on]),
+                                (info["c_plan_p"] - self._cup(data)[0]) * on * 10, info["c_plan_a"],
+                                jp.array([info["c_plan_new"].astype(jp.float32)])])
         o = jp.where(jp.isfinite(o), o, 0.0)
         if not self.priv:
             return o
@@ -541,6 +549,7 @@ class CatchCamMJX(CatchMJX):
     @property
     def observation_size(self):
         n = {"v1": 48, "v2": 70, "v3": 76}[self.obs_ver] + (SF.NT * SF.NZ if self.shape_on else 0) + ((SC.N_CODE_RIB if self.star_rib else SC.N_CODE_LOFT if self.star_loft else SC.N_CODE) if self.star else 0)
+        n += 19 if self.control == "planner" else 0
         if not self.priv:
             return n
         return {"state": (n,), "privileged_state": (n + self.n_priv_extra,)}
@@ -684,9 +693,11 @@ class CatchCamMJX(CatchMJX):
 
     def step(self, state: base.State, action: jax.Array) -> base.State:
         info = dict(state.info)
+        residual = jp.zeros(7)
         if self.control == "planner":
             info, a_plan = self._planner_action(state.pipeline_state, info)
-            action = a_plan + self.residual_scale * action
+            residual = self.residual_scale * jp.clip(action, -1.0, 1.0)
+            action = a_plan + residual
         a = jp.clip(action, -1.0, 1.0)
         abuf = jp.concatenate([a[None], info["c_abuf"][:-1]], axis=0)       # command latency 0-2 steps
         info["c_abuf"] = abuf
@@ -774,7 +785,8 @@ class CatchCamMJX(CatchMJX):
                          + self.rot_effort * jp.arccos(jp.clip(z @ info["c_prev_z"], -1.0, 1.0))
                          + self.still * (cup_v @ cup_v) * (hold >= 10))
         info["c_prev_z"], info["ramp_steps"] = z, info["ramp_steps"] + 1
-        reward = r_intercept + r_near + r_align + r_hold + reward_c - p_act - p_vel - p_low - p_move
+        reward = (r_intercept + r_near + r_align + r_hold + reward_c - p_act - p_vel - p_low - p_move
+                  - self.residual_penalty * jp.sum(residual ** 2))
         info["c_prev_a"] = a
 
         bad = jp.any(~jp.isfinite(data.qpos)) | jp.any(~jp.isfinite(data.qvel))

@@ -90,6 +90,19 @@ def extend_obs_restore(restore, n_new, name, at=None):
     return (new_norm, pad(restore[1]), pad(restore[2])) + tuple(restore[3:])
 
 
+def residual_init(network_factory, obs_size, action_size, seed, noise=0.05):
+    """Fresh policy for a residual on the catch planner: zero last layer (mean residual 0) and exploration noise
+    `noise`, so training starts from the planner alone. -> restore tuple with a fresh normalizer (use a fresh critic)."""
+    from brax.training.acme import running_statistics, specs
+    net = network_factory(obs_size, action_size, preprocess_observations_fn=running_statistics.normalize)
+    pol = net.policy_network.init(jax.random.PRNGKey(seed))
+    last = pol["params"]["hidden_3"]                   # outputs: mean, then raw std (std = softplus(raw) + 0.001)
+    bias = jnp.concatenate([jnp.zeros(action_size), jnp.full(action_size, float(np.log(np.expm1(noise - 0.001))))])
+    pol = {"params": {**pol["params"], "hidden_3": {"kernel": jnp.zeros_like(last["kernel"]), "bias": bias}}}
+    norm = running_statistics.init_state(specs.Array((obs_size,), jnp.dtype("float32")))
+    return norm, pol, None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--catcher", default="v1")
@@ -148,6 +161,11 @@ def main():
                     help="CAPS smoothness loss on the mean action (catch/smooth_loss.py), e.g. 0.1,0.05")
     ap.add_argument("--dpow", type=float, default=1.0,
                     help="mixed difficulty: d = U**dpow (0.5 = skewed toward full realism, mean 0.67)")
+    ap.add_argument("--control", default="policy", choices=["policy", "planner"],
+                    help="cam env: planner = catch/catch_planner.py moves the arm and the policy learns a residual on top "
+                         "(fresh policy starting at zero unless --restore)")
+    ap.add_argument("--residual_scale", type=float, default=0.25, help="--control planner: largest residual action")
+    ap.add_argument("--residual_penalty", type=float, default=0.05, help="--control planner: cost per |residual|^2 per step")
     ap.add_argument("--lr_sched", default="none", choices=["none", "adaptive_kl"])
     ap.add_argument("--fresh_critic", action="store_true", help="with --restore: keep the policy, start a new value network")
     ap.add_argument("--contact", default="soft", choices=["soft", "stiff"],
@@ -166,7 +184,8 @@ def main():
         kw = dict(n_cams=a.cams, incup_latch=True, arm=a.arm, obs=a.obs, priv=a.priv, contact=a.contact, tracker=a.tracker, spin_model=a.spin_model, fps=a.fps,
                   shape_amp=a.shape_amp, shape_zero_frac=a.shape_zero_frac, cushion=a.cushion, cushion_mode=a.cushion_mode,
                   sense=a.sense, calib=a.calib, reward=a.reward, aim=a.aim,
-                  effort=a.effort, rot_effort=a.rot_effort, still=a.still, effort_ramp=a.effort_ramp / a.envs)
+                  effort=a.effort, rot_effort=a.rot_effort, still=a.still, effort_ramp=a.effort_ramp / a.envs,
+                  control=a.control, residual_scale=a.residual_scale, residual_penalty=a.residual_penalty)
         if a.catcher in ("star", "star_rib"):
             kw.update(star_spread=a.star_spread, star_smooth=a.star_smooth, star_family=a.star_family)
             if a.star_center:
@@ -229,6 +248,10 @@ def main():
                                         policy_hidden_layer_sizes=(256, 256, 256),
                                         value_hidden_layer_sizes=(256, 256, 256),
                                         **(dict(policy_obs_key="state", value_obs_key="privileged_state") if a.priv else {}))
+    if a.env == "cam" and a.control == "planner" and restore is None:
+        restore = residual_init(network_factory, env.observation_size, env.action_size, a.seed)
+        a.fresh_critic = True
+        print(f"[{name}] residual policy on the catch planner: starts at zero, noise 0.05", flush=True)
     if a.caps:
         from catch.smooth_loss import install_caps
         install_caps(*map(float, a.caps.split(",")))
