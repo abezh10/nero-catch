@@ -168,3 +168,36 @@
    speed_after_0p5      0.410     0.390    0.552    0.550
    dact_rms             0.249     0.171    0.312    0.217
 
+== star_aim_s_r3_exact  vs  star_aim_s_r3_exact_detsynth
+   A: best: step 22,937,600 (eval 88.1%)  env 'obs=v3,aim=exact'
+   B: best: step 22,937,600 (eval 88.1%)  env 'obs=v3,aim=exact,detector=synth_r3'
+   catch  A  88.6%   B  81.6%   (paired on 2048 identical throws: only A caught 243, only B caught 100, McNemar p = 7.13e-15)
+   bounced out  A  3.6%  B  4.2%   never in  A  7.8%  B 14.2%
+   metric            A median  B median    A p90    B p90
+   path_ratio           3.155     3.305    6.622    7.075
+   path_ratio_1hz       1.596     1.588    3.196    3.243
+   settle_s             0.070     0.070    0.100    0.100
+   to_go_0p3_m          0.101     0.108    0.160    0.181
+   speed_peaks          7.000     7.000    8.000    9.000
+   jerk_ratio          93.139   101.290  247.914  263.356
+   rot_ratio            3.521     3.681    6.125    7.027
+   peak_speed           1.060     1.091    1.379    1.449
+   speed_after_0p5      0.410     0.422    0.552    0.580
+   dact_rms             0.249     0.291    0.312    0.398
+
+== star_aim_s_r3_exact  vs  star_aim_s_r3_exact_detsynth
+   A: best: step 22,937,600 (eval 88.1%)  env 'obs=v3,aim=exact'
+   B: best: step 22,937,600 (eval 88.1%)  env 'obs=v3,aim=exact,detector=synth_r3'
+   catch  A  88.6%   B  81.6%   (paired on 2048 identical throws: only A caught 243, only B caught 100, McNemar p = 7.13e-15)
+   bounced out  A  3.6%  B  4.2%   never in  A  7.8%  B 14.2%
+   metric            A median  B median    A p90    B p90
+   path_ratio           3.155     3.305    6.622    7.075
+   path_ratio_1hz       1.596     1.588    3.196    3.243
+   settle_s             0.070     0.070    0.100    0.100
+   to_go_0p3_m          0.101     0.108    0.160    0.181
+   speed_peaks          7.000     7.000    8.000    9.000
+   jerk_ratio          93.139   101.290  247.914  263.356
+   rot_ratio            3.521     3.681    6.125    7.027
+   peak_speed           1.060     1.091    1.379    1.449
+   speed_after_0p5      0.410     0.422    0.552    0.580
+   dact_rms             0.249     0.291    0.312    0.398
