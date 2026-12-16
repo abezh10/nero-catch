@@ -22,8 +22,6 @@ import catch.cam_env as ce  # noqa: E402
 from catch import star_cup as SC  # noqa: E402
 from watch_policy import load_policy, newest_params  # noqa: E402
 
-STEPS = 260
-
 
 def parse_env(s):
     """'obs=v3,cushion=0' -> {'obs': 'v3', 'cushion': 0.0} (numbers become floats, true/false booleans)."""
@@ -82,7 +80,7 @@ def main():
             out = (d.xpos[cb], d.xquat[cb], d.site_xpos[site], bp, d.qvel[env.vadr:env.vadr + 3], d.qpos[:7], act[0],
                    ins & alive, alive.astype(jp.float32), st2.metrics["caught"] * alive)
             return (st2, alive & (st2.done < 0.5)), out
-        _, outs = jax.lax.scan(body, (st, jp.array(True)), jax.random.split(key, STEPS))
+        _, outs = jax.lax.scan(body, (st, jp.array(True)), jax.random.split(key, env.episode_steps))
         return outs + (st.info["c_rball"], st.info["c_mb"], st.info["c_cdrag"], st.info["c_spin"], st.info["c_sr"])
     run = jax.jit(jax.vmap(episode))
     keys = np.asarray(jax.random.split(jax.random.PRNGKey(a.seed), a.n))

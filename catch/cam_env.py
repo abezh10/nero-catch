@@ -169,7 +169,7 @@ class CatchCamMJX(CatchMJX):
                  star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, star_smooth: bool = False, star_family: str = "radial", cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, det: float = 1.0, detector: str = "assumed", hold_r: float = 0.035,
                  reward: str = "v1", aim: str = "shortcut", effort: float = 0.0, rot_effort: float = 0.0,
                  still: float = 0.0, effort_ramp: float = 0.0, control: str = "policy", residual_scale: float = 0.0,
-                 residual_penalty: float = 0.0, **kw):
+                 residual_penalty: float = 0.0, live_gaps: bool = False, **kw):
         super().__init__(catcher, randomize=True, **kw)
         # reward "v1": intercept/align shaping against the true ball's drag-free path (CatchMJX._predict), which misses
         # where the ball really arrives by ~15 cm 1 s out; "v2": against the true path with drag and spin, fixed at reset.
@@ -180,6 +180,14 @@ class CatchCamMJX(CatchMJX):
         # rot_effort per radian its axis turns, still per (m/s)^2 of cup speed once the ball has been held 10 steps;
         # all scaled by a ramp from 0 to 1 over effort_ramp env steps (per env, counted across episodes)
         self.effort, self.rot_effort, self.still, self.effort_ramp = effort, rot_effort, still, effort_ramp
+        # live_gaps: what the real loop does that sim hid. A 0-1 s wait before release (the thrower holds the ball, out
+        # of sight); a tracker start that doesn't know the release time; no ball inputs before the first detection;
+        # 5% of throws never seen (paid for holding the ready pose) and 3% lost mid-flight; control periods of 8, 10
+        # or 12 ms; joint feedback (and the cup pose from it) one step old; command delay 0-3 steps instead of 0-2.
+        # Episodes get 100 more steps for the wait.
+        self.live_gaps = bool(live_gaps)
+        self.episode_steps = 360 if self.live_gaps else 260
+        assert not (self.live_gaps and obs == "v1"), "live_gaps needs obs v2 or v3 (v1 shows the time since release)"
         if mass_range is None:   # catcher + mounting hardware, per design (v3: printed part 120 g + bolts)
             mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140), "h1": (0.140, 0.165), "h1c": (0.140, 0.165), "e2": (0.120, 0.165)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%; h1/h1c: hood optimizer winner hoodB_2, est. 142 g + 10 g, +-8% (h1c = same part, 12x16 collision grid, ~2x faster MJX); e2: round-2 rigid winner rigidE2_2, 119 g calibrated / ~150 g solid print + 8 g
         m = self.mj_model
@@ -385,6 +393,8 @@ class CatchCamMJX(CatchMJX):
         p_det = jp.where(near_cup, m["p_near_cup"], 1.0 - cam["c_pdrop"])
         visible = (new & (zc > 0.2) & (meas[0] > 0) & (meas[0] < W_PX) & (meas[1] > 0) & (meas[1] < H_PX)
                    & (meas[2] > 2.0) & (jax.random.uniform(k[4]) < p_det))
+        if self.live_gaps:   # in the thrower's hand until release; never seen; lost from some time on
+            visible = visible & (t1 >= info["c_trel"]) & ~info["c_blind"] & (t1 < info["c_tlost"])
         info["c_last_n"] = info["c_last_n"].at[i].set(jp.where(new, n, last_n))
 
         # ---- tracker (only knows the calibrated camera and its own clock)
@@ -419,7 +429,7 @@ class CatchCamMJX(CatchMJX):
         z = cam_b[2] * BALL_R / jp.maximum(meas[2], 2.0)
         pc = jp.array([(meas[0] - W_PX / 2) * z / cam_b[2], (meas[1] - H_PX / 2) * z / cam_b[2], z])
         p_init = cam_b[0] + cam_b[1] @ pc
-        v_init = V_MEAN + G * t_hat
+        v_init = V_MEAN if self.live_gaps else V_MEAN + G * t_hat   # live gaps: the tracker doesn't know the release time
         sp = z * SIG_PX_F / cam_b[2]
         Pc = jp.diag(jp.array([sp ** 2, sp ** 2, (z * SIG_R_F / jp.maximum(meas[2], 2.0)) ** 2]))
         P_init = jp.zeros((self.nx, self.nx)).at[:3, :3].set(cam_b[1] @ Pc @ cam_b[1].T).at[3:6, 3:6].set(
@@ -493,6 +503,10 @@ class CatchCamMJX(CatchMJX):
     def _obs_policy(self, data, info):
         bp, bv = self._ball_now(info, data.time - self.obs_lag)
         c, z, x = self._cup(data)
+        q_fb, qd_fb = data.qpos[:7], data.qvel[:7]
+        if self.live_gaps:   # joint feedback, and the cup pose computed from it, one control step old
+            fb = info["c_fb"]
+            q_fb, qd_fb, c, z, x = fb[:7], fb[7:14], fb[14:17], fb[17:20], fb[20:23]
         if self.sense in ("perfect", "true_state"):   # oracles: true ball position/velocity, no lag
             bp, bv = data.qpos[self.adr:self.adr + 3], data.qvel[self.vadr:self.vadr + 3]
         if self.sense in ("perfect", "true_spin"):     # oracles: true spin + drag push (else: tracker's estimate)
@@ -512,8 +526,8 @@ class CatchCamMJX(CatchMJX):
         else:
             P, t, vP, miss = self._predict_acc(bp, bv, c, G + side)
         k1, k2 = jax.random.split(info["c_noise_key"])
-        q = data.qpos[:7] + jax.random.normal(k1, (7,)) * 0.002
-        qd = data.qvel[:7] + jax.random.normal(k2, (7,)) * 0.03
+        q = q_fb + jax.random.normal(k1, (7,)) * 0.002
+        qd = qd_fb + jax.random.normal(k2, (7,)) * 0.03
         if self.obs_ver == "v1":
             return jp.concatenate([q, qd * 0.2, info["c_target"], c, z, x, bp - c, bv * 0.2, bp,
                                    jp.array([data.time]), P - c, jp.array([t]), vP * 0.2, jp.array([miss])])
@@ -526,8 +540,10 @@ class CatchCamMJX(CatchMJX):
         age = jp.minimum(data.time - info["c_tx"], 1.0) * lock
         if self.sense in ("perfect", "true_state"):
             lock, t_lock, sd, age = jp.float32(1.0), data.time, jp.zeros(6), jp.float32(0.0)
-        o = jp.concatenate([q, qd * 0.2, info["c_target"], c, z, x, bp - c, bv * 0.2, bp,
-                            jp.array([t_lock]), P - c, jp.array([t]), vP * 0.2, jp.array([miss]),
+        # live gaps: no ball inputs before the first detection (the tracker's prior would show the release time)
+        nb = (lambda v: jp.where(info["c_init"], v, 0.0)) if self.live_gaps else (lambda v: v)
+        o = jp.concatenate([q, qd * 0.2, info["c_target"], c, z, x, nb(bp - c), nb(bv * 0.2), nb(bp),
+                            jp.array([t_lock]), nb(P - c), nb(jp.array([t])), nb(vP * 0.2), nb(jp.array([miss])),
                             jp.array([lock, age]), sd, info["c_abuf"][0], info["c_abuf"][1]])
         if self.obs_ver != "v3":
             return o, None
@@ -548,7 +564,7 @@ class CatchCamMJX(CatchMJX):
                           jp.minimum(st, 1.0) * 10, jp.minimum(info["c_dbg"][1], 50.0) / 10, info["c_nrej"] / 4.0])
         if self.sense in ("perfect", "true_state"):
             extra = jp.zeros(6)
-        return o, extra
+        return o, nb(extra)
 
     @property
     def observation_size(self):
@@ -615,8 +631,8 @@ class CatchCamMJX(CatchMJX):
                 "c_kp": 1 + d * U(kd[3], -0.25, 0.25, (7,)), "c_kv": 1 + d * U(kd[4], -0.3, 0.4, (7,)),
                 "c_dd": 0.1 + d * U(kd[5], -0.05, 0.3, (7,)), "c_sr": self.sr0 * (1 + d * U(kd[6], -0.2, 0.2)),
                 "c_vscale": 1 - d * U(kd[7], 0.0, 0.15),
-                "c_adelay": jp.where(U(kd[10], 0.0, 1.0) < d, jax.random.randint(kd[8], (), 0, 3), 0),
-                "c_abuf": jp.zeros((3, 7)), "c_spin": spin, "c_cdrag": c_drag,
+                "c_adelay": jp.where(U(kd[10], 0.0, 1.0) < d, jax.random.randint(kd[8], (), 0, 4 if self.live_gaps else 3), 0),
+                "c_abuf": jp.zeros((4 if self.live_gaps else 3, 7)), "c_spin": spin, "c_cdrag": c_drag,
                 "c_tau": self.tau0 * (1 + d * U(kd[11], -0.15, 0.15, (7,))), "c_tf": q0}
         if self.reward_ver == "v2":   # the ball's true flight (until it touches something), for the shaping reward
             Pt, Vt, _ = flight_path(p0, v0, spin, c_drag, self.spin_model == "magnus")
@@ -672,6 +688,13 @@ class CatchCamMJX(CatchMJX):
             "c_prev_a": jp.zeros(7), "c_hold": jp.array(0), "c_prev_cup": self._cup(data)[0],
             "c_prev_z": self._cup(data)[1], "c_reached": jp.array(False),
             "ramp_steps": jp.array(0.0)})   # no c_ prefix: FreshAutoReset keeps it across episodes
+        if self.live_gaps:
+            kl = jax.random.split(jax.random.fold_in(k_dr, 11), 4)
+            t_rel = U(kl[0], 0.0, 1.0)
+            c, z, x = self._cup(data)
+            info.update(c_trel=t_rel, c_p0=p0, c_v0=v0, c_blind=U(kl[1], 0.0, 1.0) < 0.05,
+                        c_tlost=jp.where(U(kl[2], 0.0, 1.0) < 0.03, t_rel + U(kl[3], 0.3, 0.8) * T, 1e9),
+                        c_fb=jp.concatenate([q0, jp.zeros(7), c, z, x]))
         if self.control == "planner":
             info.update(self.planner.new_plan(q0))
         obs = self._obs(data, info)
@@ -713,15 +736,24 @@ class CatchCamMJX(CatchMJX):
         dt_phys = self.ctrl_dt / self.n_sub
         alpha = jp.where(info["c_tau"] > 0, 1 - jp.exp(-dt_phys / jp.maximum(info["c_tau"], 1e-6)), 1.0)
 
-        def sub(carry, _):
-            data, tf = carry
-            tf = tf + alpha * (target - tf)          # the arm controller's command smoothing
-            v = data.qvel[self.vadr:self.vadr + 3]
-            f = mb * (-c_drag * jp.linalg.norm(v) * v + (jp.cross(spin, v) if self.spin_model == "magnus" else spin))
-            data = data.replace(ctrl=tf, xfrc_applied=data.xfrc_applied.at[self.ball_body, :3].set(f))
-            return (mjx.step(mx, data), tf), None
+        # live gaps: this control period lasts n_sub - 1, n_sub or n_sub + 1 physics steps (8, 10 or 12 ms)
+        n_run = jax.random.randint(jax.random.fold_in(info["c_noise_key"], 3), (), self.n_sub - 1, self.n_sub + 2)
 
-        (data, tf), _ = jax.lax.scan(sub, (state.pipeline_state, info["c_tf"]), None, length=self.n_sub)
+        def sub(carry, i):
+            data0, tf0 = carry
+            tf = tf0 + alpha * (target - tf0)        # the arm controller's command smoothing
+            v = data0.qvel[self.vadr:self.vadr + 3]
+            f = mb * (-c_drag * jp.linalg.norm(v) * v + (jp.cross(spin, v) if self.spin_model == "magnus" else spin))
+            data = mjx.step(mx, data0.replace(ctrl=tf, xfrc_applied=data0.xfrc_applied.at[self.ball_body, :3].set(f)))
+            if self.live_gaps:
+                held = data.time < info["c_trel"]      # still in the thrower's hand: released at p0 with v0
+                data = data.replace(qpos=jp.where(held, data.qpos.at[self.adr:self.adr + 3].set(info["c_p0"]), data.qpos),
+                                    qvel=jp.where(held, data.qvel.at[self.vadr:self.vadr + 3].set(info["c_v0"]), data.qvel))
+                data, tf = jax.tree.map(lambda a, b: jp.where(i < n_run, a, b), (data, tf), (data0, tf0))
+            return (data, tf), None
+
+        n_scan = self.n_sub + 1 if self.live_gaps else self.n_sub
+        (data, tf), _ = jax.lax.scan(sub, (state.pipeline_state, info["c_tf"]), jp.arange(n_scan))
         info["c_tf"] = tf
 
         bp, bv = data.qpos[self.adr:self.adr + 3], data.qvel[self.vadr:self.vadr + 3]
@@ -729,7 +761,7 @@ class CatchCamMJX(CatchMJX):
         info["c_noise_key"] = jax.random.split(info["c_noise_key"])[0]
         info["c_target"] = target
 
-        c, z, _ = self._cup(data)
+        c, z, x_cup = self._cup(data)
         info = self._camera(info, data.time, c)
         cup_v = (c - info["c_prev_cup"]) / self.ctrl_dt
         info["c_prev_cup"] = c
@@ -751,13 +783,14 @@ class CatchCamMJX(CatchMJX):
         _, t_star, v_star, miss = self._predict(bp, bv, c)     # privileged (true-state) reward shaping
         if self.reward_ver == "v2":   # until the ball first reaches the cup: its true path (drag + spin) from reset
             tp = info["c_tpath"]
-            valid = jp.arange(NG) * (T_GRID / (NG - 1)) >= data.time
+            t_flight = data.time - (info["c_trel"] if self.live_gaps else 0.0)
+            valid = jp.arange(NG) * (T_GRID / (NG - 1)) >= t_flight
             mag = self.spin_model == "magnus"
             A = jax.vmap(lambda vv: G - info["c_cdrag"] * jp.linalg.norm(vv) * vv
                          + (jp.cross(info["c_spin"], vv) if mag else info["c_spin"]))(tp[:, 3:])
             _, tc, vc, mc = closest(tp[:, :3], tp[:, 3:], A, c, valid)
             use = ~info["c_reached"] & jp.any(valid)
-            t_star, v_star, miss = jp.where(use, tc - data.time, t_star), jp.where(use, vc, v_star), jp.where(use, mc, miss)
+            t_star, v_star, miss = jp.where(use, tc - t_flight, t_star), jp.where(use, vc, v_star), jp.where(use, mc, miss)
         in_flight = (t_star > 0.0) & (~held)
         r_intercept = 0.5 * jp.exp(-(miss / 0.08) ** 2) * in_flight
         r_near = 0.3 * jp.exp(-(dist / 0.15) ** 2)
@@ -789,17 +822,22 @@ class CatchCamMJX(CatchMJX):
                          + self.rot_effort * jp.arccos(jp.clip(z @ info["c_prev_z"], -1.0, 1.0))
                          + self.still * (cup_v @ cup_v) * (hold >= 10))
         info["c_prev_z"], info["ramp_steps"] = z, info["ramp_steps"] + 1
-        reward = (r_intercept + r_near + r_align + r_hold + reward_c - p_act - p_vel - p_low - p_move
-                  - self.residual_penalty * jp.sum(residual ** 2))
+        r_task = r_intercept + r_near + r_align + r_hold + reward_c
+        if self.live_gaps:   # never-seen throws: nothing to catch, so pay for holding the ready pose
+            r_ready = 0.5 * jp.exp(-(jp.linalg.norm(data.qpos[:7] - Q_READY) / 0.2) ** 2)
+            r_task = jp.where(info["c_blind"], r_ready, r_task)
+        reward = r_task - p_act - p_vel - p_low - p_move - self.residual_penalty * jp.sum(residual ** 2)
         info["c_prev_a"] = a
 
         bad = jp.any(~jp.isfinite(data.qpos)) | jp.any(~jp.isfinite(data.qvel))
         hit_floor = bp[2] < self.radius + 0.01
-        flew_off = (jp.linalg.norm(bp[:2]) > 2.5) & (data.time > info["c_T"])
+        flew_off = (jp.linalg.norm(bp[:2]) > 2.5) & (data.time > info["c_T"] + (info["c_trel"] if self.live_gaps else 0.0))
         done = (hit_floor | flew_off | bad).astype(jp.float32)
         reward = jp.where(bad, 0.0, reward)
 
         obs = self._obs(data, info)
+        if self.live_gaps:   # what the next observation's joint feedback will show
+            info["c_fb"] = jp.concatenate([data.qpos[:7], data.qvel[:7], c, z, x_cup])
         first_reach = ((dist < 0.06) | in_cup) & (~info["c_reached"])
         info["c_reached"] = info["c_reached"] | (dist < 0.06) | in_cup
         metrics = {"caught": (hold == 50).astype(jp.float32), "reached": first_reach.astype(jp.float32),

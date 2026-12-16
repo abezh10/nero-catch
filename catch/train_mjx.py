@@ -166,6 +166,8 @@ def main():
                          "(fresh policy starting at zero unless --restore)")
     ap.add_argument("--residual_scale", type=float, default=0.25, help="--control planner: largest residual action")
     ap.add_argument("--residual_penalty", type=float, default=0.05, help="--control planner: cost per |residual|^2 per step")
+    ap.add_argument("--live_gaps", action="store_true",
+                    help="cam env: the real loop's timing and dropouts (wait before release, unseen throws, jitter, delays)")
     ap.add_argument("--lr_sched", default="none", choices=["none", "adaptive_kl"])
     ap.add_argument("--fresh_critic", action="store_true", help="with --restore: keep the policy, start a new value network")
     ap.add_argument("--contact", default="soft", choices=["soft", "stiff"],
@@ -185,7 +187,8 @@ def main():
                   shape_amp=a.shape_amp, shape_zero_frac=a.shape_zero_frac, cushion=a.cushion, cushion_mode=a.cushion_mode,
                   sense=a.sense, calib=a.calib, reward=a.reward, aim=a.aim,
                   effort=a.effort, rot_effort=a.rot_effort, still=a.still, effort_ramp=a.effort_ramp / a.envs,
-                  control=a.control, residual_scale=a.residual_scale, residual_penalty=a.residual_penalty)
+                  control=a.control, residual_scale=a.residual_scale, residual_penalty=a.residual_penalty,
+                  live_gaps=a.live_gaps)
         if a.catcher in ("star", "star_rib"):
             kw.update(star_spread=a.star_spread, star_smooth=a.star_smooth, star_family=a.star_family)
             if a.star_center:
@@ -259,7 +262,7 @@ def main():
     print(f"[{name}] PPO on {a.catcher}: {a.envs} envs, {a.steps:,} steps, devices {jax.devices()}", flush=True)
     make_inference_fn, params, _ = ppo.train(
         environment=env, eval_env=eval_env, wrap_env_fn=wrap_fresh_light,
-        num_timesteps=a.steps, episode_length=260, action_repeat=1,
+        num_timesteps=a.steps, episode_length=getattr(env, "episode_steps", 260), action_repeat=1,
         num_envs=a.envs, num_eval_envs=a.eval_envs, num_evals=a.evals, deterministic_eval=True,
         learning_rate=a.lr, entropy_cost=a.entropy, restore_params=restore, restore_value_fn=not a.fresh_critic,
         learning_rate_schedule=None if a.lr_sched == "none" else "ADAPTIVE_KL", desired_kl=0.01, discounting=0.99, gae_lambda=0.95,
