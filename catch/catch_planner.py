@@ -2,11 +2,15 @@
 (approach B of docs/plans/calm_policy.md). Runs inside the jitted env, once per 10 ms control step.
 
 Each step:
-  1. No plan yet (and the tracker is sure enough): solve IK at every sample of the predicted path (25 ms apart) and
-     take the earliest one the cup can reach with MARGIN to spare and get to in time. Earliest = shortest prediction
-     horizon, so the smallest prediction error.
+  1. No plan yet: from the very first step (before the tracker locks, its prior is a typical throw, so the cup starts
+     turning toward a typical catch pose early; the wrist turn takes most of the time), solve IK at every sample of the
+     predicted path (25 ms apart) and take the earliest one the cup can reach with MARGIN to spare and get to in time
+     (earliest = shortest prediction horizon, so the smallest prediction error); if none is in time, the least late
+     one, so the arm starts moving at once and re-plans slide the goal as the estimate firms up.
   2. Plan held: re-plan only if the path now misses the planned point by more than max(1 cm, 1.5 sigma). The new point
-     is the path's closest approach to the old one, at most STEP_MAX away, so the goal slides instead of jumping.
+     is the path's closest approach to the old one, at most STEP_MAX away, so the goal slides instead of jumping. If
+     IK can't reach the slid point (often, as the estimate settles: the goal moves ~35 cm after lock), it jumps to
+     the reachable, on-time path sample nearest the old goal instead.
   3. Reference: a quintic in joint space from the reference's current state to (q_goal, 0, 0), arriving LEAD s before
      the catch, stretched until |qd| + tau |qdd| <= SPEED vmax. The command u = q_ref + tau qd_ref undoes the arm
      controller's smoothing (time constant tau); the action asks the joint target to jump to u.
@@ -22,7 +26,6 @@ LEAD = 0.12          # s: the cup arrives this long before the ball
 MARGIN = 0.03        # m: the catch point must stay reachable this far further out
 STEP_MAX = 0.05      # m: most a re-plan moves the goal
 SPEED = 0.85         # share of each joint's top speed the reference may use
-PLAN_SIGMA = 0.15    # m: no first plan while the tracker's position uncertainty is larger
 POS_TOL = 0.01       # m: IK counts as reaching a point within this
 COS_FACE = 0.7       # the cup's opening within ~45 degrees of facing the ball
 TILT_UP = 0.19       # rad (11 deg): the opening points this much more upward than straight back along the ball's path,
@@ -71,8 +74,15 @@ def catch_frame(v):
     return axis, jp.cos(TRAVEL_AZ) * d - jp.sin(TRAVEL_AZ) * jp.cross(axis, d)
 
 
-def _first_reachable(kin, P, V, t_grid, q_start, q_pref, q_ref, vmax, tau):
-    """Earliest path sample the cup can reach (with MARGIN) and get to in time -> ok, p, t, q, axis."""
+def _fits(kin, q, p, axis, xdir):
+    """Does joint pose q put the cup at p, facing axis, with its x along xdir?"""
+    x, R = kin.fk(q)
+    return (jp.linalg.norm(x - p) < POS_TOL) & (R[:, 2] @ axis > COS_FACE) & (R[:, 0] @ xdir > COS_FACE)
+
+
+def _first_reachable(kin, P, V, t_grid, q_start, q_pref, q_ref, vmax, tau, near, use_near):
+    """Earliest path sample the cup can reach (with MARGIN) and get to in time, else the least late one; with use_near,
+    the one nearest the point near instead (a re-plan) -> ok (any reachable), p, t, q, axis."""
     p, v, t = P, V, t_grid
     axis, xdir = catch_frame(v)
     out = p - kin.links[0][0]
@@ -80,13 +90,13 @@ def _first_reachable(kin, P, V, t_grid, q_start, q_pref, q_ref, vmax, tau):
 
     def reach(pp, ax, xd):
         q = kin.ik(q_start, pp, ax, q_pref, iters=8, xdir=xd)
-        x, R = kin.fk(q)
-        return q, (jp.linalg.norm(x - pp) < POS_TOL) & (R[:, 2] @ ax > COS_FACE) & (R[:, 0] @ xd > COS_FACE)
+        return q, _fits(kin, q, pp, ax, xd)
     q, ok = jax.vmap(reach)(p, axis, xdir)
     _, ok_far = jax.vmap(reach)(p_far, axis, xdir)
-    in_time = jax.vmap(lambda qq: move_time(qq - q_ref, vmax, tau))(q) + LEAD <= t
-    ok = ok & ok_far & in_time & (t >= REACT) & (p[:, 2] > 0.25)
-    i = jp.argmax(ok)
+    late = jp.maximum(jax.vmap(lambda qq: move_time(qq - q_ref, vmax, tau))(q) + LEAD - t, 0.0)
+    ok = ok & ok_far & (t >= REACT) & (p[:, 2] > 0.25)
+    rank = jp.where(use_near, jp.linalg.norm(p - near, axis=1), t)
+    i = jp.argmin(jp.where(ok, late * 100.0 + rank, jp.inf))     # on time first, else least late
     return jp.any(ok), p[i], t[i], q[i], axis[i]
 
 
@@ -99,8 +109,8 @@ def plan_step(kin, plan, path, sigma, now, q_target, vmax, tau, dt, q_pref, lock
     on = plan["c_plan_on"]
     # 1. first plan
     ok, p1, t1, q1, _ = _first_reachable(kin, P, V, t_grid, jp.where(on, plan["c_plan_q"], ref[0]), q_pref, ref[0],
-                                         vmax, tau)
-    start = ~on & locked & (sigma < PLAN_SIGMA) & ok
+                                         vmax, tau, plan["c_plan_p"], on)
+    start = ~on & ok
     # 2. re-plan: slide the goal toward the path's closest approach, at most STEP_MAX
     pc, tc, vc, miss = closest(P, V, A, plan["c_plan_p"])
     step = pc - plan["c_plan_p"]
@@ -109,11 +119,14 @@ def plan_step(kin, plan, path, sigma, now, q_target, vmax, tau, dt, q_pref, lock
     ax2, xd2 = catch_frame(vc)
     q2 = kin.ik(plan["c_plan_q"], p2, ax2, q_pref, iters=8, xdir=xd2)
     redo = on & locked & ~held & (miss > jp.maximum(0.01, 1.5 * sigma)) & (tc > REACT)
+    slide = redo & _fits(kin, q2, p2, ax2, xd2)
+    jump = redo & ~slide & ok        # the slid goal is out of reach: take the reachable sample nearest the old goal
+    new = start | jump
     plan = dict(plan)
     plan["c_plan_on"] = on | start
-    plan["c_plan_q"] = jp.where(start, q1, jp.where(redo, q2, plan["c_plan_q"]))
-    plan["c_plan_p"] = jp.where(start, p1, jp.where(redo, p2, plan["c_plan_p"]))
-    plan["c_plan_t"] = jp.where(start, now + t1, jp.where(redo, now + tc, plan["c_plan_t"]))
+    plan["c_plan_q"] = jp.where(new, q1, jp.where(slide, q2, plan["c_plan_q"]))
+    plan["c_plan_p"] = jp.where(new, p1, jp.where(slide, p2, plan["c_plan_p"]))
+    plan["c_plan_t"] = jp.where(new, now + t1, jp.where(slide, now + tc, plan["c_plan_t"]))
     # 3. reference: quintic to the goal, arriving LEAD early, stretched to the speed limit
     goal = plan["c_plan_q"]
     T = jp.maximum(jp.maximum(plan["c_plan_t"] - LEAD - now, move_time(goal - ref[0], vmax, tau)), dt)
@@ -124,5 +137,5 @@ def plan_step(kin, plan, path, sigma, now, q_target, vmax, tau, dt, q_pref, lock
     plan["c_plan_ref"] = ref
     u = ref[0] + tau * ref[1]
     action = jp.where(held, 0.0, jp.clip((u - q_target) / (vmax * dt), -1.0, 1.0))
-    plan["c_plan_new"], plan["c_plan_a"] = start | redo, action     # for the residual policy's inputs
+    plan["c_plan_new"], plan["c_plan_a"] = new | slide, action     # for the residual policy's inputs
     return plan, action
