@@ -59,6 +59,7 @@ training eval; the 2048-throw scores and calmness are in `runs/eval/changes.md`.
 | `star_caps_s` | `star` r3 | CAPS smoothness loss on the policy mean (`--caps 0.1,0.05`) | `star_aim_s` | 89.0% | Stopped at 18M of 30M when memory ran low (no `EXIT` line) |
 | `star_caps_strong_s` | `star` r3 | CAPS at ten times the weight (`--caps 1.0,0.5`) | `star_caps_s` | 87.9% (step 0) | Finished; evals dipped to 83% early, then 83-88% (best trained checkpoint: 13.1M, 87.7%) |
 | `star_caps_lam3_s` | `star` r3 | CAPS at three times again (`--caps 3.0,1.5`) | `star_caps_strong_s` 13.1M | 85.6% (step 0) | Finished; evals 80-85% throughout (best trained checkpoint: 16.4M, 84.9%; 84.0% on the 2048 exact throws) |
+| `star_caps_still_s` | `star` r3 | CAPS 1.0/0.5 plus a hold-still cost (`--still 20`, ramped in over 6M steps) | `star_caps_strong_s` 13.1M | 88.8% (26.2M) | Finished; evals 85-89%. 88.0% on the 2048 exact throws, cup nearly still after the catch: the current calm policy |
 
 ## Other star-cup experiments
 
