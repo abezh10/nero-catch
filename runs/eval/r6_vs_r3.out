@@ -1,0 +1,18 @@
+/home/abzhong/projects/nero-catch/runs/catch_records/star_caps_still_s_r6_h2h.npz: 2048 throws, caught 87.4% (policy params_best.pkl, seed 2024)
+/home/abzhong/projects/nero-catch/runs/catch_records/star_spec6_s_r6_h2h.npz: 2048 throws, caught 88.8% (policy params_best.pkl, seed 2024)
+== star_caps_still_s_r6_h2h  vs  star_spec6_s_r6_h2h
+   A: params_best.pkl  env 'obs=v3,aim=exact'
+   B: params_best.pkl  env 'obs=v3,aim=exact'
+   catch  A  87.4%   B  88.8%   (paired on 2048 identical throws: only A caught 117, only B caught 147, McNemar p = 0.0741)
+   bounced out  A  5.2%  B  4.8%   never in  A  7.4%  B  6.4%
+   metric            A median  B median    A p90    B p90
+   path_ratio           2.446     2.575    5.239    5.230
+   path_ratio_1hz       1.250     1.284    2.188    2.209
+   settle_s             0.090     0.100    0.140    0.130
+   to_go_0p3_m          0.080     0.083    0.136    0.134
+   speed_peaks          5.000     5.000    6.000    6.000
+   jerk_ratio          36.250    42.392  113.223  116.531
+   rot_ratio            3.539     4.930    5.799    8.009
+   peak_speed           0.766     0.896    1.069    1.124
+   speed_after_0p5      0.066     0.047    0.144    0.107
+   dact_rms             0.070     0.063    0.088    0.080

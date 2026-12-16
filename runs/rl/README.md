@@ -77,6 +77,8 @@ training eval; the 2048-throw scores and calmness are in `runs/eval/changes.md`.
 | `star_sc4_s` | `star_rib` near r3 (spread 0.05) | Round 4: r3-like walls plus random internal ribs (69-number code); no cushion reward | `star_spec3_s` | 75.8% (step 0) | Finished |
 | `star_spec4_s` | `star_rib` r4 | Specialist for the round-4 (rib) winner | `star_sc4_s` | 88.0% | Finished. 88.0% is a single high eval: on the same 2048 throws it scores 85.6% vs `star_spec3_s` 86.6% (`runs/eval/r3_vs_r4.out`), so ribs were dropped |
 | `star_sc5_s` | `star` near smoothed r3 (spread 0.15) | Round 5: smoother walls | `star_spec3_s` | 7.3% (step 0) | Stopped by hand at step 0: smoothing erased r3's real features (`runs/pipelines/chain_r5.log`). No `params_best.pkl` |
+| `star_sc6_s` | `star` loft near r3 (spread 0.05) | Round 6: leaning rings and free ring heights (68-number loft code), calm policy settings (`--obs v3 --aim exact --caps 1.0,0.5 --still 20`) | `star_caps_still_s` | 82.7% (step 0) | Stopped at 28.8M of 40M by Claude Code's low-memory reaper (a Blender render ran beside it; no `EXIT` line). Evals 80-81% after step 0. The round resumed from the 29.5M checkpoint (`SC_PARAMS`), so `params_best.pkl` (step 0) is not the one used |
+| `star_spec6_s` | `star` loft r6 | Specialist for the round-6 winner | `star_sc6_s` 29.5M | 88.1% (5.9M) | Finished (65M). On the same 2048 throws: 88.8% vs the calm policy on r3 87.4% (p = 0.07, `runs/eval/r6_vs_r3.out`), less calm (peak cup speed 0.90 vs 0.77 m/s). r3 kept |
 
 ## Before the star cup
 

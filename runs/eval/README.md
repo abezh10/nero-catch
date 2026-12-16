@@ -14,6 +14,7 @@ Every change to the policy and its before/after scores: [`changes.md`](changes.m
 | `r2_vs_r3.out` | Round-2 vs round-3 cup with the round-3 policy | 85.2% vs 87.6% | `2e8199d` |
 | `r3_vs_r4.out` | Round-3 cup vs round-4 rib cup, each with its specialist, 2048 throws (`launch/pipelines/chain_r4.sh`) | 86.6% vs 85.6%: ribs don't help | `50969a1` |
 | `r3_lowpass.out` | Round-3 cup with its wall "lumps" smoothed (`lp3`, `lp2`) or amplified (`amp1.5`, `amp2.0`) | 86.7% original is best | `d01b10a` |
+| `r6_vs_r3.out` | Round-6 loft cup + `star_spec6_s` vs round-3 cup + the calm policy `star_caps_still_s`, 2048 exact throws (`launch/pipelines/chain_round.sh 6`) | 88.8% vs 87.4% (p = 0.07): under the 2-point bar, and less calm, so r3 stays | — |
 | `star_r2.out` | Round-2 cup with the round-2 specialist | 85.0% | `2e8199d` |
 | `robust_r2.out` | Round-2 cup under print-tolerance noise on the design code (`scripts/eval/star_robust.py`) | 83.6% at sigma 0, 81.6% mean at 0.02 | `2e8199d` |
 | `calib.out` | Cup e2 policy under smaller calibration errors | 72.9% at calib 0, 70.7% at 0.33 | `2e8199d` |

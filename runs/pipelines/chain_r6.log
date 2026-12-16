@@ -1,0 +1,7 @@
+[chain r6 07:25] start: loft designs near design/star/designs/r3_loft.json (spread 0.05), policy runs/rl/star_caps_still_s/params_best.pkl, obs v3, aim exact, extra '--caps 1.0,0.5 --still 20'
+[chain r6 08:45] stopped by Claude Code's low-memory reaper during the shape-conditioned training (28.8M of 40M steps; a Blender render ran beside it)
+[chain r6 08:45] start (resumed with runs/rl/star_sc6_s/params_000029491200.pkl): loft designs near design/star/designs/r3_loft.json (spread 0.05), policy runs/rl/star_caps_still_s/params_best.pkl, obs v3, aim exact, extra '--caps 1.0,0.5 --still 20'
+[chain r6 09:07] search done: [r6] HOLDOUT cma_mean: catch 87.8%  mass 242 g [r6] HOLDOUT best_sample: catch 88.6%  mass 243 g [r6] HOLDOUT cma_mean: roughness 0.305 [r6] HOLDOUT best_sample: roughness 0.295 
+[chain r6 10:34] specialist done: [star_spec6_s]    86.8 min  step   64,880,640  EVAL catch  87.2%  reach  92.7%
+[chain r6 10:54] head-to-head (start first): /home/abzhong/projects/nero-catch/runs/catch_records/star_caps_still_s_r6_h2h.npz: 2048 throws, caught 87.4% (policy params_best.pkl, seed 2024) /home/abzhong/projects/nero-catch/runs/catch_records/star_spec6_s_r6_h2h.npz: 2048 throws, caught 88.8% (policy params_best.pkl, seed 2024)    catch  A  87.4%   B  88.8%   (paired on 2048 identical throws: only A caught 117, only B caught 147, McNemar p = 0.0741) 
+[chain r6 10:54] ALL DONE
