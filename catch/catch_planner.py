@@ -1,0 +1,111 @@
+"""Catch planner: decide where to catch from the predicted ball path, then move there in one smooth joint-space arc
+(approach B of docs/plans/calm_policy.md). Runs inside the jitted env, once per 10 ms control step.
+
+Each step:
+  1. No plan yet (and the tracker is sure enough): solve IK at every sample of the predicted path (25 ms apart) and
+     take the earliest one the cup can reach with MARGIN to spare and get to in time. Earliest = shortest prediction
+     horizon, so the smallest prediction error.
+  2. Plan held: re-plan only if the path now misses the planned point by more than max(1 cm, 1.5 sigma). The new point
+     is the path's closest approach to the old one, at most STEP_MAX away, so the goal slides instead of jumping.
+  3. Reference: a quintic in joint space from the reference's current state to (q_goal, 0, 0), arriving LEAD s before
+     the catch, stretched until |qd| + tau |qdd| <= SPEED vmax. The command u = q_ref + tau qd_ref undoes the arm
+     controller's smoothing (time constant tau); the action asks the joint target to jump to u.
+Once the ball is in the cup the arm holds still.
+"""
+import jax
+import jax.numpy as jp
+
+from catch.cam_env import closest   # the meeting-point search behind the policy's inputs
+
+REACT = 0.05         # s: earliest catch time considered
+LEAD = 0.12          # s: the cup arrives this long before the ball
+MARGIN = 0.03        # m: the catch point must stay reachable this far further out
+STEP_MAX = 0.05      # m: most a re-plan moves the goal
+SPEED = 0.85         # share of each joint's top speed the reference may use
+PLAN_SIGMA = 0.15    # m: no first plan while the tracker's position uncertainty is larger
+POS_TOL = 0.01       # m: IK counts as reaching a point within this
+COS_FACE = 0.7       # the cup's opening within ~45 degrees of facing the ball
+
+
+def new_plan(q0):
+    """Planner state for info (c_plan_*): no goal yet, reference resting at q0."""
+    z = jp.zeros_like(q0)
+    return {"c_plan_on": jp.array(False), "c_plan_q": q0, "c_plan_p": jp.zeros(3), "c_plan_t": jp.array(0.0),
+            "c_plan_ref": jp.stack([q0, z, z])}
+
+
+def _quintic(q0, v0, a0, q1, T):
+    """Per-joint coefficients of the quintic from (q0, v0, a0) to (q1, 0, 0) over T s."""
+    d = q1 - q0
+    return (q0, v0, a0 / 2, (20 * d - 12 * v0 * T - 3 * a0 * T ** 2) / (2 * T ** 3),
+            (-30 * d + 16 * v0 * T + 3 * a0 * T ** 2) / (2 * T ** 4), (12 * d - 6 * v0 * T - a0 * T ** 2) / (2 * T ** 5))
+
+
+def _eval(c, t):
+    q = c[0] + t * (c[1] + t * (c[2] + t * (c[3] + t * (c[4] + t * c[5]))))
+    v = c[1] + t * (2 * c[2] + t * (3 * c[3] + t * (4 * c[4] + t * 5 * c[5])))
+    a = 2 * c[2] + t * (6 * c[3] + t * (12 * c[4] + t * 20 * c[5]))
+    return jp.stack([q, v, a])
+
+
+def move_time(dq, vmax, tau):
+    """Shortest rest-to-rest quintic duration with |qd| + tau |qdd| <= SPEED vmax on every joint (peak speed
+    1.875 |dq| / T, peak acceleration 5.77 |dq| / T^2)."""
+    A, B, C = 5.7735 * tau * jp.abs(dq), 1.875 * jp.abs(dq), SPEED * vmax
+    return jp.max((B + jp.sqrt(B * B + 4 * A * C)) / (2 * C))
+
+
+def _first_reachable(kin, P, V, t_grid, q_start, q_pref, q_ref, vmax, tau):
+    """Earliest path sample the cup can reach (with MARGIN) and get to in time -> ok, p, t, q, axis."""
+    p, v, t = P, V, t_grid
+    axis = -v / (jp.linalg.norm(v, axis=1, keepdims=True) + 1e-6)
+    out = p - kin.links[0][0]
+    p_far = p + MARGIN * out / (jp.linalg.norm(out, axis=1, keepdims=True) + 1e-6)
+
+    def reach(pp, ax):
+        q = kin.ik(q_start, pp, ax, q_pref, iters=8)
+        x, R = kin.fk(q)
+        return q, (jp.linalg.norm(x - pp) < POS_TOL) & (R[:, 2] @ ax > COS_FACE)
+    q, ok = jax.vmap(reach)(p, axis)
+    _, ok_far = jax.vmap(reach)(p_far, axis)
+    in_time = jax.vmap(lambda qq: move_time(qq - q_ref, vmax, tau))(q) + LEAD <= t
+    ok = ok & ok_far & in_time & (t >= REACT) & (p[:, 2] > 0.25)
+    i = jp.argmax(ok)
+    return jp.any(ok), p[i], t[i], q[i], axis[i]
+
+
+def plan_step(kin, plan, path, sigma, now, q_target, vmax, tau, dt, q_pref, locked, held):
+    """One control step. path = (P, V, A, t_grid) predicted from now (t_grid from 0); sigma: tracker position
+    uncertainty (m); q_target: the arm's current joint target; tau: nominal smoothing time constants.
+    -> updated plan, action in [-1, 1] (joint-target change in units of vmax * dt)."""
+    P, V, A, t_grid = path
+    ref = plan["c_plan_ref"]
+    on = plan["c_plan_on"]
+    # 1. first plan
+    ok, p1, t1, q1, _ = _first_reachable(kin, P, V, t_grid, jp.where(on, plan["c_plan_q"], ref[0]), q_pref, ref[0],
+                                         vmax, tau)
+    start = ~on & locked & (sigma < PLAN_SIGMA) & ok
+    # 2. re-plan: slide the goal toward the path's closest approach, at most STEP_MAX
+    pc, tc, vc, miss = closest(P, V, A, plan["c_plan_p"])
+    step = pc - plan["c_plan_p"]
+    step = step * jp.minimum(1.0, STEP_MAX / (jp.linalg.norm(step) + 1e-9))
+    p2 = plan["c_plan_p"] + step
+    ax2 = -vc / (jp.linalg.norm(vc) + 1e-6)
+    q2 = kin.ik(plan["c_plan_q"], p2, ax2, q_pref, iters=8)
+    redo = on & locked & ~held & (miss > jp.maximum(0.01, 1.5 * sigma)) & (tc > REACT)
+    plan = dict(plan)
+    plan["c_plan_on"] = on | start
+    plan["c_plan_q"] = jp.where(start, q1, jp.where(redo, q2, plan["c_plan_q"]))
+    plan["c_plan_p"] = jp.where(start, p1, jp.where(redo, p2, plan["c_plan_p"]))
+    plan["c_plan_t"] = jp.where(start, now + t1, jp.where(redo, now + tc, plan["c_plan_t"]))
+    # 3. reference: quintic to the goal, arriving LEAD early, stretched to the speed limit
+    goal = plan["c_plan_q"]
+    T = jp.maximum(jp.maximum(plan["c_plan_t"] - LEAD - now, move_time(goal - ref[0], vmax, tau)), dt)
+    moving = plan["c_plan_on"] & ~held & (T > dt * 1.01)
+    nxt = _eval(_quintic(ref[0], ref[1], ref[2], goal, T), dt)
+    rest = jp.stack([jp.where(plan["c_plan_on"] & ~held, goal, ref[0]), jp.zeros_like(goal), jp.zeros_like(goal)])
+    ref = jp.where(moving, nxt, rest)
+    plan["c_plan_ref"] = ref
+    u = ref[0] + tau * ref[1]
+    action = jp.where(held, 0.0, jp.clip((u - q_target) / (vmax * dt), -1.0, 1.0))
+    return plan, action

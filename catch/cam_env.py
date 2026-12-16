@@ -164,7 +164,7 @@ class CatchCamMJX(CatchMJX):
                  shape_amp: float = 0.0, shape_zero_frac: float = 0.2, shape_coef=None,
                  star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, star_smooth: bool = False, star_family: str = "radial", cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, det: float = 1.0, detector: str = "assumed", hold_r: float = 0.035,
                  reward: str = "v1", aim: str = "shortcut", effort: float = 0.0, rot_effort: float = 0.0,
-                 still: float = 0.0, effort_ramp: float = 0.0, **kw):
+                 still: float = 0.0, effort_ramp: float = 0.0, control: str = "policy", residual_scale: float = 0.0, **kw):
         super().__init__(catcher, randomize=True, **kw)
         # reward "v1": intercept/align shaping against the true ball's drag-free path (CatchMJX._predict), which misses
         # where the ball really arrives by ~15 cm 1 s out; "v2": against the true path with drag and spin, fixed at reset.
@@ -227,6 +227,13 @@ class CatchCamMJX(CatchMJX):
         self.cushion = float(cushion)  # reward for matching the ball's velocity while it is at/in the cup (soft catch)
         self.det = float(det)       # scale on ball-detector errors (pixel noise, size bias, dropouts, outliers)
         self.det_model = DETECTOR_MODELS[detector]   # which measured or assumed error model det scales
+        # control "policy": the action moves the joint targets; "planner": catch/catch_planner.py picks the catch pose
+        # and moves there, and the action adds residual_scale * action on top (0 = the planner alone)
+        self.control, self.residual_scale = control, float(residual_scale)
+        if control == "planner":
+            from catch import catch_planner
+            from catch.arm_kinematics import ArmKinematics
+            self.planner, self.kin = catch_planner, ArmKinematics(self.mj_model)
         self.calib = float(calib)   # scale on camera calibration errors (pose/focal/timing); 1 = checkerboard + arm-target
         self.hold_r = float(hold_r)  # non-star catchers: held = ball within hold_r of cup_center (+ moving with it)
         self.sense = sense  # "cam" = tracker estimate (real); "perfect" = true ball state (ceiling analysis only)
@@ -652,13 +659,34 @@ class CatchCamMJX(CatchMJX):
             "c_prev_a": jp.zeros(7), "c_hold": jp.array(0), "c_prev_cup": self._cup(data)[0],
             "c_prev_z": self._cup(data)[1], "c_reached": jp.array(False),
             "ramp_steps": jp.array(0.0)})   # no c_ prefix: FreshAutoReset keeps it across episodes
+        if self.control == "planner":
+            info.update(self.planner.new_plan(q0))
         obs = self._obs(data, info)
         metrics = {"caught": jp.array(0.0), "reached": jp.array(0.0), "intercept_r": jp.array(0.0),
                    "hold_r": jp.array(0.0)}
         return base.State(data, obs, jp.array(0.0), jp.array(0.0), metrics, info)
 
+    def _planner_action(self, data, info):
+        """Planner mode: the plan's action, from the tracker's ball path (sense "perfect": the true one)."""
+        if self.sense == "perfect":
+            bp, bv = data.qpos[self.adr:self.adr + 3], data.qvel[self.vadr:self.vadr + 3]
+            e, cd, mag = info["c_spin"], info["c_cdrag"], self.spin_model == "magnus"
+            sigma, locked = jp.array(0.0), jp.array(True)
+        else:
+            bp, bv = self._ball_now(info, data.time)
+            e, cd, mag = (info["c_x"][6:9] if self.nx == 9 else jp.zeros(3)), self.c_nom, self.mag
+            sigma, locked = jp.sqrt(jp.trace(info["c_P"][:3, :3]) / 3), info["c_init"]
+        path = (*flight_path(bp, bv, e, cd, mag), jp.arange(NG) * (T_GRID / (NG - 1)))
+        plan = {k: v for k, v in info.items() if k.startswith("c_plan_")}
+        plan, a = self.planner.plan_step(self.kin, plan, path, sigma, data.time, info["c_target"], self.vmax,
+                                         self.tau0, self.ctrl_dt, Q_READY, locked, info["c_incup"])
+        return {**info, **plan}, a
+
     def step(self, state: base.State, action: jax.Array) -> base.State:
         info = dict(state.info)
+        if self.control == "planner":
+            info, a_plan = self._planner_action(state.pipeline_state, info)
+            action = a_plan + self.residual_scale * action
         a = jp.clip(action, -1.0, 1.0)
         abuf = jp.concatenate([a[None], info["c_abuf"][:-1]], axis=0)       # command latency 0-2 steps
         info["c_abuf"] = abuf
