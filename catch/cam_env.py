@@ -44,6 +44,18 @@ SIG_PX_F, SIG_R_F = 3.0, 1.2                 # tracker's assumed detector noise 
 SIG_T = 0.003                                # tracker's assumed timestamp uncertainty (s) after an LED latency test
 CAM_KEYS = ("c_cpos", "c_cR", "c_cf", "c_bpos", "c_bR", "c_bf", "c_lat", "c_lat_b", "c_exp", "c_ro", "c_ro_b",
             "c_phase", "c_sig_c", "c_sig_r", "c_rbias", "c_pdrop", "c_pout")   # per-camera parameters
+# Ball-detector error models (pick one with detector=...). Ranges are sampled per camera per throw and scaled by
+# difficulty d and det. sig_c/sig_r: pixel noise of the centre/radius (px), plus blur_c/blur_r per px of motion blur;
+# rbias: radius bias (px); pdrop: chance a clear view is missed; p_near_cup: detection chance within 8 cm of the cup;
+# pout: chance a detection lands outlier_px (sd) away.
+# "assumed": the original guesses. "synth_r3": the HSV detector measured on rendered frames of r3 throws
+# (scripts/cameras/detector_errors.py -> runs/eval/detector_synth_r3.json; pdrop spans its size and blur bins).
+DETECTOR_MODELS = {
+    "assumed": dict(sig_c=(0.3, 1.5), sig_r=(0.3, 1.0), blur_c=0.15, blur_r=0.10, rbias=(-0.6, 0.6),
+                    pdrop=(0.02, 0.15), p_near_cup=0.3, pout=0.01, outlier_px=80.0),
+    "synth_r3": dict(sig_c=(0.364, 1.139), sig_r=(0.591, 0.591), blur_c=0.087, blur_r=0.147, rbias=(-1.155, 0.489),
+                     pdrop=(0.133, 0.208), p_near_cup=0.584, pout=0.159, outlier_px=80.0),
+}
 
 
 def look_rot(az, el, roll):
@@ -150,7 +162,7 @@ class CatchCamMJX(CatchMJX):
                  arm: str = "fit", obs: str = "v1", sense: str = "cam", dpow: float = 1.0, priv: bool = False, contact: str = "soft",
                  tracker: str = "ekf6", spin_model: str = "const", fps: float = FPS,
                  shape_amp: float = 0.0, shape_zero_frac: float = 0.2, shape_coef=None,
-                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, star_smooth: bool = False, star_family: str = "radial", cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, det: float = 1.0, hold_r: float = 0.035,
+                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, star_smooth: bool = False, star_family: str = "radial", cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, det: float = 1.0, detector: str = "assumed", hold_r: float = 0.035,
                  reward: str = "v1", aim: str = "shortcut", effort: float = 0.0, rot_effort: float = 0.0,
                  still: float = 0.0, effort_ramp: float = 0.0, **kw):
         super().__init__(catcher, randomize=True, **kw)
@@ -214,6 +226,7 @@ class CatchCamMJX(CatchMJX):
         self.cushion_mode = cushion_mode   # "match" (v1, Gaussian) or "give" (give-and-cradle)
         self.cushion = float(cushion)  # reward for matching the ball's velocity while it is at/in the cup (soft catch)
         self.det = float(det)       # scale on ball-detector errors (pixel noise, size bias, dropouts, outliers)
+        self.det_model = DETECTOR_MODELS[detector]   # which measured or assumed error model det scales
         self.calib = float(calib)   # scale on camera calibration errors (pose/focal/timing); 1 = checkerboard + arm-target
         self.hold_r = float(hold_r)  # non-star catchers: held = ball within hold_r of cup_center (+ moving with it)
         self.sense = sense  # "cam" = tracker estimate (real); "perfect" = true ball state (ceiling analysis only)
@@ -348,14 +361,15 @@ class CatchCamMJX(CatchMJX):
         uvr, zc = project(p, *cam_t, info["c_rball"])
         uvr2, _ = project(p + v * 1e-3, *cam_t, info["c_rball"])
         blur = jp.linalg.norm(uvr2[:2] - uvr[:2]) * 1e3 * cam["c_exp"]       # motion-blur streak, px
-        sc = cam["c_sig_c"] + 0.15 * blur
-        sr = cam["c_sig_r"] + 0.10 * blur
+        m = self.det_model
+        sc = cam["c_sig_c"] + m["blur_c"] * blur
+        sr = cam["c_sig_r"] + m["blur_r"] * blur
         noise = jax.random.normal(k[1], (3,)) * jp.array([sc, sc, sr])
         meas = uvr + noise + jp.array([0.0, 0.0, cam["c_rbias"]])
         outlier = jax.random.uniform(k[2]) < cam["c_pout"]
-        meas = jp.where(outlier, meas + jp.concatenate([jax.random.normal(k[3], (2,)) * 80.0, jp.zeros(1)]), meas)
+        meas = jp.where(outlier, meas + jp.concatenate([jax.random.normal(k[3], (2,)) * m["outlier_px"], jp.zeros(1)]), meas)
         near_cup = jp.linalg.norm(p - cup_c) < 0.08
-        p_det = jp.where(near_cup, 0.3, 1.0 - cam["c_pdrop"])
+        p_det = jp.where(near_cup, m["p_near_cup"], 1.0 - cam["c_pdrop"])
         visible = (new & (zc > 0.2) & (meas[0] > 0) & (meas[0] < W_PX) & (meas[1] > 0) & (meas[1] < H_PX)
                    & (meas[2] > 2.0) & (jax.random.uniform(k[4]) < p_det))
         info["c_last_n"] = info["c_last_n"].at[i].set(jp.where(new, n, last_n))
@@ -540,6 +554,7 @@ class CatchCamMJX(CatchMJX):
         lat = 0.05 + d * U(kc[9], 0.0, 0.08)
         ro = U(kc[10], 0.015, 0.030)
         sn = (0.3 + 0.7 * d) * self.det
+        m = self.det_model
         return {"c_cpos": cpos, "c_cR": look_rot(az, el, roll), "c_cf": cf,
                 "c_bpos": cpos + dc * U(kc[5], -0.01, 0.01, (3,)),
                 "c_bR": look_rot(az + U(kc[6], -1, 1) * e, el + U(kc[7], -1, 1) * e, roll + U(kc[8], -1, 1) * e),
@@ -547,8 +562,9 @@ class CatchCamMJX(CatchMJX):
                 "c_lat": lat, "c_lat_b": lat + dc * U(kc[12], -0.003, 0.003),
                 "c_exp": 0.002 + d * U(kc[13], 0.0, 0.004), "c_ro": ro, "c_ro_b": ro * (1 + dc * U(kc[14], -0.1, 0.1)),
                 "c_phase": U(kc[15], 0.0, 1.0 / self.fps),
-                "c_sig_c": sn * U(kc[17], 0.3, 1.5), "c_sig_r": sn * U(kc[18], 0.3, 1.0),
-                "c_rbias": d * self.det * U(kc[19], -0.6, 0.6), "c_pdrop": d * self.det * U(kc[20], 0.02, 0.15), "c_pout": 0.01 * d * self.det}
+                "c_sig_c": sn * U(kc[17], *m["sig_c"]), "c_sig_r": sn * U(kc[18], *m["sig_r"]),
+                "c_rbias": d * self.det * U(kc[19], *m["rbias"]), "c_pdrop": d * self.det * U(kc[20], *m["pdrop"]),
+                "c_pout": m["pout"] * d * self.det}
 
     # ------------------------------------------------------------------ API
     def reset(self, rng: jax.Array, star_u=None) -> base.State:
