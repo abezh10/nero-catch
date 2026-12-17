@@ -49,16 +49,17 @@ CAM_KEYS = ("c_cpos", "c_cR", "c_cf", "c_bpos", "c_bR", "c_bf", "c_lat", "c_lat_
 # rbias: radius bias (px); pdrop: chance a clear view is missed; p_near_cup: detection chance within 8 cm of the cup;
 # pout: chance a detection lands outlier_px (sd) away.
 # "assumed": the original guesses. "synth_r3": the HSV detector measured on rendered frames of r3 throws
-# (scripts/cameras/detector_errors.py -> runs/eval/detector_synth_r3.json; pdrop spans its size and blur bins).
-# "net_synth_r3": the learned detector on the 6 held-out rooms (runs/eval/detector_synth_r3_net.json). It missed no
-# clear view and made no outlier in 180 frames, so pdrop and pout use the rule-of-three upper bounds (3/62, 3/180).
+# (scripts/cameras/detector_errors.py -> runs/eval/detector_synth_r3.json, all 1926 frames; pdrop spans its size and
+# blur bins). "net_synth_r3": the learned detector on the held-out rooms (runs/eval/detector_synth_r3_net.json, 300
+# frames). It missed 2 of 249 clear views (pdrop spans its size bins) and made no outlier, so pout is the rule-of-three
+# upper bound 3/300.
 DETECTOR_MODELS = {
     "assumed": dict(sig_c=(0.3, 1.5), sig_r=(0.3, 1.0), blur_c=0.15, blur_r=0.10, rbias=(-0.6, 0.6),
                     pdrop=(0.02, 0.15), p_near_cup=0.3, pout=0.01, outlier_px=80.0),
-    "synth_r3": dict(sig_c=(0.364, 1.139), sig_r=(0.591, 0.591), blur_c=0.087, blur_r=0.147, rbias=(-1.155, 0.489),
-                     pdrop=(0.133, 0.208), p_near_cup=0.584, pout=0.159, outlier_px=80.0),
-    "net_synth_r3": dict(sig_c=(0.337, 0.448), sig_r=(0.525, 0.525), blur_c=0.0, blur_r=0.016, rbias=(-0.373, -0.316),
-                         pdrop=(0.0, 0.048), p_near_cup=0.133, pout=0.017, outlier_px=80.0),
+    "synth_r3": dict(sig_c=(0.515, 1.358), sig_r=(0.79, 0.79), blur_c=0.142, blur_r=0.131, rbias=(-1.956, 0.294),
+                     pdrop=(0.165, 0.227), p_near_cup=0.514, pout=0.144, outlier_px=80.0),
+    "net_synth_r3": dict(sig_c=(0.315, 0.755), sig_r=(0.472, 0.472), blur_c=0.02, blur_r=0.0, rbias=(-0.398, 0.318),
+                         pdrop=(0.0, 0.044), p_near_cup=0.042, pout=0.01, outlier_px=80.0),
 }
 
 
