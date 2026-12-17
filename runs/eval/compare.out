@@ -627,3 +627,21 @@
    dact_rms             0.069     0.063    0.085    0.075
    joint_path           6.250     6.236    7.368    7.321
 
+== star_live_s_r3_live  vs  star_live_s_r3_live_det_net_synth_r3
+   A: best: step 15,728,640 (eval 79.9%)  env 'obs=v3,aim=exact,live_gaps=true'
+   B: best: step 15,728,640 (eval 79.9%)  env 'obs=v3,aim=exact,live_gaps=true,detector=net_synth_r3'
+   catch  A  81.2%   B  84.9%   (paired on 2048 identical throws: only A caught 77, only B caught 153, McNemar p = 6.07e-07)
+   bounced out  A  3.9%  B  4.8%   never in  A 14.9%  B 10.3%
+   metric            A median  B median    A p90    B p90
+   path_ratio           2.652     2.556    5.361    5.263
+   path_ratio_1hz       1.673     1.656    3.329    3.301
+   settle_s             0.100     0.100    0.150    0.150
+   to_go_0p3_m          0.084     0.080    0.139    0.125
+   speed_peaks         22.000    22.000   30.000   30.000
+   jerk_ratio        1207.230  1165.535 3082.396 2956.775
+   rot_ratio            5.150     5.079    8.336    8.120
+   peak_speed           0.787     0.747    1.237    1.193
+   speed_after_0p5      0.054     0.073    0.126    0.169
+   dact_rms             0.054     0.047    0.074    0.060
+   joint_path           8.039     8.110    9.760    9.888
+
