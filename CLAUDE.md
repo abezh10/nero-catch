@@ -7,8 +7,9 @@ Start with `README.md` (current best, folder map). Each main folder has its own 
 
 - Python lives in `.venv/` inside the repo (`bash env/setup.sh`, exact pins in `requirements.txt`). Activate it with
   `source .venv/bin/activate`; the launchers activate it themselves. Machine details: `env/system.txt`.
-- WSL2 on a laptop with an RTX 5070 Ti (12 GB; Windows uses ~2.5 GB of it) and 11 GB of RAM in WSL (`.wslconfig`). Launchers reserve 60%
-  of GPU memory (`XLA_PYTHON_CLIENT_MEM_FRACTION`). Run at most one CPU evaluation next to a training run.
+- WSL2 on a laptop with an RTX 5070 Ti (12 GB; Windows uses ~2.5 GB of it) and 24 GB of RAM in WSL (`.wslconfig`). Launchers reserve 60%
+  of GPU memory (`XLA_PYTHON_CLIENT_MEM_FRACTION`). Next to a training run (~6 GB), run at most an evaluation and a
+  Blender render, both with `nice` and a high `oom_score_adj` so the kernel kills them first.
 - Render with `MUJOCO_GL=egl GALLIUM_DRIVER=llvmpipe`. Never use `GALLIUM_DRIVER=d3d12`.
 - Run evaluations on the CPU (`JAX_PLATFORMS=cpu CUDA_VISIBLE_DEVICES=`) so they don't take GPU memory from training.
 - The real-rig tools (`rig/cameras/`, `rig/arm/`) run in Windows Python (venv from `env/setup_windows.ps1`), not in WSL. `rig/arm/arm_response.py` moves the arm.
