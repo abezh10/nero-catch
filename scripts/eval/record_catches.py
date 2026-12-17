@@ -62,6 +62,10 @@ def main():
         mean = pickle.load(f)[0].mean
     n_in = (mean["state"] if isinstance(mean, dict) else mean).shape[-1]
     policy = load_policy(path, n_in, env.action_size)
+    keep = np.arange(n_in)   # the inputs the checkpoint reads
+    if getattr(env, "star_loft", False) and env.observation_size - n_in == SC.N_CODE_LOFT - SC.N_CODE:
+        at = n_in - (6 if env.obs_ver == "v3" else 0)   # radial checkpoint on a loft cup: skip the loft numbers,
+        keep = np.r_[:at, at + SC.N_CODE_LOFT - SC.N_CODE:env.observation_size]   # as train_mjx's warm start places them
     cb, site = env.cup_body, env.site
 
     def episode(key):
@@ -69,7 +73,7 @@ def main():
 
         def body(c, k):
             st, alive = c
-            act, _ = policy(st.obs[None, :n_in], k)
+            act, _ = policy(st.obs[None, keep], k)
             st2 = env.step(st, act[0])
             d = st2.pipeline_state
             bp = d.qpos[env.adr:env.adr + 3]
