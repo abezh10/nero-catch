@@ -8,7 +8,8 @@ is reported as median and 90th percentile over throws.
   path_ratio_1hz    the same after a 1 Hz low-pass (slow re-aiming that smoothing can't remove)
   settle_s          how long before entry the cup has stayed within 3 cm of its entry point (bigger = committed earlier)
   to_go_0p3_m       distance still to go 0.3 s before entry
-  speed_peaks       local maxima of cup speed above 0.1 m/s (1 = one move)
+  speed_peaks       local maxima of cup speed above 0.1 m/s (1 = one move); small ripples count too
+  moves             the same, counting only peaks that stand 0.1 m/s above the dip beside them (distinct speed-ups)
   jerk_ratio        RMS jerk / that of a minimum-jerk move over the same distance and time
   rot_ratio         cup-axis rotation path / net rotation
   peak_speed        highest cup speed (m/s)
@@ -22,12 +23,12 @@ Writes runs/eval/calm_<record name>.json and prints a table.
 import json, sys
 from pathlib import Path
 import numpy as np
-from scipy.signal import butter, filtfilt
+from scipy.signal import butter, filtfilt, find_peaks
 from scipy.spatial.transform import Rotation
 
 ROOT = Path(__file__).resolve().parents[2]
 MINJERK_RMS = np.sqrt(720.0)      # RMS jerk of a minimum-jerk move = sqrt(720) * distance / time^3
-KEYS = ("path_ratio", "path_ratio_1hz", "settle_s", "to_go_0p3_m", "speed_peaks", "jerk_ratio", "rot_ratio",
+KEYS = ("path_ratio", "path_ratio_1hz", "settle_s", "to_go_0p3_m", "speed_peaks", "moves", "jerk_ratio", "rot_ratio",
         "peak_speed", "speed_after_0p5", "dact_rms", "joint_path")
 
 
@@ -65,6 +66,7 @@ def per_throw(rec, i, dt, b, a):
                 settle_s=(e - (far[-1] if len(far) else 0)) * dt,
                 to_go_0p3_m=np.linalg.norm(c[max(e - 30, 0)] - c[-1]),
                 speed_peaks=peaks,
+                moves=len(find_peaks(sm, height=0.1, prominence=0.1)[0]),
                 jerk_ratio=jerk_rms / (MINJERK_RMS * net / T ** 3),
                 rot_ratio=ang(z[1:], z[:-1]).sum() / rot_net,
                 peak_speed=speed.max(),
