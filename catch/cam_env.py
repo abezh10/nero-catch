@@ -18,6 +18,9 @@ spin/wind side force.
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import jax
 import jax.numpy as jp
 import numpy as np
@@ -171,7 +174,7 @@ class CatchCamMJX(CatchMJX):
                  reward: str = "v1", aim: str = "shortcut", effort: float = 0.0, rot_effort: float = 0.0,
                  still: float = 0.0, effort_ramp: float = 0.0, control: str = "policy", residual_scale: float = 0.0,
                  residual_penalty: float = 0.0, live_gaps: bool = False, act_tau: float = 0.0,
-                 joint_vel_cost: float = 0.0005, **kw):
+                 joint_vel_cost: float = 0.0005, ready_pose: str = "", **kw):
         super().__init__(catcher, randomize=True, **kw)
         # reward "v1": intercept/align shaping against the true ball's drag-free path (CatchMJX._predict), which misses
         # where the ball really arrives by ~15 cm 1 s out; "v2": against the true path with drag and spin, fixed at reset.
@@ -196,6 +199,8 @@ class CatchCamMJX(CatchMJX):
         # joint_vel_cost: per (rad/s)^2 of joint speed, summed over the 7 joints, every step. Joint swings that cancel
         # at the cup cost nothing in effort/rot_effort but show up here.
         self.joint_vel_cost = float(joint_vel_cost)
+        # ready_pose: JSON file whose "q" is the pose each throw starts (and a never-seen throw waits) in; "" = Q_READY
+        self.q_ready = jp.array(json.loads(Path(ready_pose).read_text())["q"]) if ready_pose else Q_READY
         if mass_range is None:   # catcher + mounting hardware, per design (v3: printed part 120 g + bolts)
             mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140), "h1": (0.140, 0.165), "h1c": (0.140, 0.165), "e2": (0.120, 0.165)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%; h1/h1c: hood optimizer winner hoodB_2, est. 142 g + 10 g, +-8% (h1c = same part, 12x16 collision grid, ~2x faster MJX); e2: round-2 rigid winner rigidE2_2, 119 g calibrated / ~150 g solid print + 8 g
         m = self.mj_model
@@ -620,7 +625,7 @@ class CatchCamMJX(CatchMJX):
         rng, k_q, k_throw, k_dr, k_cam, k_noise, k_cam2 = jax.random.split(rng, 7)
         kd = jax.random.split(k_dr, 12)
         U = lambda k, lo, hi, shape=(): jax.random.uniform(k, shape, minval=lo, maxval=hi)
-        q0 = jp.clip(Q_READY + 0.05 * jax.random.normal(k_q, (7,)), self.lo, self.hi)
+        q0 = jp.clip(self.q_ready + 0.05 * jax.random.normal(k_q, (7,)), self.lo, self.hi)
 
         # throw (thrower aims with drag compensation for the TRUE drag; spin/wind adds a side force)
         kt = jax.random.split(k_throw, 8)
@@ -729,7 +734,7 @@ class CatchCamMJX(CatchMJX):
         path = (*flight_path(bp, bv, e, cd, mag), jp.arange(NG) * (T_GRID / (NG - 1)))
         plan = {k: v for k, v in info.items() if k.startswith("c_plan_")}
         plan, a = self.planner.plan_step(self.kin, plan, path, sigma, data.time, info["c_target"], self.vmax,
-                                         self.tau0, self.ctrl_dt, Q_READY, locked, info["c_incup"])
+                                         self.tau0, self.ctrl_dt, self.q_ready, locked, info["c_incup"])
         return {**info, **plan}, a
 
     def step(self, state: base.State, action: jax.Array) -> base.State:
@@ -841,7 +846,7 @@ class CatchCamMJX(CatchMJX):
         info["c_prev_z"], info["ramp_steps"] = z, info["ramp_steps"] + 1
         r_task = r_intercept + r_near + r_align + r_hold + reward_c
         if self.live_gaps:   # never-seen throws: nothing to catch, so pay for holding the ready pose
-            r_ready = 0.5 * jp.exp(-(jp.linalg.norm(data.qpos[:7] - Q_READY) / 0.2) ** 2)
+            r_ready = 0.5 * jp.exp(-(jp.linalg.norm(data.qpos[:7] - self.q_ready) / 0.2) ** 2)
             r_task = jp.where(info["c_blind"], r_ready, r_task)
         reward = r_task - p_act - p_vel - p_low - p_move - self.residual_penalty * jp.sum(residual ** 2)
         info["c_prev_a"] = a

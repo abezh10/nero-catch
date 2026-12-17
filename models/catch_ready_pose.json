@@ -1,0 +1,5 @@
+{
+  "q": [0.548, -0.601, -1.014, -0.801, 0.271, -0.546, 0.715],
+  "source": "median joint pose at the catch of star_live_s on the r3 live-gap benchmark (runs/catch_records/star_live_s_r3_live.npz, 1663 catches, 2026-12-17)",
+  "why": "the default ready pose (Q_READY in catch/mjx_env.py) is ~1 rad from where the arm catches in j3, j4 and j6, so every catch began with the same large reconfiguration (4.2 rad of net joint change for a 16 cm cup move); waiting here leaves ~1.2 rad"
+}
