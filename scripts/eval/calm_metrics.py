@@ -14,6 +14,7 @@ is reported as median and 90th percentile over throws.
   peak_speed        highest cup speed (m/s)
   speed_after_0p5   cup speed 0.5 s after entry, caught throws only (m/s)
   dact_rms          RMS change of the policy's action per step
+  joint_path        total joint travel (rad, summed over the 7 joints): motion that cancels at the cup still counts
 
     python scripts/eval/calm_metrics.py runs/catch_records/star_spec3_s_r3.npz
 Writes runs/eval/calm_<record name>.json and prints a table.
@@ -27,7 +28,7 @@ from scipy.spatial.transform import Rotation
 ROOT = Path(__file__).resolve().parents[2]
 MINJERK_RMS = np.sqrt(720.0)      # RMS jerk of a minimum-jerk move = sqrt(720) * distance / time^3
 KEYS = ("path_ratio", "path_ratio_1hz", "settle_s", "to_go_0p3_m", "speed_peaks", "jerk_ratio", "rot_ratio",
-        "peak_speed", "speed_after_0p5", "dact_rms")
+        "peak_speed", "speed_after_0p5", "dact_rms", "joint_path")
 
 
 def entry_step(rec, i):
@@ -68,7 +69,8 @@ def per_throw(rec, i, dt, b, a):
                 rot_ratio=ang(z[1:], z[:-1]).sum() / rot_net,
                 peak_speed=speed.max(),
                 speed_after_0p5=after,
-                dact_rms=np.sqrt(np.mean(np.sum(np.diff(act, axis=0) ** 2, axis=1))) if act is not None else np.nan)
+                dact_rms=np.sqrt(np.mean(np.sum(np.diff(act, axis=0) ** 2, axis=1))) if act is not None else np.nan,
+                joint_path=np.abs(np.diff(rec["qpos"][i, :e + 1], axis=0)).sum() if "qpos" in rec else np.nan)
 
 
 def calm_metrics(rec):

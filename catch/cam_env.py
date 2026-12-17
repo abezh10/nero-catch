@@ -170,7 +170,8 @@ class CatchCamMJX(CatchMJX):
                  star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, star_smooth: bool = False, star_family: str = "radial", cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, det: float = 1.0, detector: str = "assumed", hold_r: float = 0.035,
                  reward: str = "v1", aim: str = "shortcut", effort: float = 0.0, rot_effort: float = 0.0,
                  still: float = 0.0, effort_ramp: float = 0.0, control: str = "policy", residual_scale: float = 0.0,
-                 residual_penalty: float = 0.0, live_gaps: bool = False, act_tau: float = 0.0, **kw):
+                 residual_penalty: float = 0.0, live_gaps: bool = False, act_tau: float = 0.0,
+                 joint_vel_cost: float = 0.0005, **kw):
         super().__init__(catcher, randomize=True, **kw)
         # reward "v1": intercept/align shaping against the true ball's drag-free path (CatchMJX._predict), which misses
         # where the ball really arrives by ~15 cm 1 s out; "v2": against the true path with drag and spin, fixed at reset.
@@ -192,6 +193,9 @@ class CatchCamMJX(CatchMJX):
         # act_tau: first-order low-pass (time constant in s, 0 = off) on the velocity command before it moves the joint
         # targets, on top of the arm controller's own smoothing (c_tau). The live loop must apply the same filter.
         self.act_tau = float(act_tau)
+        # joint_vel_cost: per (rad/s)^2 of joint speed, summed over the 7 joints, every step. Joint swings that cancel
+        # at the cup cost nothing in effort/rot_effort but show up here.
+        self.joint_vel_cost = float(joint_vel_cost)
         if mass_range is None:   # catcher + mounting hardware, per design (v3: printed part 120 g + bolts)
             mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140), "h1": (0.140, 0.165), "h1c": (0.140, 0.165), "e2": (0.120, 0.165)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%; h1/h1c: hood optimizer winner hoodB_2, est. 142 g + 10 g, +-8% (h1c = same part, 12x16 collision grid, ~2x faster MJX); e2: round-2 rigid winner rigidE2_2, 119 g calibrated / ~150 g solid print + 8 g
         m = self.mj_model
@@ -828,7 +832,7 @@ class CatchCamMJX(CatchMJX):
         else:
             reward_c = 0.0
         p_act = 0.01 * jp.sum((a - info["c_prev_a"]) ** 2)
-        p_vel = 0.0005 * jp.sum(data.qvel[:7] ** 2)
+        p_vel = self.joint_vel_cost * jp.sum(data.qvel[:7] ** 2)
         p_low = jp.where(c[2] < 0.15, 1.0, 0.0)
         ramp = jp.clip(info["ramp_steps"] / self.effort_ramp, 0.0, 1.0) if self.effort_ramp > 0 else 1.0
         p_move = ramp * (self.effort * jp.linalg.norm(cup_v) * self.ctrl_dt
