@@ -64,6 +64,8 @@ training eval; the 2048-throw scores and calmness are in `runs/eval/changes.md`.
 | `star_live_s` | `star` r3 | The calm policy fine-tuned with `--live_gaps` (wait before release, no ball inputs before the first detection, never-seen and lost throws, 8-12 ms steps, old joint feedback, 0-3 step command delay) | `star_caps_still_s` | 79.9% (15.7M, live gaps) | Finished (24M). 79.5% vs 36.6% zero-shot on the same 2048 live-gap throws (81.2% after the camera-timing fix of 2026-12-17; trained before it): it learned to wait in one pose instead of drifting. Without the gaps: 87.6% (p = 0.70 vs 88.0%) and calmer (peak cup speed 0.63 vs 0.75 m/s): the current calm policy |
 | `star_lowpass_s` | `star` r3 | `star_live_s` with a 50 ms low-pass on its velocity command (`--act_tau 0.05`), live gaps (timing fixed) | `star_live_s` | 77.5% (10.5M, live gaps) | Finished (16M). 82.1% vs 87.6% on the 2048 exact throws (p = 4e-12): 4 speed peaks instead of 5, but the filter delays the late corrections. Not kept |
 | `star_lowpass_slow_s` | `star` r3 | As `star_lowpass_s` with a 100 ms low-pass (`ACT_TAU=0.1`) | `star_live_s` | 68.0% (15.7M, live gaps) | Finished (16M). 77.9% vs 87.6% on the exact throws (p = 2e-24), 3 speed peaks. Not kept |
+| `star_jointcost_s` | `star` r3 | `star_live_s` with a 10x joint-speed cost (`--joint_vel_cost 0.005`), live gaps (timing fixed) | `star_live_s` | 82.9% (10.5M, live gaps) | Finished (16M). 86.2% vs 87.6% on the exact throws (p = 0.07), 5 speed peaks, joint travel unchanged. Not kept |
+| `star_jointcost_high_s` | `star` r3 | As `star_jointcost_s` at 40x (`JOINT_COST=0.02`) | `star_live_s` | 82.7% (10.5M, live gaps) | Finished (16M). 84.2% (p = 6e-5), 5 speed peaks, joint travel -9%. Not kept |
 
 ## Other star-cup experiments
 
