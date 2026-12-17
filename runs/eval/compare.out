@@ -681,3 +681,39 @@
    dact_rms             0.069     0.064    0.085    0.081
    joint_path           6.250     5.673    7.368    6.651
 
+== star_live_s_r3_exact  vs  star_ready_s_r3_exact
+   A: best: step 15,728,640 (eval 79.9%)  env 'obs=v3,aim=exact'
+   B: best: step 10,485,760 (eval 79.3%)  env 'obs=v3,aim=exact,ready_pose=models/catch_ready_pose.json'
+   catch  A  87.6%   B  82.8%   (paired on 2048 identical throws: only A caught 209, only B caught 110, McNemar p = 3.2e-08)
+   bounced out  A  5.0%  B  8.1%   never in  A  7.4%  B  9.1%
+   metric            A median  B median    A p90    B p90
+   path_ratio           2.131     2.010    4.268    4.720
+   path_ratio_1hz       1.246     1.215    2.183    2.290
+   settle_s             0.100     0.120    0.140    0.180
+   to_go_0p3_m          0.084     0.082    0.137    0.136
+   speed_peaks          5.000     5.000    6.000    6.000
+   jerk_ratio          30.417    31.642   99.245  119.132
+   rot_ratio            3.037     7.573    5.628   18.502
+   peak_speed           0.631     0.574    0.917    0.884
+   speed_after_0p5      0.056     0.053    0.133    0.125
+   dact_rms             0.069     0.064    0.085    0.081
+   joint_path           6.250     4.621    7.368    5.926
+
+== star_live_s_r3_exact  vs  star_livefix_s_r3_exact
+   A: best: step 15,728,640 (eval 79.9%)  env 'obs=v3,aim=exact'
+   B: best: step 10,485,760 (eval 83.7%)  env 'obs=v3,aim=exact'
+   catch  A  87.6%   B  87.7%   (paired on 2048 identical throws: only A caught 123, only B caught 125, McNemar p = 0.949)
+   bounced out  A  5.0%  B  5.4%   never in  A  7.4%  B  6.8%
+   metric            A median  B median    A p90    B p90
+   path_ratio           2.131     2.418    4.268    5.071
+   path_ratio_1hz       1.246     1.356    2.183    2.495
+   settle_s             0.100     0.110    0.140    0.150
+   to_go_0p3_m          0.084     0.073    0.137    0.124
+   speed_peaks          5.000     5.000    6.000    6.000
+   jerk_ratio          30.417    34.632   99.245  110.278
+   rot_ratio            3.037     3.714    5.628    6.632
+   peak_speed           0.631     0.711    0.917    0.979
+   speed_after_0p5      0.056     0.051    0.133    0.115
+   dact_rms             0.069     0.067    0.085    0.083
+   joint_path           6.250     6.425    7.368    7.600
+
