@@ -169,7 +169,7 @@ class CatchCamMJX(CatchMJX):
                  star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, star_smooth: bool = False, star_family: str = "radial", cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, det: float = 1.0, detector: str = "assumed", hold_r: float = 0.035,
                  reward: str = "v1", aim: str = "shortcut", effort: float = 0.0, rot_effort: float = 0.0,
                  still: float = 0.0, effort_ramp: float = 0.0, control: str = "policy", residual_scale: float = 0.0,
-                 residual_penalty: float = 0.0, live_gaps: bool = False, **kw):
+                 residual_penalty: float = 0.0, live_gaps: bool = False, act_tau: float = 0.0, **kw):
         super().__init__(catcher, randomize=True, **kw)
         # reward "v1": intercept/align shaping against the true ball's drag-free path (CatchMJX._predict), which misses
         # where the ball really arrives by ~15 cm 1 s out; "v2": against the true path with drag and spin, fixed at reset.
@@ -188,6 +188,9 @@ class CatchCamMJX(CatchMJX):
         self.live_gaps = bool(live_gaps)
         self.episode_steps = 360 if self.live_gaps else 260
         assert not (self.live_gaps and obs == "v1"), "live_gaps needs obs v2 or v3 (v1 shows the time since release)"
+        # act_tau: first-order low-pass (time constant in s, 0 = off) on the velocity command before it moves the joint
+        # targets, on top of the arm controller's own smoothing (c_tau). The live loop must apply the same filter.
+        self.act_tau = float(act_tau)
         if mass_range is None:   # catcher + mounting hardware, per design (v3: printed part 120 g + bolts)
             mass_range = {"v3": (0.128, 0.140), "r1": (0.115, 0.140), "h1": (0.140, 0.165), "h1c": (0.140, 0.165), "e2": (0.120, 0.165)}.get(catcher, (0.120, 0.130))   # r1: est. 119 g + 8 g, +-10%; h1/h1c: hood optimizer winner hoodB_2, est. 142 g + 10 g, +-8% (h1c = same part, 12x16 collision grid, ~2x faster MJX); e2: round-2 rigid winner rigidE2_2, 119 g calibrated / ~150 g solid print + 8 g
         m = self.mj_model
@@ -633,7 +636,7 @@ class CatchCamMJX(CatchMJX):
                 "c_vscale": 1 - d * U(kd[7], 0.0, 0.15),
                 "c_adelay": jp.where(U(kd[10], 0.0, 1.0) < d, jax.random.randint(kd[8], (), 0, 4 if self.live_gaps else 3), 0),
                 "c_abuf": jp.zeros((4 if self.live_gaps else 3, 7)), "c_spin": spin, "c_cdrag": c_drag,
-                "c_tau": self.tau0 * (1 + d * U(kd[11], -0.15, 0.15, (7,))), "c_tf": q0}
+                "c_tau": self.tau0 * (1 + d * U(kd[11], -0.15, 0.15, (7,))), "c_tf": q0, "c_af": jp.zeros(7)}
         if self.reward_ver == "v2":   # the ball's true flight (until it touches something), for the shaping reward
             Pt, Vt, _ = flight_path(p0, v0, spin, c_drag, self.spin_model == "magnus")
             info["c_tpath"] = jp.concatenate([Pt, Vt], axis=1)
@@ -729,6 +732,9 @@ class CatchCamMJX(CatchMJX):
         abuf = jp.concatenate([a[None], info["c_abuf"][:-1]], axis=0)       # command latency 0-2 steps
         info["c_abuf"] = abuf
         a_applied = abuf[info["c_adelay"]]
+        if self.act_tau > 0:   # command low-pass
+            info["c_af"] = info["c_af"] + (1 - np.exp(-self.ctrl_dt / self.act_tau)) * (a_applied - info["c_af"])
+            a_applied = info["c_af"]
         target = jp.clip(info["c_target"] + a_applied * self.vmax * info["c_vscale"] * self.ctrl_dt,
                          self.lo, self.hi)
         mx = self._model(info)
