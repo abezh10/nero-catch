@@ -50,16 +50,16 @@ CAM_KEYS = ("c_cpos", "c_cR", "c_cf", "c_bpos", "c_bR", "c_bf", "c_lat", "c_lat_
 # pout: chance a detection lands outlier_px (sd) away.
 # "assumed": the original guesses. "synth_r3": the HSV detector measured on rendered frames of r3 throws
 # (scripts/cameras/detector_errors.py -> runs/eval/detector_synth_r3.json, all 1926 frames; pdrop spans its size and
-# blur bins). "net_synth_r3": the learned detector on the held-out rooms (runs/eval/detector_synth_r3_net.json, 300
-# frames). It missed 2 of 249 clear views (pdrop spans its size bins) and made no outlier, so pout is the rule-of-three
-# upper bound 3/300.
+# blur bins). "net_synth_r3": the learned detector (trained on 1626 frames) on the held-out rooms
+# (runs/eval/detector_synth_r3_net.json, 300 frames). It missed 1 of 249 clear views (pdrop spans its size bins) and
+# made 1 outlier; pout is kept at a cautious 0.01 (measured 0.004).
 DETECTOR_MODELS = {
     "assumed": dict(sig_c=(0.3, 1.5), sig_r=(0.3, 1.0), blur_c=0.15, blur_r=0.10, rbias=(-0.6, 0.6),
                     pdrop=(0.02, 0.15), p_near_cup=0.3, pout=0.01, outlier_px=80.0),
     "synth_r3": dict(sig_c=(0.515, 1.358), sig_r=(0.79, 0.79), blur_c=0.142, blur_r=0.131, rbias=(-1.956, 0.294),
                      pdrop=(0.165, 0.227), p_near_cup=0.514, pout=0.144, outlier_px=80.0),
-    "net_synth_r3": dict(sig_c=(0.315, 0.755), sig_r=(0.472, 0.472), blur_c=0.02, blur_r=0.0, rbias=(-0.398, 0.318),
-                         pdrop=(0.0, 0.044), p_near_cup=0.042, pout=0.01, outlier_px=80.0),
+    "net_synth_r3": dict(sig_c=(0.429, 0.696), sig_r=(0.502, 0.502), blur_c=0.081, blur_r=0.0, rbias=(-0.335, 0.326),
+                         pdrop=(0.0, 0.022), p_near_cup=0.083, pout=0.01, outlier_px=80.0),
 }
 
 

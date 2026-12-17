@@ -1,16 +1,16 @@
 learned detector runs/ball_net/synth_r3 on synth_r3: 300 frames of 10 throws, 249 clear views
                                 measured         cam_env assumes
-sig_c (px)                [0.315, 0.755]              [0.3, 1.5]
-blur_c (/px)                        0.02                    0.15
-sig_r (px)                [0.472, 0.472]              [0.3, 1.0]
-blur_r (/px)                      -0.014                     0.1
-rbias (px)               [-0.398, 0.318]             [-0.6, 0.6]
-pdrop                              0.008            [0.02, 0.15]
-p_det_hidden                       0.042                     0.3
-pout                                 0.0                    0.01
-dropout by r_px (r, p, n): [[8.83, 0.044, 45], [12.19, 0.0, 107], [19.26, 0.0, 78], [28.71, 0.0, 19]]
-dropout by blur (blur, p, n): [[1.34, 0.0, 43], [3.34, 0.009, 106], [6.75, 0.015, 68], [13.59, 0.0, 27]]
-radius bias by r_px: [[8.8, 0.039], [12.2, -0.083], [19.3, -0.147], [28.7, -0.059]]
-detection by visible fraction (vis, p, n): [[0.01, 0.0, 21], [1.0, 0.992, 249]]
-first lock: {'found': 0.992, 'false': 0.03, 'by_r_px': [[8.83, 0.044, 45], [12.19, 0.0, 107], [19.26, 0.0, 78], [28.71, 0.0, 19]]}
-static false detections: {'rate': 0.0067, 'share_of_outliers': 0.222}
+sig_c (px)                [0.429, 0.696]              [0.3, 1.5]
+blur_c (/px)                       0.081                    0.15
+sig_r (px)                [0.502, 0.502]              [0.3, 1.0]
+blur_r (/px)                      -0.005                     0.1
+rbias (px)               [-0.335, 0.326]             [-0.6, 0.6]
+pdrop                              0.004            [0.02, 0.15]
+p_det_hidden                       0.083                     0.3
+pout                              0.0036                    0.01
+dropout by r_px (r, p, n): [[8.83, 0.022, 45], [12.19, 0.0, 107], [19.26, 0.0, 78], [28.71, 0.0, 19]]
+dropout by blur (blur, p, n): [[1.34, 0.0, 43], [3.34, 0.009, 106], [6.75, 0.0, 68], [13.59, 0.0, 27]]
+radius bias by r_px: [[8.8, 0.056], [12.2, -0.075], [19.3, -0.109], [28.7, -0.19]]
+detection by visible fraction (vis, p, n): [[0.01, 0.0, 21], [1.0, 0.996, 249]]
+first lock: {'found': 0.992, 'false': 0.04, 'by_r_px': [[8.83, 0.044, 45], [12.19, 0.0, 107], [19.26, 0.0, 78], [28.71, 0.0, 19]]}
+static false detections: {'rate': 0.02, 'share_of_outliers': 0.5}

@@ -1,6 +1,6 @@
 {
  "set": "synth_r3",
- "frames": 1086,
+ "frames": 1926,
  "held_out": 6,
  "thresh": 0.3,
  "steps": 20000,
