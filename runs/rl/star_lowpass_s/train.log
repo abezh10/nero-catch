@@ -1,0 +1,22 @@
+Failed to import warp: No module named 'warp'
+Failed to import mujoco_warp: No module named 'warp'
+[star_lowpass_s] starting from runs/rl/star_live_s/params_best.pkl
+[star_lowpass_s] CAPS smoothness loss on: lam_t, lam_s = 1.0,0.5
+[star_lowpass_s] PPO on star: 4096 envs, 16,000,000 steps, devices [CudaDevice(id=0)]
+[star_lowpass_s]     4.9 min  step            0  EVAL catch  70.0%  reach  71.9%
+[star_lowpass_s]    11.1 min  step    2,621,440  train catch  51.0%  reach  60.0%
+[star_lowpass_s]    14.7 min  step    2,621,440  EVAL catch  73.5%  reach  76.4%
+[star_lowpass_s]    20.5 min  step    5,242,880  train catch  78.0%  reach  79.0%
+[star_lowpass_s]    21.4 min  step    5,242,880  EVAL catch  75.7%  reach  78.7%
+[star_lowpass_s]    25.1 min  step    7,864,320  train catch  61.0%  reach  68.0%
+[star_lowpass_s]    25.9 min  step    7,864,320  EVAL catch  76.7%  reach  80.3%
+[star_lowpass_s]    29.7 min  step   10,485,760  train catch  82.0%  reach  86.0%
+[star_lowpass_s]    30.5 min  step   10,485,760  EVAL catch  77.5%  reach  81.5%
+[star_lowpass_s]    34.3 min  step   13,107,200  train catch  68.0%  reach  80.0%
+[star_lowpass_s]    35.1 min  step   13,107,200  EVAL catch  75.2%  reach  80.8%
+[star_lowpass_s]    38.9 min  step   15,728,640  train catch  78.0%  reach  86.0%
+[star_lowpass_s]    39.8 min  step   15,728,640  EVAL catch  77.2%  reach  81.5%
+[star_lowpass_s]    43.5 min  step   18,350,080  train catch  81.0%  reach  84.0%
+[star_lowpass_s]    44.3 min  step   18,350,080  EVAL catch  77.3%  reach  81.6%
+[star_lowpass_s] done in 0.74 h
+EXIT 0
