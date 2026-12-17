@@ -204,7 +204,7 @@ def main():
                 t0 = j["t"] + j["exposure"] / 2
                 p0, p1 = (b + v * (tt - j["t"]) + 0.5 * g * (tt - j["t"]) ** 2 for tt in (t0, t0 + j["exposure"]))
                 blur = float(np.hypot(*np.subtract(project(j["K"], j["cam_pose"], p1), project(j["K"], j["cam_pose"], p0))))
-                seen = float((data["category_id_segmaps"][0] == 1).sum()) / (np.pi * r * r + 2 * r * blur + 1e-6)
+                seen = float((data["category_id_segmaps"][0] == 1).sum()) / (np.pi * r * r + 1e-6)   # the map has no blur
                 fh.write(json.dumps(dict(j, links=None, visible=round(min(seen, 1.0), 3), blur_px=round(blur, 2), image=name)) + "\n")
                 fh.flush()
             for o in made:
