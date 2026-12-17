@@ -371,10 +371,15 @@ class CatchCamMJX(CatchMJX):
         t_c = cam["c_phase"] + n.astype(jp.float32) / self.fps
 
         def true_at(t):
-            j = jp.clip(jp.ceil((t_now - t) / self.ctrl_dt - 1e-4), 0, H - 1).astype(jp.int32)
-            s = info["c_hist"][H - 1 - j]
-            tau = t - (t_now - j * self.ctrl_dt)
-            return s[:3] + s[3:] * tau + 0.5 * G * tau ** 2, s[3:] + G * tau
+            if self.live_gaps:   # control periods vary: the newest row at or before t, by its time stamp
+                r = jp.clip(jp.sum(info["c_hist"][:, 6] <= t + 1e-6) - 1, 0, H - 1)
+                s = info["c_hist"][r]
+                tau = t - jp.maximum(s[6], info["c_trel"])   # a row from before release: the ball leaves p0 at c_trel
+            else:
+                j = jp.clip(jp.ceil((t_now - t) / self.ctrl_dt - 1e-4), 0, H - 1).astype(jp.int32)
+                s = info["c_hist"][H - 1 - j]
+                tau = t - (t_now - j * self.ctrl_dt)
+            return s[:3] + s[3:6] * tau + 0.5 * G * tau ** 2, s[3:6] + G * tau
 
         cam_t = (cam["c_cpos"], cam["c_cR"], cam["c_cf"])
         t0 = t_c + cam["c_exp"] / 2
@@ -685,7 +690,7 @@ class CatchCamMJX(CatchMJX):
             "c_rball": BALL_R + d * U(jax.random.fold_in(k_dr, 99), -0.0008, 0.0008), "c_cam_key": k_cam2, "c_last_n": jp.full((self.n_cams,), -1, jp.int32),
             "c_x": jp.concatenate([P_MEAN, V_MEAN, jp.zeros(self.nx - 6)]), "c_P": jp.eye(self.nx), "c_tx": jp.array(0.0),
             "c_init": jp.array(False), "c_nrej": jp.array(0, jp.int32), "c_tinit": jp.array(0.0),
-            "c_hist": jp.tile(ball, (H, 1)), "c_dbg": jp.zeros(11),
+            "c_hist": jp.tile(jp.append(ball, data.time), (H, 1)), "c_dbg": jp.zeros(11),   # ball state + time
             "c_incup": jp.array(False), "c_cupv": jp.zeros(3), "c_away": jp.array(False),
             "c_rng": rng, "c_target": q0, "c_noise_key": k_noise, "c_cd": cd, "c_T": T,
             "c_prev_a": jp.zeros(7), "c_hold": jp.array(0), "c_prev_cup": self._cup(data)[0],
@@ -693,7 +698,8 @@ class CatchCamMJX(CatchMJX):
             "ramp_steps": jp.array(0.0)})   # no c_ prefix: FreshAutoReset keeps it across episodes
         if self.live_gaps:
             kl = jax.random.split(jax.random.fold_in(k_dr, 11), 4)
-            t_rel = U(kl[0], 0.0, 1.0)
+            dt_phys = self.ctrl_dt / self.n_sub
+            t_rel = jp.round(U(kl[0], 0.0, 1.0) / dt_phys) * dt_phys   # on a physics step, so release is exact
             c, z, x = self._cup(data)
             info.update(c_trel=t_rel, c_p0=p0, c_v0=v0, c_blind=U(kl[1], 0.0, 1.0) < 0.05,
                         c_tlost=jp.where(U(kl[2], 0.0, 1.0) < 0.03, t_rel + U(kl[3], 0.3, 0.8) * T, 1e9),
@@ -752,7 +758,7 @@ class CatchCamMJX(CatchMJX):
             f = mb * (-c_drag * jp.linalg.norm(v) * v + (jp.cross(spin, v) if self.spin_model == "magnus" else spin))
             data = mjx.step(mx, data0.replace(ctrl=tf, xfrc_applied=data0.xfrc_applied.at[self.ball_body, :3].set(f)))
             if self.live_gaps:
-                held = data.time < info["c_trel"]      # still in the thrower's hand: released at p0 with v0
+                held = data.time < info["c_trel"] + dt_phys / 2   # still in the thrower's hand: leaves p0 with v0 at c_trel
                 data = data.replace(qpos=jp.where(held, data.qpos.at[self.adr:self.adr + 3].set(info["c_p0"]), data.qpos),
                                     qvel=jp.where(held, data.qvel.at[self.vadr:self.vadr + 3].set(info["c_v0"]), data.qvel))
                 data, tf = jax.tree.map(lambda a, b: jp.where(i < n_run, a, b), (data, tf), (data0, tf0))
@@ -763,13 +769,13 @@ class CatchCamMJX(CatchMJX):
         info["c_tf"] = tf
 
         bp, bv = data.qpos[self.adr:self.adr + 3], data.qvel[self.vadr:self.vadr + 3]
-        info["c_hist"] = jp.concatenate([info["c_hist"][1:], jp.concatenate([bp, bv])[None]], axis=0)
+        info["c_hist"] = jp.concatenate([info["c_hist"][1:], jp.concatenate([bp, bv, data.time[None]])[None]], axis=0)
         info["c_noise_key"] = jax.random.split(info["c_noise_key"])[0]
         info["c_target"] = target
 
         c, z, x_cup = self._cup(data)
         info = self._camera(info, data.time, c)
-        cup_v = (c - info["c_prev_cup"]) / self.ctrl_dt
+        cup_v = (c - info["c_prev_cup"]) / (n_run * dt_phys if self.live_gaps else self.ctrl_dt)
         info["c_prev_cup"] = c
         est_p = self._ball_now(info, data.time)[0]
         entered = info["c_init"] & (jp.linalg.norm(est_p - c) < 0.06)
