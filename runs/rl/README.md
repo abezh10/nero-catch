@@ -69,6 +69,7 @@ training eval; the 2048-throw scores and calmness are in `runs/eval/changes.md`.
 | `star_ready_s` | `star` r3 | `star_live_s` starting and waiting in the median catch pose (`--ready_pose models/catch_ready_pose.json`), live gaps (timing fixed) | `star_live_s` | 79.3% (10.5M, live gaps) | Finished (16M). 82.8% vs 87.6% on the exact throws (p = 3e-8), 2 distinct moves instead of 3, joint travel -26%, peak cup speed 0.57 m/s. Continued in `star_ready_long_s` |
 | `star_livefix_s` | `star` r3 | Control for `star_ready_s`: the same fine-tune from the old ready pose | `star_live_s` | 83.7% (10.5M, live gaps) | Finished (16M). 87.7% vs 87.6% on the exact throws (p = 0.95) |
 | `star_ready_long_s` | `star` r3 | `star_ready_s` continued 24M steps (`RESTORE`, `STEPS`) | `star_ready_s` | 79.7% (15.7M, live gaps) | Finished (24M). 82.4% on the exact throws: reaches the ball as often as `star_live_s` but twice the bounce-outs (10.3% vs 5.0%); the cup no longer moves with the ball at contact |
+| `star_ready_give_s` | `star` r3 | `star_ready_long_s` with the give-and-cradle cushion reward (`EXTRA="--cushion_mode give"`) | `star_ready_long_s` | 78.2% (10.5M, live gaps) | Finished (16M). 82.5%, bounce-outs unchanged (10.4%): it didn't learn to move with the ball. Not kept |
 
 ## Other star-cup experiments
 

@@ -1,0 +1,22 @@
+Failed to import warp: No module named 'warp'
+Failed to import mujoco_warp: No module named 'warp'
+[star_ready_give_s] starting from runs/rl/star_ready_long_s/params_best.pkl
+[star_ready_give_s] CAPS smoothness loss on: lam_t, lam_s = 1.0,0.5
+[star_ready_give_s] PPO on star: 4096 envs, 16,000,000 steps, devices [CudaDevice(id=0)]
+[star_ready_give_s]     2.4 min  step            0  EVAL catch  77.3%  reach  85.3%
+[star_ready_give_s]     6.7 min  step    2,621,440  train catch  50.0%  reach  86.0%
+[star_ready_give_s]     8.4 min  step    2,621,440  EVAL catch  74.7%  reach  84.8%
+[star_ready_give_s]    12.8 min  step    5,242,880  train catch  69.0%  reach  78.0%
+[star_ready_give_s]    13.6 min  step    5,242,880  EVAL catch  77.2%  reach  84.5%
+[star_ready_give_s]    17.3 min  step    7,864,320  train catch  70.0%  reach  76.0%
+[star_ready_give_s]    18.1 min  step    7,864,320  EVAL catch  76.7%  reach  84.6%
+[star_ready_give_s]    21.8 min  step   10,485,760  train catch  67.0%  reach  81.0%
+[star_ready_give_s]    22.6 min  step   10,485,760  EVAL catch  78.2%  reach  87.6%
+[star_ready_give_s]    26.4 min  step   13,107,200  train catch  71.0%  reach  84.0%
+[star_ready_give_s]    27.2 min  step   13,107,200  EVAL catch  76.4%  reach  86.3%
+[star_ready_give_s]    30.9 min  step   15,728,640  train catch  78.0%  reach  88.0%
+[star_ready_give_s]    31.7 min  step   15,728,640  EVAL catch  76.5%  reach  86.1%
+[star_ready_give_s]    35.4 min  step   18,350,080  train catch  81.0%  reach  88.0%
+[star_ready_give_s]    36.2 min  step   18,350,080  EVAL catch  77.1%  reach  86.3%
+[star_ready_give_s] done in 0.60 h
+EXIT 0
