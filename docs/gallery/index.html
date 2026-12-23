@@ -2,30 +2,37 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nero Catch Gallery</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nero catch gallery</title>
+<meta name="claude:search" content="Nero robot arm ball catching in simulation: every catch as video, calmer catching policy (CAPS), camera sim-to-real renders, smooth spline cup design">
+<meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root {
   --bg: #fcfcfb; --surface: #ffffff; --ink: #0b0b0b; --ink2: #52514e; --line: #e6e5e1;
-  --accent: #2a78d6; --warn: #eb6834; --good: #1baf7a; --violet: #6250d6;
-  --chip: #f1f0ec;
+  --accent: #2a78d6; --warn: #c4521c; --good: #138a5f; --chip: #f1f0ec;
+  --s1: #257de0; --s2: #f47230; --grid: #ecebe7;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #121212; --surface: #1b1b1a; --ink: #f2f1ed; --ink2: #a9a8a3; --line: #2e2d2b;
-    --accent: #5b9be6; --warn: #f08a5d; --good: #3cc792; --violet: #8a7cf0; --chip: #252523;
+    --accent: #5b9be6; --warn: #f08a5d; --good: #3cc792; --chip: #252523;
+    --s1: #338ced; --s2: #e76624; --grid: #2a2a28;
   }
 }
 :root[data-theme="dark"] {
   --bg: #121212; --surface: #1b1b1a; --ink: #f2f1ed; --ink2: #a9a8a3; --line: #2e2d2b;
-  --accent: #5b9be6; --warn: #f08a5d; --good: #3cc792; --violet: #8a7cf0; --chip: #252523;
+  --accent: #5b9be6; --warn: #f08a5d; --good: #3cc792; --chip: #252523;
+  --s1: #338ced; --s2: #e76624; --grid: #2a2a28;
 }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink);
   font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-main { max-width: 980px; margin: 0 auto; padding: 32px 16px 80px; }
+main { max-width: 1040px; margin: 0 auto; padding-top: 32px; padding-bottom: 80px;
+  padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px)); }
 header h1 { font-size: 2rem; margin: 0 0 8px; letter-spacing: -0.01em; }
-p { max-width: 760px; }
+p, ul, ol { max-width: 760px; }
+li { margin: 4px 0; }
 nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 8px; }
 nav a { color: var(--ink); text-decoration: none; background: var(--chip); padding: 4px 12px;
   border-radius: 999px; font-size: 0.9rem; }
@@ -33,8 +40,10 @@ nav a:hover { background: var(--line); }
 h2 { font-size: 1.4rem; margin: 56px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 h3 { font-size: 1.15rem; margin: 40px 0 6px; }
 code { font-size: 0.88em; }
+a { color: var(--accent); }
 .src { color: var(--ink2); font-size: 0.85rem; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 24px 0 8px; }
+.note { border-left: 3px solid var(--line); padding: 2px 0 2px 14px; color: var(--ink2); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 24px 0 8px; }
 .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
 .tile .v { font-size: 2rem; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .tile .k { font-weight: 600; margin-top: 2px; }
@@ -44,11 +53,11 @@ figure img, figure video { display: block; width: 100%; height: auto; background
 figure.narrow { max-width: 760px; }
 figcaption { padding: 10px 14px 12px; font-size: 0.9rem; color: var(--ink2); }
 figcaption b { color: var(--ink); font-weight: 600; }
-.diagram { margin: 20px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+.diagram, .chart { margin: 20px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
   padding: 12px; overflow-x: auto; }
-.diagram svg { display: block; width: 100%; min-width: 680px; height: auto; }
-.diagram text { font: 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ink2); }
-.diagram .t { font-size: 15px; font-weight: 650; fill: var(--ink); }
+.diagram svg, .chart svg { display: block; width: 100%; min-width: 680px; height: auto; }
+.diagram text, .chart text { font: 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ink2); }
+.diagram .t, .chart .t { font-size: 15px; font-weight: 650; fill: var(--ink); }
 .diagram .h { font-size: 12px; font-weight: 650; letter-spacing: 0.06em; }
 .diagram .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
 .diagram .box.key { stroke: var(--accent); }
@@ -57,9 +66,48 @@ figcaption b { color: var(--ink); font-weight: 600; }
 .diagram .band { fill: var(--chip); }
 .diagram .arrow { fill: none; stroke: var(--ink2); stroke-width: 1.6; marker-end: url(#arrowhead); }
 .diagram marker path { fill: var(--ink2); }
+.chart .gridl { stroke: var(--grid); stroke-width: 1; }
+.chart .axis { stroke: var(--line); stroke-width: 1; }
+.chart .ink { fill: var(--ink); }
+.chart .cap { padding: 8px 4px 0; font-size: 0.9rem; color: var(--ink2); }
+.chart .cap b { color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; color: var(--ink2); margin: 0 4px 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.legend i.ring { background: none !important; border: 2px solid var(--ink2); }
+details { margin: 8px 0 0; font-size: 0.9rem; }
+summary { cursor: pointer; color: var(--accent); }
+table { border-collapse: collapse; font-size: 0.85rem; margin: 8px 0; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 4px 12px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--ink2); font-weight: 600; }
+.wide-table { overflow-x: auto; }
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 10px; font-size: 0.82rem; line-height: 1.45; box-shadow: 0 4px 14px rgba(0,0,0,.12); max-width: 280px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 12px; }
+.chips button { font: inherit; font-size: 0.9rem; color: var(--ink); background: var(--chip); border: 1px solid transparent;
+  padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+.chips button[aria-pressed="true"] { border-color: var(--ink); background: var(--surface); }
+.clips { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.clip { display: block; width: 100%; text-align: left; font: inherit; color: inherit; padding: 0; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.clip:hover, .clip:focus-visible { border-color: var(--ink2); }
+.clip video { display: block; width: 100%; aspect-ratio: 960 / 360; object-fit: cover; object-position: bottom; background: #222; }
+.clip .cap { display: block; padding: 7px 10px 9px; font-size: 0.88rem; }
+.clip .meta { display: block; color: var(--ink2); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.badge { font-weight: 600; margin-right: 6px; }
+.badge.caught { color: var(--good); } .badge.bounced { color: var(--warn); } .badge.missed { color: var(--ink2); }
+dialog { width: min(1100px, 96vw); max-height: 94vh; padding: 0; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); color: var(--ink); }
+dialog::backdrop { background: rgba(0,0,0,.72); }
+dialog video { display: block; width: 100%; height: auto; background: #111; }
+.pbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; font-size: 0.9rem; }
+.pbar button { font: inherit; font-size: 0.9rem; color: var(--ink); background: var(--chip); border: 0; padding: 5px 12px;
+  border-radius: 8px; cursor: pointer; }
+.pbar .mid { color: var(--ink2); text-align: center; flex: 1; }
+.frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px; background: var(--surface); }
+.frames img { width: 100%; height: auto; display: block; border-radius: 6px; }
 footer { color: var(--ink2); font-size: 0.85rem; margin-top: 64px; border-top: 1px solid var(--line); padding-top: 16px; }
 footer p { max-width: none; }
-a { color: var(--accent); }
+@media (max-width: 600px) { .frames { grid-template-columns: 1fr 1fr; } .clips { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -68,31 +116,186 @@ a { color: var(--accent); }
 <header>
   <h1>Nero Catch</h1>
   <p>We're teaching a 7-joint AgileX Nero arm to catch an underhand-thrown tennis ball, from 3&ndash;5 m away, in a rigid
-  3D-printed cup. Its only eyes are two ordinary webcams. So far it all lives in simulation: the policy learns with
-  reinforcement learning on one GPU, and the cup's shape is searched in the same simulator with the trained policy in the loop.</p>
-  <p>The current system, a "star" cup from our third round of cup search plus a policy tuned for it, catches <b>86.3%</b>
-  of 2048 simulated throws. Our earlier best caught 68.4% of the same throws.</p>
+  3D-printed cup. Its only eyes are two ordinary webcams. Everything on this page is simulation: the policy learns with
+  reinforcement learning on one GPU, and the cup's shape is searched in the same simulator with the policy in the loop.</p>
+  <p>The current policy, <code>star_live_s</code> on the round-3 star cup, catches <b>87.6%</b> of 2048 benchmark throws, and
+  moves a lot less than the one before it. With the real control loop's timing and dropouts it catches 81.2%, and 84.9% when
+  the ball detector makes the kind of errors our learned detector makes on realistic rendered frames.</p>
   <nav>
-    <a href="#how">How it works</a><a href="#story">How we got here</a><a href="#benchmark">The benchmark</a>
-    <a href="#tried">Tried after round 3</a><a href="#next">Where it stands</a>
+    <a href="#catches">Every catch</a><a href="#calm">A calmer arm</a><a href="#fixes">Bugs fixed</a>
+    <a href="#cameras">Cameras</a><a href="#cup">Smooth cup</a><a href="#how">How it works</a>
+    <a href="#story">History</a><a href="#next">Where it stands</a>
   </nav>
 </header>
 
 <div class="tiles">
-  <div class="tile"><div class="v">86.3%</div><div class="k">Round-3 star cup + its policy</div>
-    <div class="s">2048 simulated throws, webcams with full realism (noise, latency, spin, calibration errors).</div></div>
-  <div class="tile"><div class="v">68.4%</div><div class="k">Our earlier best, same throws</div>
-    <div class="s">Cup e2 with its best policy, same webcams.</div></div>
-  <div class="tile"><div class="v">90.1%</div><div class="k">With better calibration + detection</div>
-    <div class="s">3x smaller calibration and 2x smaller detection errors, on 1024 throws where today's errors give 86.4%.</div></div>
+  <div class="tile"><div class="v">87.6%</div><div class="k">Benchmark</div>
+    <div class="s">2048 simulated throws, two webcams with noise, blur, delay and spin; <code>star_live_s</code>.</div></div>
+  <div class="tile"><div class="v">81.2%</div><div class="k">With the real loop's timing</div>
+    <div class="s">Up to 1 s wait before the throw, missed frames, 8&ndash;12 ms control steps, command delay.</div></div>
+  <div class="tile"><div class="v">84.9%</div><div class="k">Most realistic so far</div>
+    <div class="s">Real-loop timing plus the learned detector's errors, measured on rendered webcam frames.</div></div>
+  <div class="tile"><div class="v">0.63 m/s</div><div class="k">Peak cup speed</div>
+    <div class="s">Median per catch, down from 1.07. Still after the catch: 0.06 m/s, was 0.34.</div></div>
 </div>
-<p class="src">From <code>runs/eval/final_headtohead.out</code> and <code>runs/eval/sense_sweep.out</code>. With 1024&ndash;2048 throws a
-rate is good to about &plusmn;1 point.</p>
+<p class="src">From <code>runs/eval/changes.md</code>, which has every change with its before and after score. With 2048 throws a
+rate is good to about &plusmn;1 point. Numbers before 2026-12-15, including the old 86.3% headline, used throws aimed with a
+shortcut that left them about 0.29 m too high; aimed properly, the old best catches 79.8%.</p>
 
-<figure><video src="media/star_r3_reel.mp4" poster="media/star_r3_reel.jpg" autoplay controls muted loop playsinline preload="metadata"></video>
-<figcaption><b>The first six throws of a fixed seed, not picked.</b> Four caught, two missed. Each throw plays in real time, then
-again at 1/4 speed as the ball reaches the cup. Left: the whole throw. Right: a close-up, with the cup drawn see-through so
-you can see the ball inside.</figcaption></figure>
+<figure><video src="media/catches/throw_1.mp4" poster="media/catches/throw_1.jpg" autoplay controls muted loop playsinline preload="metadata"></video>
+<figcaption><b>Throw 1 of the benchmark.</b> Real time, then the arrival at 1/4 speed. Left: the whole throw. Right: a close-up
+that follows the cup. The cup is drawn as the smooth shape you'd print.</figcaption></figure>
+
+<h2 id="catches">Every catch</h2>
+<p>These are the first 64 throws of the benchmark, not picked: everything the current policy does on them, caught or not.
+<b>Hover</b> over a clip to play it, <b>click</b> for a big player, and use <b>&larr; &rarr;</b> to step through.</p>
+<div class="chips" id="filters" role="group" aria-label="Filter clips by outcome"></div>
+<div class="clips" id="grid-main"></div>
+
+<h3>With the real loop's timing</h3>
+<p>The first 8 throws of the real-loop benchmark. The arm waits up to a second before the release, the policy only gets ball
+inputs from the first detection on, and control steps vary between 8 and 12 ms.</p>
+<div class="clips" id="grid-live"></div>
+
+<h3>Waiting at the catch pose: why the ball bounces out</h3>
+<p>Three throws the current policy catches (throws <a href="#" data-open="throw_6.mp4">6</a>, <a href="#" data-open="throw_10.mp4">10</a>
+and <a href="#" data-open="throw_17.mp4">17</a> above), played by a policy that waits in the typical catch pose instead.
+It gets there with far less motion, but the ball hits a cup that isn't giving with it. <a href="#soft">More below.</a></p>
+<div class="clips" id="grid-ready"></div>
+
+<h2 id="calm">A calmer arm</h2>
+<p>The goal: work out early where the ball will be, get there in one smooth move, then make small corrections. Where we
+started, the cup travelled twice the direct distance, had about 7 separate bursts of speed per catch, and was still moving
+after it had the ball.</p>
+
+<div class="chart" id="chart-steps"></div>
+
+<p><b>What worked: CAPS.</b> CAPS (Mysore et al., 2021) adds two terms to the policy's training loss: one step's command should be
+close to the last one's, and nearly identical inputs should give nearly identical commands. It went straight at the jitter: the
+change between consecutive commands fell 69% and peak cup speed fell from 1.06 to 0.75 m/s, at no cost in catches. A cost for
+moving after the catch stopped the cup (0.37 to 0.07 m/s), and training with the real loop's timing calmed it a bit more.</p>
+<p><b>What didn't: motion penalties in the reward.</b> Costs on cup travel, turning and moving after the catch, at three strengths,
+left the speed bursts unchanged. The policy has to discover a reward penalty by trial and error, and it was small next to the
+reward for catching. CAPS changes the network's updates directly, in every training batch.</p>
+
+<div class="chart" id="chart-speed"></div>
+
+<h3>Stuck at 5 bursts</h3>
+<p>Everything that took the cup's speed bursts below 5 also lost catches, about 5 points per burst removed. Each point below is
+one training run, scored on the same 2048 throws. Hover for details.</p>
+<div class="chart" id="chart-trade"></div>
+
+<p>The hollow point is a check, not a policy you could deploy: the current policy given the true ball position instead of the
+camera tracker. It catches 93.6%, and its commands jitter half as much. So the tracker's noise causes most of the misses and
+about half the jitter; the other half is the policy's own style.</p>
+
+<h3>Why the bursts: the joints, not the cup</h3>
+<p>The cup only moves about 16 cm per catch, but the joints turn 4.4 rad between them to get it there. The arm waits in a fixed
+pose that's about 1 rad away from every catch pose in several joints, so every catch starts with the same big reconfiguration,
+and each joint's swing shows up as a pulse in the cup's speed. The catch poses themselves differ by only 0.1&ndash;0.4 rad from
+throw to throw.</p>
+<div class="chart" id="chart-joints"></div>
+
+<h3 id="soft">Soft hands</h3>
+<p>So we had the arm wait in the typical catch pose. Joint motion dropped by two thirds and the speed bursts merged into 2 or 3
+moves, but catches fell from 87.6% to 82.4%. The cup reached the ball just as often; twice as many balls bounced out
+(10.3% against 5.0%).</p>
+<div class="diagram">
+<svg viewBox="0 0 960 300" role="img" aria-labelledby="soft-title">
+  <title id="soft-title">Soft hands. Left, the old waiting pose: the cup arrives moving with the ball at 0.25 metres per second along
+  its path and 5 percent of balls bounce out. Right, waiting at the catch pose: the cup is nearly still along the ball's path, 0.05
+  metres per second, and 10 percent bounce out.</title>
+  <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" style="fill: var(--ink2)"/></marker>
+    <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" style="fill: var(--s1)"/></marker></defs>
+  <g>
+    <text class="t" x="20" y="30">Old waiting pose: arrives moving with the ball</text>
+    <circle cx="90" cy="72" r="22" style="fill: #d7e34a; stroke: #9aa31f; stroke-width: 1.5"/>
+    <path d="M110,95 L175,165" style="stroke: var(--ink2); stroke-width: 1.6; fill: none; marker-end: url(#ah2)"/>
+    <text x="128" y="104">ball, ~6.5 m/s</text>
+    <path d="M150,180 Q150,250 210,250 Q270,250 270,180" style="fill: none; stroke: var(--s2); stroke-width: 6; stroke-linecap: round"/>
+    <path d="M282,186 L326,234" style="stroke: var(--s1); stroke-width: 3; fill: none; marker-end: url(#ah3)"/>
+    <text x="290" y="152">cup, along the ball's path:</text>
+    <text x="290" y="170" style="fill: var(--ink); font-weight: 650">+0.25 m/s</text>
+    <text x="20" y="290">The cup gives with the ball like a soft hand. <tspan style="fill: var(--ink); font-weight: 650">5.0% bounce out.</tspan></text>
+  </g>
+  <g transform="translate(490,0)">
+    <text class="t" x="20" y="30">Waiting at the catch pose: arrives nearly still</text>
+    <circle cx="90" cy="72" r="22" style="fill: #d7e34a; stroke: #9aa31f; stroke-width: 1.5"/>
+    <path d="M110,95 L175,165" style="stroke: var(--ink2); stroke-width: 1.6; fill: none; marker-end: url(#ah2)"/>
+    <text x="128" y="104">ball, ~6.5 m/s</text>
+    <path d="M150,180 Q150,250 210,250 Q270,250 270,180" style="fill: none; stroke: var(--s2); stroke-width: 6; stroke-linecap: round"/>
+    <path d="M282,186 L291,196" style="stroke: var(--s1); stroke-width: 3; fill: none; marker-end: url(#ah3)"/>
+    <text x="290" y="152">cup, along the ball's path:</text>
+    <text x="290" y="170" style="fill: var(--ink); font-weight: 650">+0.05 m/s</text>
+    <text x="20" y="290">The ball hits a rigid cup that isn't giving. <tspan style="fill: var(--ink); font-weight: 650">10.3% bounce out.</tspan></text>
+  </g>
+</svg>
+</div>
+<p>The old policy's long approach doubled as a cushion: coming from farther away, its cup happened to be moving along the ball's
+path at contact. Starting next to the catch point removed that. A reward for giving with the ball barely changed it
+(+0.05 to +0.08 m/s, still 10.4% bounce-outs). For a rigid cup some of the arm's motion is what keeps the ball in.</p>
+
+<h2 id="fixes">Bugs found and fixed</h2>
+<p>Four bugs turned up along the way. Each fix was checked by re-recording the same throws.</p>
+<ol>
+  <li><b>Throws aimed with a shortcut.</b> The release speed's correction for air drag was only approximate, so every throw arrived
+  about 0.29 m above the target, and the policy had learned that. With properly aimed throws the old best fell from 86.6% to
+  79.8%; retrained on them, 88.6%.</li>
+  <li><b>Camera timing in the real-loop test.</b> With 8, 10 or 12 ms control steps, the simulated cameras looked up the ball's
+  past position as if every step were 10 ms, putting it 2&ndash;4 cm off. Fixing it raised the real-loop score from 79.5% to
+  81.2%. The normal benchmark wasn't affected.</li>
+  <li><b>Round-6 scoring mix-up.</b> A policy trained on round-3 style cups, scored on a round-6 cup, read the wrong inputs. The
+  round-6 baseline is really 88.1%, not 87.4%, so the new cup's lead shrank to 0.7 points (p = 0.38) and r3 stays.</li>
+  <li><b>Camera-frame labels.</b> Motion-blurred balls were labelled as partly hidden, which skewed the detector error models.
+  The labels and both models were redone on all 1926 frames.</li>
+</ol>
+
+<h2 id="cameras">Cameras: closing the sim-to-real gap</h2>
+<p>The policy only ever sees what the ball detector reports, so the simulated detector's errors have to match the real one's.
+The first step is done: realistic webcam frames with exact labels, and a measurement of how a ball detector errs on them.</p>
+<figure>
+  <div class="frames">
+    <img src="media/camera_frame_1.jpg" alt="Rendered webcam frame: red-walled room, ball in flight toward the arm and cup" loading="lazy">
+    <img src="media/camera_frame_2.jpg" alt="Rendered webcam frame: wooden walls and wall-mounted fish, ball approaching the cup" loading="lazy">
+    <img src="media/camera_frame_3.jpg" alt="Rendered webcam frame: plain warehouse room, ball just before the cup" loading="lazy">
+    <img src="media/camera_crop_1.jpg" alt="Close-up of the ball with its label circle, light motion blur" loading="lazy">
+    <img src="media/camera_crop_2.jpg" alt="Close-up of a strongly motion-blurred ball with its label circle" loading="lazy">
+    <img src="media/camera_crop_3.jpg" alt="Close-up of the ball with its label circle" loading="lazy">
+  </div>
+  <figcaption><b>Three of the 1926 rendered frames,</b> with the ball up close below. The green circle is the label that comes free
+  with every frame: exact position, size and how much of the ball is visible. The middle ball is smeared by 45 px of motion blur.</figcaption>
+</figure>
+<p>How: 64 recorded benchmark throws replayed in <a href="https://github.com/DLR-RM/BlenderProc">BlenderProc</a> (Blender 4.2),
+with free rooms, textures and lighting from <a href="https://polyhaven.com">Poly Haven</a>. Both webcams sit exactly where the
+simulator puts them, with motion blur from the 3 ms exposure and the 25 ms rolling-shutter readout. Then we ran two ball
+detectors on the frames and fitted the simulator's error model to each:</p>
+<div class="wide-table"><table>
+  <tr><th>Detector</th><th>Misses the ball</th><th>Wrong blob</th><th>Catch, benchmark</th><th>Catch, real-loop timing</th></tr>
+  <tr><td>What the simulator assumed until now</td><td>2&ndash;15%</td><td>1%</td><td>88.0%</td><td>81.2%</td></tr>
+  <tr><td>Colour (HSV) detector</td><td>17&ndash;23%</td><td>14%</td><td>81.9%</td><td></td></tr>
+  <tr><td>Learned detector (small CNN)</td><td>0&ndash;2%</td><td>1%</td><td>90.9%</td><td>84.9%</td></tr>
+</table></div>
+<p class="src">Catch rates for the calm policy (<code>star_caps_still_s</code>, benchmark column) and <code>star_live_s</code> (real-loop
+column). Ranges run from clear views to blurred, near-the-cup ones.</p>
+<p>So the learned detector is worth about 9 points over the colour one, and errs less than the simulator assumed. That holds in
+rendered rooms; real frames have to confirm it. Next, once the webcams are mounted: paste rendered balls into footage of your
+actual room, refit the error model on real frames, and record real throws to measure spin and camera delay, the two settings
+the simulator is most sensitive to.</p>
+
+<h2 id="cup">Smooth cup: the tiles aren't real</h2>
+<p>The simulator builds every cup from 216 flat collision tiles, so 4096 different cups can run at once on the GPU. The printed cup
+is the smooth surface through the same points; that's what the clips above show. The new loft family lets each ring of points
+lean and sit at its own height, joined into a smooth wall by splines.</p>
+<figure><img src="designs/loft_examples.png" alt="Four loft cups: r3 as a loft code, rings leaning toward the thrower, a hooked lip, and both, with cross-sections" loading="lazy">
+<figcaption><b>Loft cups.</b> Rings (blue) at different heights, joined up the wall. Bottom: the cut through the middle, ball at rest
+dashed. All four pass the print check (ball clearance, overhangs, lip depth, mass under 250 g).</figcaption></figure>
+<p>Round 6 searched this family around r3, with the calm policy as the judge. The winner scored 88.8% against 88.1% for r3,
+a tie (p = 0.38), and it barely leans: its ring offsets are &minus;5.6 to +0.8 mm of the 30 mm allowed. So r3 stays, and
+leaning rings aren't buying catches.</p>
+<figure class="narrow"><img src="designs/r6_vs_r3_sections.png" alt="Cross-sections of the round-6 winner against the round-3 cup, nearly identical" loading="lazy">
+<figcaption><b>Round-6 winner against r3,</b> cut through the middle. Nearly the same cup.</figcaption></figure>
 
 <h2 id="how">How it works</h2>
 <p>Every throw runs the loop at the top of this diagram. Every round of cup design runs the loop at the bottom.</p>
@@ -128,7 +331,7 @@ you can see the ball inside.</figcaption></figure>
   <text class="t" x="269" y="204">Arm model</text><text x="269" y="226">fitted to the real Nero:</text>
   <text x="269" y="244">~70 ms lag + stiff servos</text>
   <rect class="box key" x="735" y="176" width="210" height="82" rx="8"/>
-  <text class="t" x="749" y="204">Policy</text><text x="749" y="226">small neural net, 70 inputs,</text>
+  <text class="t" x="749" y="204">Policy</text><text x="749" y="226">small neural net, 76 inputs,</text>
   <text x="749" y="244">runs at 100 Hz</text>
   <path class="arrow" d="M840,120 V174"/><text x="830" y="152" text-anchor="end">ball estimate + predicted path</text>
   <path class="arrow" d="M735,217 H467"/><text x="600" y="209" text-anchor="middle">7 joint speed commands</text>
@@ -137,12 +340,12 @@ you can see the ball inside.</figcaption></figure>
 
   <rect class="band" x="15" y="286" width="930" height="58" rx="8"/>
   <text class="t" x="480" y="310" text-anchor="middle">Training: Brax PPO runs 4096 copies of this loop at once on one GPU</text>
-  <text x="480" y="331" text-anchor="middle">Reward: keep the cup on the predicted path, then keep the ball in it</text>
+  <text x="480" y="331" text-anchor="middle">Reward: get the cup onto the ball's path, then keep the ball in it. CAPS keeps the commands smooth.</text>
 
   <text class="h" x="15" y="384">EVERY ROUND: THE CUP CO-DESIGN LOOP</text>
   <rect class="box cup" x="15" y="398" width="280" height="82" rx="8"/>
   <text class="t" x="29" y="426">Family policy</text><text x="29" y="448">trains on many cup shapes and</text>
-  <text x="29" y="466">sees each one's 57-number code</text>
+  <text x="29" y="466">sees each one's shape code</text>
   <rect class="box cup" x="340" y="398" width="280" height="82" rx="8"/>
   <text class="t" x="354" y="426">CMA-ES cup search</text><text x="354" y="448">16 cups &times; 192 throws a generation,</text>
   <text x="354" y="466">scored by the policy's catch rate</text>
@@ -163,17 +366,19 @@ pixel noise, motion blur, dropouts, the odd false detection, rolling shutter and
 from slightly wrong camera positions and focal lengths, the way a real calibration would be. Its job is to turn those pixels
 into a predicted path. It's a Kalman filter, a running estimate of the ball's position, velocity and spin that each new frame
 corrects.</p>
-<p>The policy is a small neural net (three layers of 256) that runs at 100 Hz. Its 70 inputs are its own joint angles and speeds
+<p>The policy is a small neural net (three layers of 256) that runs at 100 Hz. Its 76 inputs are its own joint angles and speeds
 (noisy), where the cup is and which way it faces, the tracker's estimate of the ball, where and when the ball will pass closest
-to the cup and by how much it would miss, how sure the tracker is, and its last two actions. Its 7 outputs are joint speed
-commands. A throw counts as caught when the ball sits in the cup, moving with it, for half a second.</p>
+to the cup (allowing for drag) and by how much it would miss, how sure the tracker is, and its last two actions. Its 7 outputs
+are joint speed commands. A throw counts as caught when the ball sits in the cup, moving with it, for half a second.</p>
 <p>The commands go through an arm model fitted to the real Nero (system ID: we recorded the real arm's
 <a href="charts/sysid_step_response.png">step responses</a> and fitted a ~70 ms command lag and stiff servos to them). Each throw
 also randomizes the ball, drag, spin, cup mass, servo gains, delays and sensor noise, so the policy can't overfit one exact
-simulator. Training is PPO, a standard reinforcement-learning algorithm, in Brax with 4096 arms running at once on one
-RTX 2080 Super. The current policy's last run was 29.5M steps in 63 minutes.</p>
+simulator. Training is PPO, a standard reinforcement-learning algorithm, in Brax with 4096 arms running at once on a laptop
+RTX 5070 Ti. A 16M-step fine-tune takes about 40 minutes.</p>
 
-<h2 id="story">How we got here</h2>
+<h2 id="story">History: how we got here</h2>
+<p class="note">The numbers in this section and the next two were measured on the old, shortcut-aimed throws, which were
+about 7 points easier than today's benchmark.</p>
 <p>Mostly in the wrong places first. These five cups mark the main steps.</p>
 <figure><img src="designs/cup_lineage.png" alt="Five cups at the same scale: v1, v2t, v3, e2 and the round-3 star cup" loading="lazy">
 <figcaption><b>The cups that mattered, same scale.</b> We drew v1, v2t and v3 by hand and printed v3. e2 came out of a parametric
@@ -238,23 +443,21 @@ CMA-ES with that policy in the loop (with a small penalty for mass over 100 g an
 specialist on the winner.</p>
 <p>Round 1 trained on wide random cups (18.8% when we stopped it) and found a 241 g cup scoring 58.1% on held-out throws. Round 2
 trained near that cup and found one at 83.6% (245 g); its specialist reached 85.6%. Round 3 found 87.4% (239 g). With one policy
-on the same 1024 throws, the round-3 cup beats round 2's by 87.6% to 85.2%, and its specialist, <code>star_spec3_s</code>, is
-today's best.</p>
+on the same 1024 throws, the round-3 cup beats round 2's by 87.6% to 85.2%. It's still the cup we use.</p>
 <figure><img src="designs/star_r3.png" alt="The round-1, round-2 and round-3 star cups at the same scale" loading="lazy">
 <figcaption><b>The three star-cup winners, same scale.</b> Round 3 (green) is the current cup. The lumps on its wall are on purpose
 (see below). Printable STLs are in <code>design/star/stl/</code>.</figcaption></figure>
 
-<h2 id="benchmark">The benchmark</h2>
-<p>The headline test is the round-3 cup with <code>star_spec3_s</code> against e2 with its best policy, on the same 2048 throws
-with the same 60 fps webcams: <b>86.3% vs 68.4%</b>. The arm usually gets there: e2 brings the cup within 8 cm of the ball on
-93.6% of throws, but the ball gets inside on only 73.6%; for the star cup that's 90.9%. The win is mostly the cup. It also seems
-to survive print errors: random noise on the round-2 cup's shape code (our stand-in for print tolerance) cost it 2 points on
-average (83.6% to 81.6%).</p>
+<h3 id="benchmark">The round-3 benchmark</h3>
+<p>The round-3 cup with its specialist against e2 with its best policy, on the same 2048 throws with the same 60 fps webcams:
+<b>86.3% vs 68.4%</b>. The arm usually gets there: e2 brings the cup within 8 cm of the ball on 93.6% of throws, but the ball
+gets inside on only 73.6%; for the star cup that's 90.9%. The win is mostly the cup. It also seems to survive print errors:
+random noise on the round-2 cup's shape code (our stand-in for print tolerance) cost it 2 points on average (83.6% to 81.6%).</p>
 <figure><img src="charts/catch_by_generation.png" alt="Bar chart of catch rate by cup generation, from 1.4% for v3 to 86.3% for the round-3 star cup" loading="lazy">
 <figcaption><b>Each cup with its best webcam policy, realistic contact.</b> The jump at e2 (43.0% to 68.4%, same cup) is the
 spin-aware tracker and 60 fps. The star cups add about 18 points on top.</figcaption></figure>
 
-<h2 id="tried">Tried after round 3, and not better</h2>
+<h3 id="tried">Tried after round 3, and not better</h3>
 <p><b>More cup tweaks.</b> Internal ribs (round 4) scored 85.6% against 86.6% for round 3 on the same 2048 throws. Smoothing out the
 wall's lumps lost points (85.1%, 79.9%), and so did exaggerating them (84.3%, 83.4%), against 86.7% for the original. The lumps
 are doing something.</p>
@@ -263,31 +466,280 @@ move the cup at 0.41 m/s along the path of a 6.4 m/s ball. A privileged critic (
 the specialist from 83.1% to 68.5% in about 6M steps. A policy given the true ball state catches 97.7%, but distilling it into a
 webcam policy either collapsed (83.1% to 24.9%) or slowly declined (best 80.4%).</p>
 <p><b>More or different cameras.</b> A third webcam on e2 did nothing (67.5% vs 67.6%). Spreading the two webcams wider made
-things worse. Retraining with 3x better calibration added nothing over just evaluating with it (88.5% from the first step).</p>
+things worse; keep them 1.2 m apart.</p>
 <figure class="narrow"><img src="charts/camera_spacing.png" alt="Catch rate against webcam spacing, falling from 86.4% at 1.2 m to 72.6% at 3.0 m" loading="lazy">
 <figcaption><b>Webcam spacing: keep 1.2 m.</b> 86.4%, 84.7%, 79.6% and 72.6% at 1.2, 1.8, 2.4 and 3.0 m on 1024 throws. The ball
 stays in frame, but tracking blows up near the cup more often. From <code>runs/eval/baseline_sweep.out</code>.</figcaption></figure>
 
 <h2 id="next">Where it stands</h2>
-<p>Simulation has plateaued at about 86&ndash;87%. What's left there is sensing: 3x smaller calibration errors or 2x smaller
-detection errors each buy about 2.5&ndash;3 points, both together 90.1%, and perfect sensing only half a point more. So careful
-camera calibration is worth more than any further training.</p>
-<figure class="narrow"><img src="charts/sense_sweep.png" alt="Catch rate with smaller calibration and detection errors, from 86.4% today to 90.1% with both improved" loading="lazy">
-<figcaption><b>The round-3 system with better sensing,</b> 1024 throws. From <code>runs/eval/sense_sweep.out</code>.</figcaption></figure>
-<p>Next is the real rig. Print the round-3 cup and drop-test it. Redo system ID with the printed 239 g cup, since the arm model
-was fitted with a 110 g one. Mount the webcams 1.2 m apart, calibrate them and tune the ball detector. Then build the two pieces
-that don't exist yet: an LED test to measure the real camera delay, and the live loop (cameras &rarr; detector &rarr; tracker
-&rarr; policy &rarr; arm, at 100 Hz). Then we find out how much of the 86% survives contact with reality.</p>
+<p>The current policy, <code>star_live_s</code>, against the calmness targets from the plan:</p>
+<div class="wide-table"><table>
+  <tr><th>Target</th><th>Before</th><th>Now</th><th></th></tr>
+  <tr><td>Catch rate at least 84%</td><td>88.6%</td><td>87.6%</td><td>met</td></tr>
+  <tr><td>Cup path at most 1.5&times; the direct distance (slow motion, 1 Hz)</td><td>1.5&times;</td><td>1.25&times;</td><td>met</td></tr>
+  <tr><td>Peak cup speed at most 0.8 m/s</td><td>1.06 m/s</td><td>0.63 m/s</td><td>met</td></tr>
+  <tr><td>Still after the catch</td><td>0.41 m/s</td><td>0.06 m/s</td><td>met</td></tr>
+  <tr><td>At most 2 speed bursts per catch</td><td>7</td><td>5</td><td>not met</td></tr>
+</table></div>
+<p>The remaining bursts come from the joints reconfiguring out of the waiting pose, and removing them so far costs catches.
+Options from here:</p>
+<ol>
+  <li><b>Move on to the real rig (recommended).</b> The policy is close to the targets and catches well. The biggest unknown now
+  is the real cameras, and that needs the webcams mounted.</li>
+  <li><b>Test a soft liner in the cup.</b> Foam would absorb the impact that the arm's motion absorbs today, which could make the
+  calm waiting-pose policy work. First a 15-minute check in simulation: lower the ball's bounce off the cup and re-score.</li>
+  <li><b>Wait halfway between the old pose and the catch pose.</b> Probably part of the calm for part of the catch loss. One run,
+  about an hour.</li>
+</ol>
+<p>On the rig: print the round-3 cup and drop-test it, redo system ID with the printed 239 g cup (the arm model was fitted with a
+110 g one), mount the webcams 1.2 m apart and calibrate them, then build the live loop (cameras &rarr; detector &rarr; tracker
+&rarr; policy &rarr; arm at 100 Hz) and an LED test for the real camera delay.</p>
 
 <footer>
-<p>All catch rates on this page are from simulation. The numbers come from <code>README.md</code>, <code>design/README.md</code>,
-<code>design/legacy/README.md</code>, <code>runs/rl/README.md</code>, <code>runs/eval/</code> and each run's <code>metrics.csv</code>.</p>
-<p>Rebuild the figures from the repository root: <code>bash docs/gallery/_build/charts.sh</code> (charts),
-<code>bash docs/gallery/_build/designs.sh</code> (cup renders; add <code>star lineage</code> for only the star cups and the cup lineage)
-and <code>bash docs/gallery/_build/videos.sh</code> (videos, on the CPU; add <code>star_gif star_reel</code> for only the star cup).
-Other renders, charts and videos from earlier work stay in <code>charts/</code>, <code>designs/</code> and <code>media/</code>.
-Updated 2026-12-10.</p>
+<p>All catch rates on this page are from simulation. The numbers come from <code>runs/eval/changes.md</code>, <code>README.md</code>,
+<code>design/README.md</code>, <code>runs/rl/README.md</code> and <code>runs/eval/</code>.</p>
+<p>Rebuild from the repository root: <code>bash docs/gallery/_build/catches.sh</code> (catch clips, CPU, about 10 minutes),
+<code>python docs/gallery/_build/camera_frames.py</code> (rendered webcam stills), <code>bash docs/gallery/_build/charts.sh</code>,
+<code>bash docs/gallery/_build/designs.sh</code> and <code>bash docs/gallery/_build/videos.sh</code> (older figures and videos).
+Updated 2026-12-23.</p>
 </footer>
 </main>
+
+<div id="tip" hidden></div>
+<dialog id="player" aria-label="Clip player">
+  <div class="pbar"><b id="ptitle"></b><button id="pclose" type="button">Close</button></div>
+  <video id="pvideo" controls autoplay muted playsinline loop></video>
+  <div class="pbar"><button id="pprev" type="button">&larr; Previous</button><span class="mid" id="pmeta"></span>
+    <button id="pnext" type="button">Next &rarr;</button></div>
+</dialog>
+
+<script src="media/catches/clips.js"></script>
+<script>
+(() => {
+  const CLIPS = (window.CLIPS || []).slice().sort((a, b) => a.throw - b.throw);
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const BADGE = { "caught": ["caught", "✓"], "bounced out": ["bounced", "↺"], "missed": ["missed", "✕"] };
+  const groups = { main: CLIPS.filter(c => c.video.startsWith("throw_")), live: CLIPS.filter(c => c.video.startsWith("live_")),
+                   ready: CLIPS.filter(c => c.video.startsWith("ready_")) };
+  const meta = c => `${c.flight_s} s flight · ball ${c.ball_speed} m/s · cup moved ${c.cup_travel_cm} cm, peak ${c.peak_cup_speed} m/s`;
+  const title = c => (c.video.startsWith("live_") ? "Real-loop timing, throw " : c.video.startsWith("ready_") ? "Waiting-pose policy, throw " : "Throw ") + c.throw;
+
+  // grid cards: hover plays the clip in place, click opens the big player
+  function fill(key) {
+    const grid = $("grid-" + key);
+    groups[key].forEach((c, i) => {
+      const [cls, icon] = BADGE[c.outcome] || ["missed", ""];
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "clip"; b.dataset.outcome = c.outcome;
+      b.innerHTML = `<video src="media/catches/${esc(c.video)}" poster="media/catches/${esc(c.poster)}" muted loop playsinline preload="none"></video>
+        <span class="cap"><span class="badge ${cls}">${icon} ${esc(c.outcome)}</span>${esc(title(c))}<span class="meta">${esc(meta(c))}</span></span>`;
+      const v = b.querySelector("video");
+      b.addEventListener("mouseenter", () => { v.play().catch(() => {}); });
+      b.addEventListener("mouseleave", () => { v.pause(); v.currentTime = 0; });
+      b.addEventListener("click", () => open(key, c));
+      grid.appendChild(b);
+    });
+  }
+  Object.keys(groups).forEach(fill);
+
+  // outcome filter for the main grid
+  let filter = "all";
+  const counts = o => groups.main.filter(c => o === "all" || c.outcome === o).length;
+  [["all", "All"], ["caught", "Caught"], ["bounced out", "Bounced out"], ["missed", "Missed"]].forEach(([o, label]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = `${label} (${counts(o)})`; b.setAttribute("aria-pressed", o === "all");
+    b.addEventListener("click", () => {
+      filter = o;
+      $("filters").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      $("grid-main").querySelectorAll(".clip").forEach(x => { x.hidden = !(o === "all" || x.dataset.outcome === o); });
+    });
+    $("filters").appendChild(b);
+  });
+
+  // big player with previous / next (arrow keys too)
+  const dlg = $("player"), pv = $("pvideo");
+  let list = [], at = 0;
+  function show() {
+    const c = list[at];
+    pv.src = "media/catches/" + c.video; pv.poster = "media/catches/" + c.poster; pv.play().catch(() => {});
+    $("ptitle").textContent = `${title(c)}: ${c.outcome}`;
+    $("pmeta").textContent = `${at + 1} of ${list.length} · ${meta(c)}`;
+  }
+  function open(key, c) {
+    list = groups[key].filter(x => key !== "main" || filter === "all" || x.outcome === filter);
+    at = Math.max(0, list.indexOf(c)); show();
+    if (!dlg.open) dlg.showModal();
+  }
+  const step = d => { at = (at + d + list.length) % list.length; show(); };
+  $("pprev").onclick = () => step(-1); $("pnext").onclick = () => step(1);
+  $("pclose").onclick = () => dlg.close();
+  dlg.addEventListener("close", () => pv.pause());
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  document.addEventListener("keydown", e => {
+    if (!dlg.open) return;
+    if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); }
+    if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
+  });
+  document.querySelectorAll("[data-open]").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    const c = groups.main.find(x => x.video === a.dataset.open);
+    if (c) { filter = "all"; open("main", c); }
+  }));
+
+  // ---- charts ----
+  const tip = $("tip");
+  function tipAt(e, html) {
+    tip.innerHTML = html; tip.hidden = false;
+    const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = e.clientY + 16 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 16;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  document.addEventListener("pointermove", e => {
+    const t = e.target.closest && e.target.closest("[data-tip]");
+    if (t) tipAt(e, t.dataset.tip); else if (!(e.target.closest && e.target.closest(".xhair"))) tip.hidden = true;
+  });
+  const f = (v, d = 1) => v.toFixed(d);
+  const ticks = (lo, hi, n) => Array.from({ length: n + 1 }, (_, i) => lo + (hi - lo) * i / n);
+
+  // 1. the changes in order: three small multiples on the same rows
+  (function () {
+    const S = [
+      ["Old best, old (too easy) throws", "star_spec3_s", 86.6, 1.07, 0.34, true],
+      ["Same policy, properly aimed throws", "star_spec3_s", 79.8, 1.06, 0.43],
+      ["Retrained on the aimed throws", "star_aim_s", 88.6, 1.06, 0.41],
+      ["+ CAPS smoothness loss", "star_caps_strong_s", 88.0, 0.75, 0.37],
+      ["+ hold still after the catch", "star_caps_still_s", 88.0, 0.75, 0.07],
+      ["+ trained with real-loop timing", "star_live_s", 87.6, 0.63, 0.06],
+    ];
+    const P = [["Catch rate", 100, v => f(v) + "%", 2], ["Peak cup speed (m/s)", 1.2, v => f(v, 2), 3], ["Cup speed after the catch (m/s)", 0.5, v => f(v, 2), 4]];
+    const L = 250, PW = 200, G = 26, T = 46, RH = 32, W = L + 3 * PW + 2 * G + 40, H = T + S.length * RH + 8;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Catch rate, peak cup speed and speed after the catch for each change, in order">`;
+    P.forEach(([name, max, fmt, k], j) => {
+      const x0 = L + j * (PW + G);
+      s += `<text class="t" x="${x0}" y="20" style="font-size:13px">${name}</text>`;
+      s += `<line class="axis" x1="${x0}" x2="${x0}" y1="${T - 12}" y2="${H - 4}"/>`;
+      S.forEach((r, i) => {
+        const y = T + i * RH, w = Math.max(2, r[k] / max * PW);
+        s += `<rect x="${x0}" y="${y - 4}" width="${w}" height="18" rx="4" style="fill:var(--s1);opacity:${r[5] ? 0.4 : 1}"
+          data-tip="<b>${r[0]}</b><br><code>${r[1]}</code><br>${name}: ${fmt(r[k])}"/>`;
+        s += `<text x="${x0 + w + 6}" y="${y + 10}" class="ink">${fmt(r[k])}</text>`;
+      });
+    });
+    S.forEach((r, i) => { s += `<text x="0" y="${T + i * RH + 10}" class="ink" ${r[5] ? 'style="font-style:italic"' : ""}>${r[0]}</text>`; });
+    s += "</svg>";
+    $("chart-steps").innerHTML = s + `<div class="cap"><b>The changes that stuck, in order,</b> each scored on the same 2048 throws
+      (the faded top row on the old throws). Catch held at 88% while peak speed fell 41% and the cup learned to stop.</div>`;
+  })();
+
+  // 2. cup speed over one throw, before and after (crosshair tooltip)
+  (function () {
+    const D = {"throw":32,"t":[0.0,0.01,0.02,0.03,0.04,0.05,0.06,0.07,0.08,0.09,0.1,0.11,0.12,0.13,0.14,0.15,0.16,0.17,0.18,0.19,0.2,0.21,0.22,0.23,0.24,0.25,0.26,0.27,0.28,0.29,0.3,0.31,0.32,0.33,0.34,0.35,0.36,0.37,0.38,0.39,0.4,0.41,0.42,0.43,0.44,0.45,0.46,0.47,0.48,0.49,0.5,0.51,0.52,0.53,0.54,0.55,0.56,0.57,0.58,0.59,0.6,0.61,0.62,0.63,0.64,0.65,0.66,0.67,0.68,0.69,0.7,0.71,0.72,0.73,0.74,0.75,0.76,0.77,0.78,0.79,0.8,0.81,0.82,0.83,0.84,0.85,0.86,0.87,0.88,0.89,0.9,0.91,0.92,0.93,0.94,0.95,0.96,0.97,0.98,0.99,1.0,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1,1.11,1.12,1.13,1.14,1.15,1.16,1.17,1.18],"before":[0.009,0.03,0.072,0.139,0.234,0.35,0.479,0.607,0.718,0.802,0.853,0.865,0.84,0.783,0.702,0.609,0.525,0.467,0.442,0.443,0.456,0.465,0.468,0.484,0.534,0.63,0.771,0.938,1.1,1.225,1.291,1.286,1.207,1.057,0.851,0.616,0.445,0.361,0.362,0.438,0.562,0.645,0.665,0.626,0.535,0.409,0.297,0.23,0.21,0.233,0.294,0.351,0.381,0.391,0.39,0.384,0.375,0.364,0.35,0.331,0.313,0.302,0.304,0.325,0.366,0.426,0.497,0.573,0.645,0.708,0.756,0.792,0.818,0.838,0.856,0.872,0.885,0.895,0.9,0.9,0.895,0.886,0.875,0.865,0.856,0.852,0.852,0.853,0.853,0.848,0.837,0.817,0.79,0.757,0.72,0.68,0.639,0.596,0.553,0.509,0.463,0.415,0.368,0.324,0.289,0.265,0.255,0.258,0.274,0.299,0.333,0.374,0.42,0.471,0.523,0.573,0.619,0.514,0.398],"after":[0.003,0.009,0.024,0.048,0.083,0.129,0.184,0.245,0.307,0.368,0.424,0.471,0.505,0.524,0.526,0.512,0.484,0.445,0.4,0.351,0.303,0.259,0.221,0.194,0.179,0.177,0.188,0.209,0.236,0.266,0.293,0.313,0.323,0.319,0.301,0.271,0.229,0.182,0.138,0.111,0.104,0.117,0.15,0.191,0.23,0.262,0.286,0.303,0.316,0.328,0.344,0.367,0.397,0.433,0.474,0.514,0.551,0.58,0.601,0.614,0.619,0.618,0.613,0.606,0.598,0.588,0.575,0.56,0.54,0.516,0.491,0.465,0.44,0.42,0.404,0.391,0.382,0.375,0.368,0.362,0.357,0.352,0.35,0.349,0.351,0.355,0.36,0.367,0.374,0.381,0.387,0.394,0.401,0.409,0.419,0.431,0.443,0.454,0.463,0.468,0.468,0.463,0.454,0.44,0.425,0.409,0.395,0.383,0.375,0.372,0.371,0.375,0.38,0.386,0.391,0.395,0.397,0.318,0.238]};
+    const W = 900, H = 290, ml = 52, mr = 150, mt = 16, mb = 42, iw = W - ml - mr, ih = H - mt - mb;
+    const n = D.t.length, tmax = D.t[n - 1], ymax = 1.4;
+    const X = t => ml + t / tmax * iw, Y = v => mt + ih - Math.min(v, ymax) / ymax * ih;
+    const path = a => a.map((v, i) => (i ? "L" : "M") + f(X(D.t[i]), 1) + "," + f(Y(v), 1)).join("");
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cup speed over throw ${D.throw}, before and after calming">`;
+    ticks(0, ymax, 7).forEach(v => { s += `<line class="gridl" x1="${ml}" x2="${ml + iw}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${ml - 8}" y="${Y(v) + 4}" text-anchor="end">${f(v, 1)}</text>`; });
+    ticks(0, 1.2, 6).filter(t => t <= tmax + 1e-6).forEach(t => { s += `<text x="${X(t)}" y="${mt + ih + 20}" text-anchor="middle">${f(t, 1)} s</text>`; });
+    s += `<text x="${ml}" y="${H - 4}">time since release</text><text x="${ml - 44}" y="${mt + 4}" transform="rotate(-90 ${ml - 40} ${mt + 4})" text-anchor="end">m/s</text>`;
+    s += `<line x1="${X(tmax)}" x2="${X(tmax)}" y1="${mt}" y2="${mt + ih}" style="stroke:var(--ink2);stroke-dasharray:4 4"/><text x="${X(tmax) - 6}" y="${mt + 12}" text-anchor="end">ball enters the cup</text>`;
+    s += `<path d="${path(D.before)}" style="fill:none;stroke:var(--s2);stroke-width:2"/><path d="${path(D.after)}" style="fill:none;stroke:var(--s1);stroke-width:2"/>`;
+    s += `<text x="${X(tmax) + 10}" y="${Y(D.before[n - 1]) + 4}" class="ink">before: <tspan style="font-weight:650">star_aim_s</tspan></text>`;
+    s += `<text x="${X(tmax) + 10}" y="${Y(D.after[n - 1]) + 4}" class="ink">after: <tspan style="font-weight:650">star_live_s</tspan></text>`;
+    s += `<g class="xhair"><line id="xh" x1="0" x2="0" y1="${mt}" y2="${mt + ih}" style="stroke:var(--ink2);visibility:hidden"/>
+      <circle id="xb" r="4" style="fill:var(--s2);stroke:var(--surface);stroke-width:2;visibility:hidden"/><circle id="xa" r="4" style="fill:var(--s1);stroke:var(--surface);stroke-width:2;visibility:hidden"/>
+      <rect id="xr" x="${ml}" y="${mt}" width="${iw}" height="${ih}" style="fill:transparent"/></g></svg>`;
+    const box = $("chart-speed");
+    box.innerHTML = `<div class="legend"><span><i style="background:var(--s2)"></i>before calming (star_aim_s)</span><span><i style="background:var(--s1)"></i>after (star_live_s, current)</span></div>` + s +
+      `<div class="cap"><b>Cup speed on the same throw, before and after</b> (benchmark throw ${D.throw},
+      <a href="#" data-open="throw_${D.throw}.mp4">watch it</a>; both policies catch it). Before: a 1.3 m/s spike and 7 bursts.
+      After: half the peak, but still 5 bursts on top of one move.</div>`;
+    box.querySelector("[data-open]").addEventListener("click", e => {
+      e.preventDefault(); const c = groups.main.find(x => x.video === `throw_${D.throw}.mp4`); if (c) { filter = "all"; open("main", c); }
+    });
+    const svg = box.querySelector("svg"), xr = $("xr"), xh = $("xh"), xa = $("xa"), xb = $("xb");
+    xr.addEventListener("pointermove", e => {
+      const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+      const q = p.matrixTransform(svg.getScreenCTM().inverse());
+      const i = Math.max(0, Math.min(n - 1, Math.round((q.x - ml) / iw * tmax / (D.t[1] - D.t[0]))));
+      const x = X(D.t[i]);
+      xh.setAttribute("x1", x); xh.setAttribute("x2", x);
+      xa.setAttribute("cx", x); xa.setAttribute("cy", Y(D.after[i])); xb.setAttribute("cx", x); xb.setAttribute("cy", Y(D.before[i]));
+      [xh, xa, xb].forEach(el => el.style.visibility = "visible");
+      tipAt(e, `<b>${f(D.t[i], 2)} s</b> after release<br>before: ${f(D.before[i], 2)} m/s<br>after: ${f(D.after[i], 2)} m/s`);
+    });
+    xr.addEventListener("pointerleave", () => { [xh, xa, xb].forEach(el => el.style.visibility = "hidden"); tip.hidden = true; });
+  })();
+
+  // 3. the trade-off: catch rate against peak cup speed, one point per run
+  (function () {
+    const E = [
+      ["Retrained on aimed throws (before calming)", "star_aim_s", 88.6, 1.06, "7", "k", [-10, -12, "end", "before calming"]],
+      ["CAPS + hold still", "star_caps_still_s", 88.0, 0.75, "5", "k"],
+      ["+ real-loop timing: current best", "star_live_s", 87.6, 0.63, "5", "k", [-12, -10, "end", "current best"]],
+      ["Reward against the true path", "star_calm1_s", 86.4, 1.07, "7", "d"],
+      ["Motion costs, weight 2", "star_calm_w2_s", 87.5, 1.10, "7", "d"],
+      ["Motion costs, weight 5", "star_calm_w5_s", 86.7, 1.08, "7", "d"],
+      ["Motion costs, weight 10", "star_calm_w10_s", 86.8, 1.04, "7", "d", [10, 18, "start", "motion costs"]],
+      ["CAPS, weak (0.1)", "star_caps_s", 87.9, 1.01, "6", "d"],
+      ["CAPS, strong (3.0)", "star_caps_lam3_s", 84.0, 0.63, "4", "d", [-12, 4, "end", "CAPS ×3"]],
+      ["Low-pass filter on commands, 50 ms", "star_lowpass_s", 82.1, 0.66, "4", "d", [12, 4, "start", "low-pass 50 ms"]],
+      ["Low-pass filter on commands, 100 ms", "star_lowpass_slow_s", 77.9, 0.60, "3", "d", [12, 4, "start", "low-pass 100 ms"]],
+      ["Joint-speed cost ×10", "star_jointcost_s", 86.2, 0.71, "5", "d"],
+      ["Joint-speed cost ×40", "star_jointcost_high_s", 84.2, 0.66, "5", "d", [12, 4, "start", "joint-speed cost"]],
+      ["Wait at the catch pose", "star_ready_s", 82.8, 0.57, "5 (2 moves)", "d", [-12, 4, "end", "wait at catch pose"]],
+      ["Wait at the catch pose, trained longer", "star_ready_long_s", 82.4, 0.59, "5 (3 moves)", "d"],
+      ["Wait at the catch pose + give reward", "star_ready_give_s", 82.5, 0.59, "5 (3 moves)", "d"],
+      ["Control: the same extra training, no change", "star_livefix_s", 87.7, 0.71, "5", "d"],
+      ["Check: true ball position instead of cameras", "star_live_s", 93.6, 0.67, "4", "c", [12, 4, "start", "perfect ball knowledge"]],
+    ];
+    const W = 900, H = 400, ml = 56, mr = 24, mt = 16, mb = 46, iw = W - ml - mr, ih = H - mt - mb;
+    const x0 = 0.5, x1 = 1.15, y0 = 76, y1 = 95;
+    const X = v => ml + (v - x0) / (x1 - x0) * iw, Y = v => mt + ih - (v - y0) / (y1 - y0) * ih;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Catch rate against peak cup speed for every calming experiment">`;
+    ticks(y0 + 1, y1, 6).forEach(v => { s += `<line class="gridl" x1="${ml}" x2="${ml + iw}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${ml - 8}" y="${Y(v) + 4}" text-anchor="end">${f(v, 0)}%</text>`; });
+    ticks(0.5, 1.1, 6).forEach(v => { s += `<line class="gridl" x1="${X(v)}" x2="${X(v)}" y1="${mt}" y2="${mt + ih}"/><text x="${X(v)}" y="${mt + ih + 20}" text-anchor="middle">${f(v, 1)}</text>`; });
+    s += `<text x="${ml + iw}" y="${H - 6}" text-anchor="end">peak cup speed, m/s (median per catch) → less calm</text>`;
+    s += `<text x="${ml}" y="${H - 6}">← calmer</text>`;
+    s += `<line x1="${ml}" x2="${ml + iw}" y1="${Y(84)}" y2="${Y(84)}" style="stroke:var(--ink2);stroke-dasharray:5 4"/><text x="${ml + iw - 4}" y="${Y(84) - 6}" text-anchor="end">84% floor from the plan</text>`;
+    const col = { k: "var(--s1)", d: "var(--s2)", c: "none" };
+    E.forEach(e => {
+      const tipH = `<b>${e[0]}</b><br><code>${e[1]}</code><br>catch ${f(e[2])}% · peak ${f(e[3], 2)} m/s · bursts ${e[4]}`;
+      s += e[5] === "c"
+        ? `<circle cx="${X(e[3])}" cy="${Y(e[2])}" r="6" style="fill:var(--surface);stroke:var(--ink2);stroke-width:2.5" data-tip="${tipH}"/>`
+        : `<circle cx="${X(e[3])}" cy="${Y(e[2])}" r="6" style="fill:${col[e[5]]};stroke:var(--surface);stroke-width:2" data-tip="${tipH}"/>`;
+      if (e[6]) s += `<text x="${X(e[3]) + e[6][0]}" y="${Y(e[2]) + e[6][1]}" text-anchor="${e[6][2]}" class="ink">${e[6][3]}</text>`;
+    });
+    s += "</svg>";
+    const rows = E.map(e => `<tr><td>${e[0]}</td><td><code>${e[1]}</code></td><td>${f(e[2])}%</td><td>${f(e[3], 2)}</td><td>${e[4]}</td></tr>`).join("");
+    $("chart-trade").innerHTML = `<div class="legend"><span><i style="background:var(--s1)"></i>kept: the path to the current policy</span>
+      <span><i style="background:var(--s2)"></i>tried, not kept</span><span><i class="ring"></i>check only</span></div>` + s +
+      `<div class="cap"><b>Calmer costs catches.</b> Up and to the left is better. Only the blue path stayed calm and above 87%.</div>
+      <details><summary>Show as a table</summary><div class="wide-table"><table><tr><th>Run</th><th>Name</th><th>Catch</th><th>Peak speed (m/s)</th><th>Speed bursts</th></tr>${rows}</table></div></details>`;
+  })();
+
+  // 4. how far each joint turns from release to catch
+  (function () {
+    const J = {"live": [0.5, 0.29, 0.87, 1.14, 0.17, 0.62, 0.82], "ready": [0.35, 0.17, 0.19, 0.17, 0.23, 0.14, 0.13], "live_sum": 4.38, "ready_sum": 1.43};
+    const W = 900, H = 290, ml = 52, mr = 16, mt = 16, mb = 44, iw = W - ml - mr, ih = H - mt - mb, ymax = 1.2;
+    const Y = v => mt + ih - v / ymax * ih, gw = iw / 7, bw = 26;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Median joint turn per catch for the current policy and the waiting-pose policy">`;
+    ticks(0, ymax, 6).forEach(v => { s += `<line class="gridl" x1="${ml}" x2="${ml + iw}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${ml - 8}" y="${Y(v) + 4}" text-anchor="end">${f(v, 1)}</text>`; });
+    s += `<text x="${ml - 44}" y="${mt + 4}" transform="rotate(-90 ${ml - 40} ${mt + 4})" text-anchor="end">rad</text>`;
+    J.live.forEach((v, j) => {
+      const cx = ml + gw * (j + 0.5);
+      [[J.live[j], "var(--s1)", "Current policy (old waiting pose)", -1], [J.ready[j], "var(--s2)", "Waiting at the catch pose", 1]].forEach(([val, c, name, side]) => {
+        const x = cx + (side < 0 ? -bw - 1 : 1);
+        s += `<rect x="${x}" y="${Y(val)}" width="${bw}" height="${Y(0) - Y(val)}" rx="4" style="fill:${c}" data-tip="<b>Joint ${j + 1}</b><br>${name}: ${f(val, 2)} rad"/>`;
+      });
+      s += `<text x="${cx}" y="${mt + ih + 20}" text-anchor="middle">joint ${j + 1}${j === 0 ? " (base)" : j === 6 ? " (wrist)" : ""}</text>`;
+    });
+    s += "</svg>";
+    $("chart-joints").innerHTML = `<div class="legend"><span><i style="background:var(--s1)"></i>current policy, old waiting pose: ${f(J.live_sum)} rad in all</span>
+      <span><i style="background:var(--s2)"></i>waiting at the catch pose: ${f(J.ready_sum)} rad in all</span></div>` + s +
+      `<div class="cap"><b>How far each joint turns from release to catch,</b> median over caught benchmark throws.</div>`;
+  })();
+})();
+</script>
 </body>
 </html>
