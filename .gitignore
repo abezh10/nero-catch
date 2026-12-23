@@ -11,6 +11,7 @@ __pycache__/
 # videos: only the curated gallery copies are committed
 *.mp4
 !docs/gallery/media/*.mp4
+!docs/gallery/media/catches/*.mp4
 
 # runs/ holds outputs only (launchers live in launch/). Commit evaluation, pipeline and cup-search logs, and per training run
 # config + metrics + log + best policy (intermediate checkpoints and videos are on Hugging Face only)
