@@ -119,6 +119,9 @@ def main():
     ap.add_argument("--star_code", default=None, help="--catcher star: JSON with 'u': train on this ONE design (specialist)")
     ap.add_argument("--star_family", default="radial", choices=["radial", "loft"],
                     help="--catcher star: loft = 68-number designs with leaning rings and free ring heights")
+    ap.add_argument("--star_print", default=None, choices=["normal", "thin"],
+                    help="--catcher star: cup mass as printed on the Bambu P1S (catch/star_cup.py PRINT_FIT), normal "
+                         "or thin wall; default: the simulator's original, heavier mass model")
     ap.add_argument("--cushion", type=float, default=0.0,
                     help="cam env: reward weight for matching the ball's velocity at/in the cup (soft catch, fewer bounce-outs)")
     ap.add_argument("--sense", default="cam", choices=["cam", "perfect"],
@@ -197,7 +200,7 @@ def main():
                   live_gaps=a.live_gaps, act_tau=a.act_tau, joint_vel_cost=a.joint_vel_cost,
                   ready_pose=a.ready_pose)
         if a.catcher in ("star", "star_rib"):
-            kw.update(star_spread=a.star_spread, star_smooth=a.star_smooth, star_family=a.star_family)
+            kw.update(star_spread=a.star_spread, star_smooth=a.star_smooth, star_family=a.star_family, star_print=a.star_print)
             if a.star_center:
                 kw.update(star_center=json.loads(Path(a.star_center).read_text())["u"])
             if a.star_code:

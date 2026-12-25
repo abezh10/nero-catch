@@ -3,7 +3,9 @@
 Every CMA-ES generation evaluates its whole population in ONE batch: lam designs x n throws, each env reset with
 its design (the policy sees the design code and adapts). Same throws for every design within a generation
 (common random numbers), new throws each generation. Fitness = full-realism catch rate - mass penalty
-(0.02 per 100 g above 100 g; hard cap SC.MAX_MASS_G, 350 g). The best designs are re-scored on 2048 held-out throws at the end.
+(0.02 per 100 g above 100 g; hard cap SC.MAX_MASS_G, 350 g). Mass is the printed mass (--print normal or thin wall,
+SC.PRINT_FIT; the policy's env uses it too), or with --print sim the simulator's original, heavier model.
+The best designs are re-scored on 2048 held-out throws at the end.
 --family loft searches 68-number loft codes (leaning rings, free ring heights; catch/star_cup.py); designs that fail
 SC.printable() score -1.
 
@@ -44,8 +46,11 @@ def make_eval(env, policy):
     return run
 
 
+PRINT = None     # SC.mass_g print_mode (set from --print)
+
+
 def mass_g(U):
-    return np.asarray(jax.vmap(lambda u: SC.mass_g(u, 1.0058))(jp.asarray(U)))
+    return np.asarray(jax.vmap(lambda u: SC.mass_g(u, 1.0058, PRINT))(jp.asarray(U)))
 
 
 def main():
@@ -69,11 +74,15 @@ def main():
     ap.add_argument("--family", default="radial", choices=["radial", "loft"], help="--catcher star: design family")
     ap.add_argument("--obs", default="v2", choices=["v2", "v3"], help="the policy's observation version")
     ap.add_argument("--aim", default="shortcut", choices=["shortcut", "exact"], help="throw aiming (catch/cam_env.py)")
+    ap.add_argument("--print", default="normal", choices=["sim", "normal", "thin"],
+                    help="mass model: printed with the normal or thin wall (sim = the original model, until 2026-12-25)")
     a = ap.parse_args()
+    global PRINT
+    PRINT = None if a.print == "sim" else a.print
     tag = a.tag or f"{a.run}_s{a.seed}"
     out = ROOT / "runs" / "star_search"; out.mkdir(parents=True, exist_ok=True)
     kw = dict(n_cams=2, incup_latch=True, arm="fit", obs=a.obs, aim=a.aim, contact="stiff", tracker="magnus",
-              spin_model="magnus", fps=60.0, star_family=a.family)
+              spin_model="magnus", fps=60.0, star_family=a.family, star_print=PRINT)
     env = CatchCamMJX(a.catcher, difficulty="full", **kw)
     ribs, loft = a.catcher == "star_rib", env.star_loft
     path, label = (Path(a.params), Path(a.params).name) if a.params else newest_params(ROOT / "runs/rl" / a.run, "best")
@@ -87,7 +96,7 @@ def main():
         jr = np.random.default_rng(a.seed + 7)
         for _ in range(500):
             u = np.clip(u0 + a.jitter * jr.standard_normal(len(u0)), 0, 1)
-            if (not loft or SC.printable(u)[0]) and mass_g(u[None])[0] <= a.mass_cap:
+            if (not loft or SC.printable(u, print_mode=PRINT)[0]) and mass_g(u[None])[0] <= a.mass_cap:
                 break
         else:
             sys.exit(f"no printable start within {a.jitter} of {a.start}")
@@ -106,7 +115,7 @@ def main():
             c = np.asarray(run(keys, jp.asarray(U, jp.float32)))
             m = mass_g(U)
             rough = np.asarray(jax.vmap(SC.roughness)(jp.asarray(U)))
-            unprintable = np.array([loft and not SC.printable(ui)[0] for ui in U])
+            unprintable = np.array([loft and not SC.printable(ui, print_mode=PRINT)[0] for ui in U])
             f = c - a.mass_pen * np.maximum(0, m - 100) / 100 - 1.0 * ((m > a.mass_cap) | unprintable) \
                 - a.smooth * np.maximum(0, rough - a.rough0)
             es.tell(X, -f + 0.5 * np.sum((X * D - U) ** 2, axis=1))
@@ -132,10 +141,10 @@ def main():
     rf = np.asarray(jax.vmap(SC.roughness)(jp.asarray(cand)))
     for name, ri in zip(("cma_mean", "best_sample"), rf):
         print(f"[{tag}] HOLDOUT {name}: roughness {ri:.3f}", flush=True)
-    bad = np.array([loft and not SC.printable(ui)[0] for ui in cand])
+    bad = np.array([loft and not SC.printable(ui, print_mode=PRINT)[0] for ui in cand])
     k = int(np.argmax(c - a.mass_pen * np.maximum(0, m - 100) / 100 - 1.0 * ((m > a.mass_cap) | bad) - a.smooth * np.maximum(0, rf - a.rough0)))
     (out / f"{tag}_best.json").write_text(json.dumps(dict(u=cand[k].tolist(), catch=float(c[k]), mass_g=float(m[k]), rough=float(rf[k]),
-                                                           which=("cma_mean", "best_sample")[k], policy=label)))
+                                                           which=("cma_mean", "best_sample")[k], policy=label, print=a.print)))
 
 
 if __name__ == "__main__":

@@ -170,7 +170,7 @@ class CatchCamMJX(CatchMJX):
                  arm: str = "fit", obs: str = "v1", sense: str = "cam", dpow: float = 1.0, priv: bool = False, contact: str = "soft",
                  tracker: str = "ekf6", spin_model: str = "const", fps: float = FPS,
                  shape_amp: float = 0.0, shape_zero_frac: float = 0.2, shape_coef=None,
-                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, star_smooth: bool = False, star_family: str = "radial", cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, det: float = 1.0, detector: str = "assumed", hold_r: float = 0.035,
+                 star_code=None, star_spread: float = 0.25, star_g_per_cm3: float = 1.0058, star_center=None, star_smooth: bool = False, star_family: str = "radial", star_print: str = None, cushion: float = 0.0, cushion_mode: str = "match", calib: float = 1.0, det: float = 1.0, detector: str = "assumed", hold_r: float = 0.035,
                  reward: str = "v1", aim: str = "shortcut", effort: float = 0.0, rot_effort: float = 0.0,
                  still: float = 0.0, effort_ramp: float = 0.0, control: str = "policy", residual_scale: float = 0.0,
                  residual_penalty: float = 0.0, live_gaps: bool = False, act_tau: float = 0.0,
@@ -242,6 +242,7 @@ class CatchCamMJX(CatchMJX):
                 return jp.asarray(SC.pad_code(c, self.star_rib), jp.float32)
             self.star_code = pad(star_code)
             self.star_spread, self.star_gpc = float(star_spread), float(star_g_per_cm3)
+            self.star_print = star_print or None    # cup mass: None = the original model, "normal" / "thin" = printed
             self.star_smooth = bool(star_smooth)   # prior: smooth designs (noise around the centre, then smoothed)
             self.star_center = pad(star_center) if self.star else (None if star_center is None else jp.asarray(star_center, jp.float32))
         self.tracker = tracker    # "ekf6": position + velocity; "spin": + the spin push estimated from the path's curve
@@ -681,7 +682,7 @@ class CatchCamMJX(CatchMJX):
                 if self.star_rib:
                     u = jp.concatenate([u, SC.random_rib(jax.random.fold_in(ks[0], 7))])
             gp, gq, gs, fp, fs = SC.tiles(u)
-            m_cup = SC.mass_g(u, self.star_gpc) / 1000 + 0.008
+            m_cup = SC.mass_g(u, self.star_gpc, self.star_print) / 1000 + 0.008
             info.update(c_star=u, c_gpos=gp, c_gquat=gq, c_gsize=gs, c_fsize=fs, c_rest=SC.rest_point(u),
                         c_mc=m_cup * jax.random.uniform(ks[1], minval=0.92, maxval=1.08))
         mx = self._model(info)
