@@ -18,7 +18,7 @@ way a person aims (drag included) it catches **87.6%**, with the cup moving less
 | | |
 |---|---|
 | Catch rate | **87.6%** of 2048 throws at full realism; 81.2% with the live loop's wait, unseen throws, jitter and delays (84.9% with the learned detector's error model). The older `star_spec3_s` scored 86.3% on throws aimed with a drag shortcut, 79.8% on these |
-| Cup | Round-3 "star" cup, 239 g: [`design/star/stl/star_r3_best_mm.stl`](design/star/stl/star_r3_best_mm.stl) |
+| Cup | Round-3 "star" cup, about 226 g printed: [`design/star/stl/star_r3_best_mm.stl`](design/star/stl/star_r3_best_mm.stl) |
 | Policy | [`runs/rl/star_live_s/params_best.pkl`](runs/rl/star_live_s/) (peak cup speed 0.63 m/s, still after the catch) |
 | Cameras | Two 1080p webcams at 60 fps, 1.2 m apart, about 1.2 m behind the arm |
 
@@ -104,7 +104,7 @@ Simulation has levelled off, so the next steps are on the real rig:
 
 1. Print the r3 cup and drop a ball into it to check the simulated bounce.
 2. Redo the arm system ID with the printed cup (`rig/arm/arm_response.py`, which moves the arm). The simulated arm was
-   fitted with a 110 g cup, and r3 weighs 239 g.
+   fitted with a 110 g cup, and r3 should print at about 226 g (2 walls, 15% infill PLA; `scripts/design/print_mass.py`).
 3. Mount the webcams 1.2 m apart and calibrate them by following [`rig/cameras/README.md`](rig/cameras/README.md).
 4. Measure camera latency with an LED test, then build the live loop: cameras → detector → tracker → policy → arm at
    100 Hz.
