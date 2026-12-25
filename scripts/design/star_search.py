@@ -3,7 +3,7 @@
 Every CMA-ES generation evaluates its whole population in ONE batch: lam designs x n throws, each env reset with
 its design (the policy sees the design code and adapts). Same throws for every design within a generation
 (common random numbers), new throws each generation. Fitness = full-realism catch rate - mass penalty
-(0.05 per 100 g above 100 g; hard cap 250 g). The best designs are re-scored on 2048 held-out throws at the end.
+(0.02 per 100 g above 100 g; hard cap SC.MAX_MASS_G, 350 g). The best designs are re-scored on 2048 held-out throws at the end.
 --family loft searches 68-number loft codes (leaning rings, free ring heights; catch/star_cup.py); designs that fail
 SC.printable() score -1.
 
@@ -59,8 +59,8 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--jitter", type=float, default=0.0,
                     help="start instead from a random printable design this far (noise std per number) from --start, drawn with --seed")
-    ap.add_argument("--mass_pen", type=float, default=0.05)
-    ap.add_argument("--mass_cap", type=float, default=250.0, help="hard limit (g): heavier designs score -1")
+    ap.add_argument("--mass_pen", type=float, default=0.02, help="catch-rate cost per 100 g above 100 g (0.05 until 2026-12-25)")
+    ap.add_argument("--mass_cap", type=float, default=SC.MAX_MASS_G, help="hard limit (g): heavier designs score -1")
     ap.add_argument("--n_final", type=int, default=2048)
     ap.add_argument("--smooth", type=float, default=0.0, help="penalty per unit roughness above --rough0 (catch_star_cup.roughness)")
     ap.add_argument("--rough0", type=float, default=0.03)

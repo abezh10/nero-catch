@@ -47,7 +47,7 @@ RIB_T = 0.003                               # m, printed rib thickness
 CX_MAX = 0.03                               # m, ring offset bound
 HK_MAX = 1.15                               # ring height bound (share of the rim height)
 N_CODE_LOFT = N_CODE + NS + (NS - 1)        # 68
-MAX_MASS_G = 250.0                          # printable(): heaviest cup the arm takes
+MAX_MASS_G = 350.0                          # printable(): heaviest cup we allow (was 250 g until 2026-12-25)
 
 
 def family(u):
