@@ -57,6 +57,8 @@ def main():
     ap.add_argument("--n", type=int, default=192); ap.add_argument("--sigma", type=float, default=0.15)
     ap.add_argument("--start", default=None, help="JSON with 'u' to start from (default: the middle of the space)")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--jitter", type=float, default=0.0,
+                    help="start instead from a random printable design this far (noise std per number) from --start, drawn with --seed")
     ap.add_argument("--mass_pen", type=float, default=0.05)
     ap.add_argument("--mass_cap", type=float, default=250.0, help="hard limit (g): heavier designs score -1")
     ap.add_argument("--n_final", type=int, default=2048)
@@ -81,6 +83,16 @@ def main():
     u0 = SC.to_loft(u0) if loft and len(u0) == SC.N_CODE else u0 if loft else SC.pad_code(u0, ribs)
     if ribs and a.start and np.all(u0[SC.N_CODE:].reshape(SC.NRIB, -1)[:, 2:] == 0):
         u0[SC.N_CODE:] = np.tile([0.5, 0.5] + [0.12] * SC.RIB_NT, SC.NRIB)   # start with small ribs (mass cap)
+    if a.jitter > 0:                    # a different starting cup, so separate searches explore separate regions
+        jr = np.random.default_rng(a.seed + 7)
+        for _ in range(500):
+            u = np.clip(u0 + a.jitter * jr.standard_normal(len(u0)), 0, 1)
+            if (not loft or SC.printable(u)[0]) and mass_g(u[None])[0] <= a.mass_cap:
+                break
+        else:
+            sys.exit(f"no printable start within {a.jitter} of {a.start}")
+        print(f"[{tag}] start: random printable design, {np.sqrt(np.mean((u - u0) ** 2)):.3f} rms from {a.start}", flush=True)
+        u0 = u
     D = np.ones(len(u0)); D[SC.N_CODE:] = a.rib_scale if ribs else 1.0      # search space: u = D * x
     es = CMA(np.clip(u0, 0, 1) / D, a.sigma, a.lam, a.seed)
     rng = np.random.default_rng(a.seed + 100)
