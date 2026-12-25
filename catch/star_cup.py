@@ -23,7 +23,9 @@ import numpy as np
 Z_FLOOR = 0.020                 # m (top of the mount boss, as gen.py)
 BALL_R = 0.0335
 TILE_T = 0.003                  # collision tile thickness (behind the surface)
-WALL_T = 0.0025                 # printed wall
+WALL_T = 0.0025                 # printed wall (normal print)
+THIN_T = 0.0009                 # printed wall, thin print: two lines (0.42 + 0.45 mm), the light option
+PLA_G_PER_CM3 = 1.26            # Bambu PLA Basic
 R_LO, R_HI = 0.037, 0.090       # wall radius bounds (m): ball (33.5 mm) passes; <= 180 mm wide
 H_LO, H_HI = 0.045, 0.200       # rim height bounds (m, cup-frame z)
 RF_LO, RF_HI = 0.010, 0.045     # floor radius (m)
@@ -271,29 +273,49 @@ def rest_point(u, n_th=48, n_s=60, n_z=160):
     return C[i]
 
 
-# mass: same calibration as design/legacy/gen.py (generated volume scaled so gen's v3-like design is the printed 120 g)
+# mass. print_mode None: the simulator's original model, shell volume calibrated like design/legacy/gen.py (gen's
+# v3-like design = the printed 120 g); every benchmark up to 2026-12-25 used it. It runs heavy (r3: 239 g, the slicer
+# says 185 g) because the collision tiles overlap, so their area overstates the wall's (r3: 780 vs 622 cm^2).
 BASE_VOL_CM3 = 20.0
-G_PER_CM3 = None
+# Printed mass on the Bambu P1S with Bambu PLA Basic (design/print/ profiles: 2 walls, 15% infill, tree supports;
+# OrcaSlicer's model filament, support left out) = PRINT_FIT . print_features, fitted on 21 sliced cups by
+# `python scripts/design/slice_mass.py --fit 20`. normal: WALL_T wall; thin: THIN_T wall. (Spiral vase mode can't
+# print these cups: the floor sits 20 mm up and overhangs the mount, so it needs support, which vase mode refuses.)
+PRINT_FIT = {"normal": (18.19, 0.2052, 0.0527, 0.0811),    # 85-247 g, within 3.9% (r3: 184.8 g, fit -1.8%)
+             "thin": (8.13, 0.0995, 0.0022, 0.1629)}       # 46-109 g, within 2.7% (r3: 84.1 g, fit -1.1%)
 
 
-def mass_g(u, g_per_cm3):
+def print_features(u, n_th=65, n_s=33):
+    """-> [1, inner wall area, wall area x cos(lean from vertical), floor disk area] (cm^2), from the wall surface."""
+    th = jp.linspace(0.0, 2 * jp.pi, n_th)
+    P = surface(u, th[:, None], jp.linspace(0.0, 1.0, n_s)[None, :])          # (n_th, n_s, 3)
+    dT, dS = P[1:, :-1] - P[:-1, :-1], P[:-1, 1:] - P[:-1, :-1]
+    a = jp.linalg.norm(jp.cross(dT, dS), axis=-1) * 1e4                       # quad areas
+    cos = jp.clip(dS[..., 2] / jp.maximum(jp.linalg.norm(dS, axis=-1), 1e-9), 0.0, 1.0)
+    _, _, rf = split(u)
+    return jp.stack([jp.float32(1.0), a.sum(), (a * cos).sum(), jp.pi * (rf + 0.004) ** 2 * 1e4])
+
+
+def mass_g(u, g_per_cm3=1.0058, print_mode=None):
+    """Cup mass (g): print_mode None = the simulator's original model, "normal" / "thin" = printed (PRINT_FIT)."""
     pos, quat, size, fp, fs = tiles(u)
     nw = NTT * NST
+    rib = jp.sum(2 * size[nw:, 0] / 1.15 * (2 * size[nw:, 2] - 0.001) * RIB_T) * 1e6 if has_ribs(u) else 0.0  # cm^3
+    if print_mode is not None:
+        return print_features(u) @ jp.asarray(PRINT_FIT[print_mode], jp.float32) + rib * PLA_G_PER_CM3
     area = jp.sum(4 * size[:nw, 0] * size[:nw, 1]) / (1.15 * 1.10)   # undo the overlap stretch (approx.)
     vol = BASE_VOL_CM3 + (area * WALL_T + jp.pi * fs[0] ** 2 * 0.003) * 1e6
-    if has_ribs(u):                                                   # ledge plates: width x depth x RIB_T
-        vol = vol + jp.sum(2 * size[nw:, 0] / 1.15 * (2 * size[nw:, 2] - 0.001) * RIB_T) * 1e6
-    return vol * g_per_cm3
+    return (vol + rib) * g_per_cm3
 
 
-def printable(u, g_per_cm3=1.0058, n_th=96, n_s=121):
+def printable(u, g_per_cm3=1.0058, n_th=96, n_s=121, print_mode=None):
     """Can the cup be printed (rim up) and carried? -> (ok, list of failures). Rules:
       - clearance: every ring is >= ball diameter + 4 mm across wherever the ball passes (main wall above the
         ball's rest height, and all of a hooked lip's fold, so a fold can't close the mouth);
       - overhang: the main wall leans <= 60 deg from vertical, except in a hooked lip's band (the heights its fold
         drops through, where the wall has to turn over; printed with supports);
       - a hooked lip's fold drops <= 15 mm below its top, and keeps >= 2 WALL_T from the wall it folds over;
-      - mass <= MAX_MASS_G."""
+      - mass <= MAX_MASS_G (mass_g with print_mode)."""
     u = np.asarray(u, np.float32)
     th = np.arange(n_th) * 2 * np.pi / n_th
     s = np.linspace(0.0, 1.0, n_s)
@@ -326,7 +348,7 @@ def printable(u, g_per_cm3=1.0058, n_th=96, n_s=121):
                 gap = min(gap, np.linalg.norm(P[i, low, :2] - Pm, axis=-1).min())
         if gap < 2 * WALL_T:
             fails.append(f"fold {gap * 1000:.1f} mm from the wall < {2 * WALL_T * 1000:.0f} mm")
-    m = float(mass_g(u, g_per_cm3))
+    m = float(mass_g(u, g_per_cm3, print_mode))
     if m > MAX_MASS_G:
         fails.append(f"mass {m:.0f} g > {MAX_MASS_G:.0f} g")
     return not fails, fails
@@ -400,9 +422,10 @@ def _rib_mesh(u, n_th):
     return out
 
 
-def mesh(u, n_th=144, n_s=60):
-    """Printable solid (numpy, metres): wall shell (inner surface + WALL_T along the outward normal, closed at rim
-    and floor edge) + floor disk + mount boss, union -> single watertight body (trimesh + manifold3d)."""
+def mesh(u, n_th=144, n_s=60, wall_t=WALL_T):
+    """Printable solid (numpy, metres): wall shell (inner surface + wall_t along the outward normal, closed at rim
+    and floor edge) + floor disk + mount boss, union -> single watertight body (trimesh + manifold3d). Thin print:
+    wall_t = THIN_T."""
     import trimesh
     th = np.arange(n_th) * 2 * np.pi / n_th
     s = np.linspace(0.0, 1.0, n_s)
@@ -410,7 +433,7 @@ def mesh(u, n_th=144, n_s=60):
     dT = np.roll(P, -1, 0) - np.roll(P, 1, 0)
     dS = np.gradient(P, axis=1)
     n_in = np.cross(dS, dT); n_in /= np.linalg.norm(n_in, axis=-1, keepdims=True)
-    Q = P - n_in * WALL_T                                                 # outer skin
+    Q = P - n_in * wall_t                                                 # outer skin
     V = np.concatenate([P.reshape(-1, 3), Q.reshape(-1, 3)])
     idx = lambda k, j, outer: (k % n_th) * n_s + j + (n_th * n_s if outer else 0)
     F = []
@@ -428,7 +451,7 @@ def mesh(u, n_th=144, n_s=60):
         wall.invert()
     _, _, rf = split(u)
     rf = float(rf)
-    floor = trimesh.creation.cylinder(radius=rf + WALL_T + 0.001, height=0.003, sections=n_th,
+    floor = trimesh.creation.cylinder(radius=rf + wall_t + 0.001, height=0.003, sections=n_th,
                                       transform=trimesh.transformations.translation_matrix([0, 0, Z_FLOOR - 0.0015]))
     boss = trimesh.creation.cylinder(radius=0.0195, height=Z_FLOOR - 0.001, sections=n_th,
                                      transform=trimesh.transformations.translation_matrix([0, 0, (Z_FLOOR - 0.001) / 2]))
