@@ -6,6 +6,7 @@ Catcher (cup) design. The current design is the round-3 star cup.
 |---|---|
 | `star/` | The current design family, the "star cup": any smooth wall around the cup axis, searched with the trained policy in the loop |
 | `manual/` | The first cups, designed by hand in CAD: `Nero_Catcher_Cup.stl` (v1), `catcher_v2.stl` (+ `_w130`, `_w150` widened), `catcher_v3.stl` (printed), and `cup_profile_mm.csv` (a cup's inner radius by height; no code reads it). `models/build_model.py` builds scenes from them |
+| `print/` | Printer settings for OrcaSlicer: Bambu P1S 0.4 nozzle, 0.20 mm Standard, Bambu PLA Basic (flattened from OrcaSlicer 2.5.4), used by `scripts/design/slice_mass.py` |
 | `legacy/` | Earlier generations (parametric rigid cup, hooded cup, replay-based co-design, free-form deformation), kept runnable for comparisons. See [`legacy/README.md`](legacy/README.md) |
 
 ## star/
@@ -14,7 +15,7 @@ Catcher (cup) design. The current design is the round-3 star cup.
 |---|---|
 | `star_build.py` | Design code -> MuJoCo scene (`--template`), random-design checks (`--check`), printable STL (`--export code.json name`), section plots. The geometry itself is in `catch/star_cup.py` |
 | `designs/` | Design codes of the search winners: `r1_best.json` (+ `r1_top1..3`), `r2_best.json`, **`r3_best.json` (current)**, `r4_best.json` (round 4, ribs; not better) |
-| `stl/` | Printable STLs in mm: **`star_r3_best_mm.stl` (current, about 226 g printed)**, `star_r2_best_mm.stl`, `star_r1_top1..3_mm.stl` |
+| `stl/` | Printable STLs in mm: **`star_r3_best_mm.stl` (current, 185 g printed)**, `star_r3_best_thin_mm.stl` (same cup, 0.9 mm wall, 84 g), `star_r2_best_mm.stl`, `star_r1_top1..3_mm.stl` |
 | `figures/` | Sections of the round winners (`star_r123.png`, `star_r1_top.png`, `star_r1_vs_r2.png`, `star_random.png`), rib check (`rib_check.png`, `rib_sections.png`), r3 smoothing tests (`r3_smooth.png`, `r3_lowpass.png`) |
 
 The search itself is `scripts/design/star_search.py` (CMA-ES over the 57-number design code, scored by the trained policy).

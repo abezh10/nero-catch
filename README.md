@@ -104,7 +104,9 @@ Simulation has levelled off, so the next steps are on the real rig:
 
 1. Print the r3 cup and drop a ball into it to check the simulated bounce.
 2. Redo the arm system ID with the printed cup (`rig/arm/arm_response.py`, which moves the arm). The simulated arm was
-   fitted with a 110 g cup, and r3 should print at about 226 g (2 walls, 15% infill PLA; `scripts/design/print_mass.py`).
+   fitted with a 110 g cup. r3 prints at about 185 g on the Bambu P1S in PLA (2 walls, 15% infill, as sliced by
+   OrcaSlicer with `scripts/design/slice_mass.py`), or about 84 g with the thin 0.9 mm wall
+   (`design/star/stl/star_r3_best_thin_mm.stl`).
 3. Mount the webcams 1.2 m apart and calibrate them by following [`rig/cameras/README.md`](rig/cameras/README.md).
 4. Measure camera latency with an LED test, then build the live loop: cameras → detector → tracker → policy → arm at
    100 Hz.

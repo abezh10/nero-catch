@@ -5,6 +5,7 @@
     python design/star/star_build.py --check 12 --family loft   # same for random loft designs, + SC.printable()
     python design/star/star_build.py --loft_figure         # figures/loft_examples.png: r3 as a loft code + leaning/hooked variants
     python design/star/star_build.py --export code.json name   # STL (mm) of one design
+    python design/star/star_build.py --export code.json name --thin   # same with the thin wall (SC.THIN_T, ~half the mass)
 """
 import argparse, json, re, sys
 from pathlib import Path
@@ -48,12 +49,13 @@ def write_model(u, name, out_dir=ROOT / "models"):
     return out_dir / f"scene_{name}.xml", dict(mass_g=round(mass * 1000 - 8, 1), rest_mm=round(rest[2] * 1000, 1))
 
 
-def check(u):
-    wall, solid = sc.mesh(jp.asarray(u))
+def check(u, thin=False):
+    wall, solid = sc.mesh(jp.asarray(u), wall_t=sc.THIN_T if thin else sc.WALL_T)
     parts = solid.split(only_watertight=False)
     ok, why = sc.printable(u)
     return dict(printable=ok, why=why, bodies=len(parts), watertight=bool(solid.is_watertight), vol_cm3=round(solid.volume * 1e6, 1),
                 mass_g=round(float(sc.mass_g(jp.asarray(u), g_per_cm3())), 1),
+                printed_g=round(float(sc.mass_g(jp.asarray(u), print_mode="thin" if thin else "normal")), 1),
                 rest_mm=round(float(sc.rest_point(jp.asarray(u))[2]) * 1000, 1),
                 width_mm=round(2 * float(np.max(np.hypot(solid.vertices[:, 0], solid.vertices[:, 1]))) * 1000, 1),
                 height_mm=round(float(solid.vertices[:, 2].max()) * 1000, 1), solid=solid)
@@ -114,6 +116,7 @@ def main():
     ap.add_argument("--check", type=int, default=0)
     ap.add_argument("--export", nargs=2, default=None)
     ap.add_argument("--family", default="radial", choices=["radial", "loft"], help="--check: design family")
+    ap.add_argument("--thin", action="store_true", help="--export: thin wall (SC.THIN_T) instead of SC.WALL_T")
     ap.add_argument("--loft_figure", action="store_true")
     a = ap.parse_args()
     if a.template:
@@ -141,8 +144,8 @@ def main():
                                             "r3, top ring lower and smaller: hooked lip", "both"], HERE / "figures" / "loft_examples.png")
     if a.export:
         u = np.array(json.loads(Path(a.export[0]).read_text())["u"])
-        r = check(u)
-        out = HERE / "stl" / f"star_{a.export[1]}_mm.stl"
+        r = check(u, a.thin)
+        out = HERE / "stl" / f"star_{a.export[1]}{'_thin' if a.thin else ''}_mm.stl"
         r["solid"].apply_scale(1000.0); r["solid"].export(out)
         r.pop("solid"); print(out, r)
 
