@@ -1,0 +1,33 @@
+Failed to import warp: No module named 'warp'
+Failed to import mujoco_warp: No module named 'warp'
+[r7a] policy params_best.pkl | lam 16 x 192 throws per generation
+W1225 05:45:54.511979 1346598 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+[r7a] gen   0  catch best  81.8% mean  72.0%  f best 0.776  overall 0.776 (79.2%, 181 g)  sigma 0.076  148s
+[r7a] gen   1  catch best  82.8% mean  61.0%  f best 0.773  overall 0.776 (79.2%, 181 g)  sigma 0.073  65s
+[r7a] gen   2  catch best  89.6% mean  83.8%  f best 0.863  overall 0.863 (88.0%, 187 g)  sigma 0.071  65s
+[r7a] gen   3  catch best  89.1% mean  80.4%  f best 0.869  overall 0.869 (88.5%, 183 g)  sigma 0.069  66s
+[r7a] gen   4  catch best  90.6% mean  75.5%  f best 0.885  overall 0.885 (90.6%, 206 g)  sigma 0.068  65s
+[r7a] gen   5  catch best  88.0% mean  81.6%  f best 0.860  overall 0.885 (90.6%, 206 g)  sigma 0.066  65s
+[r7a] gen   6  catch best  89.6% mean  83.6%  f best 0.871  overall 0.885 (90.6%, 206 g)  sigma 0.064  65s
+[r7a] gen   7  catch best  90.6% mean  86.7%  f best 0.884  overall 0.885 (90.6%, 206 g)  sigma 0.063  65s
+[r7a] gen   8  catch best  92.7% mean  87.6%  f best 0.905  overall 0.905 (92.7%, 209 g)  sigma 0.063  66s
+[r7a] gen   9  catch best  89.6% mean  86.6%  f best 0.876  overall 0.905 (92.7%, 209 g)  sigma 0.062  66s
+[r7a] gen  10  catch best  92.7% mean  87.7%  f best 0.906  overall 0.906 (92.7%, 208 g)  sigma 0.061  65s
+[r7a] gen  11  catch best  89.6% mean  80.5%  f best 0.876  overall 0.906 (92.7%, 208 g)  sigma 0.060  66s
+[r7a] gen  12  catch best  89.6% mean  84.6%  f best 0.875  overall 0.906 (92.7%, 208 g)  sigma 0.060  65s
+[r7a] gen  13  catch best  92.2% mean  76.1%  f best 0.903  overall 0.906 (92.7%, 208 g)  sigma 0.059  66s
+[r7a] gen  14  catch best  90.1% mean  85.5%  f best 0.883  overall 0.906 (92.7%, 208 g)  sigma 0.059  66s
+[r7a] gen  15  catch best  91.7% mean  85.5%  f best 0.897  overall 0.906 (92.7%, 208 g)  sigma 0.059  66s
+[r7a] gen  16  catch best  92.7% mean  89.8%  f best 0.909  overall 0.909 (92.7%, 192 g)  sigma 0.058  66s
+[r7a] gen  17  catch best  93.8% mean  89.1%  f best 0.918  overall 0.918 (93.8%, 199 g)  sigma 0.057  65s
+[r7a] gen  18  catch best  90.1% mean  84.6%  f best 0.879  overall 0.918 (93.8%, 199 g)  sigma 0.056  66s
+[r7a] gen  19  catch best  89.1% mean  85.3%  f best 0.853  overall 0.918 (93.8%, 199 g)  sigma 0.055  66s
+[r7a] gen  20  catch best  88.0% mean  84.9%  f best 0.859  overall 0.918 (93.8%, 199 g)  sigma 0.054  65s
+[r7a] gen  21  catch best  89.1% mean  85.1%  f best 0.869  overall 0.918 (93.8%, 199 g)  sigma 0.054  65s
+[r7a] gen  22  catch best  92.7% mean  88.0%  f best 0.886  overall 0.918 (93.8%, 199 g)  sigma 0.053  65s
+[r7a] gen  23  catch best  93.2% mean  90.5%  f best 0.912  overall 0.918 (93.8%, 199 g)  sigma 0.053  66s
+[r7a] gen  24  catch best  96.4% mean  92.6%  f best 0.943  overall 0.943 (96.4%, 202 g)  sigma 0.053  67s
+[r7a] HOLDOUT cma_mean: catch 90.3%  mass 206 g
+[r7a] HOLDOUT best_sample: catch 90.5%  mass 202 g
+[r7a] HOLDOUT cma_mean: roughness 0.288
+[r7a] HOLDOUT best_sample: roughness 0.287

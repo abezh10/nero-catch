@@ -1,0 +1,12 @@
+[wide r8 10:25] start: loft designs near design/star/designs/r3_loft.json (spread 0.12), policy runs/rl/star_sc6_s/params_best.pkl, search sigma 0.08, starts jittered 0.12, thin print
+[wide r8 11:40] shape-conditioned policy done: [star_sc8_s]    75.5 min  step   41,287,680  EVAL catch  59.6%  reach  84.8%
+[wide r8 12:12] search a done: [r8a] HOLDOUT cma_mean: catch 91.4%  mass 91 g [r8a] HOLDOUT best_sample: catch 90.7%  mass 92 g 
+[wide r8 12:43] search b done: [r8b] start: random printable design, 0.113 rms from design/star/designs/r3_loft.json [r8b] HOLDOUT cma_mean: catch 0.0%  mass 88 g [r8b] HOLDOUT best_sample: catch 83.9%  mass 85 g 
+[wide r8 13:14] search c done: [r8c] start: random printable design, 0.097 rms from design/star/designs/r3_loft.json [r8c] HOLDOUT cma_mean: catch 86.9%  mass 92 g [r8c] HOLDOUT best_sample: catch 84.4%  mass 92 g 
+[wide r8 13:45] search d done: [r8d] start: random printable design, 0.088 rms from design/star/designs/r3_loft.json [r8d] HOLDOUT cma_mean: catch 89.6%  mass 97 g [r8d] HOLDOUT best_sample: catch 87.5%  mass 95 g 
+[wide r8 13:45] best two searches: a d
+[wide r8 14:28] specialist star_spec8a_s on design/star/designs/r8a_best.json done: [star_spec8a_s]    42.9 min  step   22,937,600  EVAL catch  92.1%  reach  94.2%
+[wide r8 15:11] specialist star_spec8d_s on design/star/designs/r8d_best.json done: [star_spec8d_s]    42.6 min  step   22,937,600  EVAL catch  89.9%  reach  91.9%
+[wide r8 15:55] specialist star_spec8_start_s on design/star/designs/r3_loft.json done: [star_spec8_start_s]    43.2 min  step   22,937,600  EVAL catch  86.9%  reach  92.1%
+[wide r8 16:22] head-to-head (control on START first): /home/abzhong/projects/nero-catch/runs/catch_records/star_spec8d_s_r8_wide.npz: 2048 throws, caught 91.1% (policy params_best.pkl, seed 2024) /home/abzhong/projects/nero-catch/runs/catch_records/star_spec8_start_s_r8_wide.npz: 2048 throws, caught 87.8% (policy params_best.pkl, seed 2024) /home/abzhong/projects/nero-catch/runs/catch_records/star_spec8a_s_r8_wide.npz: 2048 throws, caught 92.9% (policy params_best.pkl, seed 2024)    catch  A  87.8%   B  92.9%   (paired on 2048 identical throws: only A caught 40, only B caught 144, McNemar p = 5.52e-15)    catch  A  87.8%   B  91.1%   (paired on 2048 identical throws: only A caught 49, only B caught 117, McNemar p = 1.35e-07) 
+[wide r8 16:22] ALL DONE

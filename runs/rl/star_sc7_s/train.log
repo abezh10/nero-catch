@@ -1,0 +1,30 @@
+Failed to import warp: No module named 'warp'
+Failed to import mujoco_warp: No module named 'warp'
+[star_sc7_s] starting from runs/rl/star_sc6_s/params_best.pkl
+[star_sc7_s] CAPS smoothness loss on: lam_t, lam_s = 1.0,0.5
+[star_sc7_s] PPO on star: 4096 envs, 40,000,000 steps, devices [CudaDevice(id=0)]
+[star_sc7_s]    11.9 min  step            0  EVAL catch  60.5%  reach  86.7%
+[star_sc7_s]    24.9 min  step    2,621,440  train catch  34.0%  reach  73.0%
+[star_sc7_s]    36.1 min  step    5,242,880  train catch  52.0%  reach  90.0%
+[star_sc7_s]    40.4 min  step    5,898,240  EVAL catch  60.5%  reach  87.0%
+[star_sc7_s]    51.7 min  step    7,864,320  train catch  64.0%  reach  91.0%
+[star_sc7_s]    61.8 min  step   10,485,760  train catch  60.0%  reach  90.0%
+[star_sc7_s]    64.6 min  step   11,796,480  EVAL catch  59.9%  reach  84.8%
+[star_sc7_s]    66.7 min  step   13,107,200  train catch  58.0%  reach  92.0%
+[star_sc7_s]    74.1 min  step   15,728,640  train catch  68.0%  reach  95.0%
+[star_sc7_s]    80.8 min  step   17,694,720  EVAL catch  59.0%  reach  84.0%
+[star_sc7_s]    81.8 min  step   18,350,080  train catch  68.0%  reach  90.0%
+[star_sc7_s]    85.9 min  step   20,971,520  train catch  57.0%  reach  87.0%
+[star_sc7_s]    90.0 min  step   23,592,960  train catch  49.0%  reach  90.0%
+[star_sc7_s]    90.6 min  step   23,592,960  EVAL catch  60.6%  reach  85.7%
+[star_sc7_s]    94.8 min  step   26,214,400  train catch  57.0%  reach  93.0%
+[star_sc7_s]    98.9 min  step   28,835,840  train catch  55.0%  reach  93.0%
+[star_sc7_s]   100.5 min  step   29,491,200  EVAL catch  61.2%  reach  85.9%
+[star_sc7_s]   103.6 min  step   31,457,280  train catch  45.0%  reach  87.0%
+[star_sc7_s]   107.7 min  step   34,078,720  train catch  56.0%  reach  86.0%
+[star_sc7_s]   110.3 min  step   35,389,440  EVAL catch  60.2%  reach  84.5%
+[star_sc7_s]   112.4 min  step   36,700,160  train catch  46.0%  reach  92.0%
+[star_sc7_s]   116.4 min  step   39,321,600  train catch  58.0%  reach  94.0%
+[star_sc7_s]   120.1 min  step   41,287,680  EVAL catch  59.2%  reach  83.8%
+[star_sc7_s] done in 2.02 h
+EXIT 0

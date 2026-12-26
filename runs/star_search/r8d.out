@@ -1,0 +1,33 @@
+Failed to import warp: No module named 'warp'
+Failed to import mujoco_warp: No module named 'warp'
+[r8d] start: random printable design, 0.088 rms from design/star/designs/r3_loft.json
+[r8d] policy params_best.pkl | lam 16 x 192 throws per generation
+[r8d] gen   0  catch best  83.3% mean  73.4%  f best 0.771  overall 0.771 (77.1%, 88 g)  sigma 0.076  119s
+[r8d] gen   1  catch best  91.7% mean  77.7%  f best 0.880  overall 0.880 (88.0%, 86 g)  sigma 0.074  66s
+[r8d] gen   2  catch best  82.8% mean  75.9%  f best 0.828  overall 0.880 (88.0%, 86 g)  sigma 0.072  65s
+[r8d] gen   3  catch best  82.3% mean  76.7%  f best 0.818  overall 0.880 (88.0%, 86 g)  sigma 0.071  66s
+[r8d] gen   4  catch best  88.5% mean  81.7%  f best 0.885  overall 0.885 (88.5%, 90 g)  sigma 0.070  66s
+[r8d] gen   5  catch best  86.5% mean  81.7%  f best 0.865  overall 0.885 (88.5%, 90 g)  sigma 0.069  67s
+[r8d] gen   6  catch best  87.0% mean  81.1%  f best 0.844  overall 0.885 (88.5%, 90 g)  sigma 0.068  66s
+[r8d] gen   7  catch best  87.5% mean  83.6%  f best 0.859  overall 0.885 (88.5%, 90 g)  sigma 0.067  89s
+[r8d] gen   8  catch best  91.7% mean  86.9%  f best 0.917  overall 0.917 (91.7%, 90 g)  sigma 0.067  42s
+[r8d] gen   9  catch best  88.5% mean  84.4%  f best 0.880  overall 0.917 (91.7%, 90 g)  sigma 0.067  66s
+[r8d] gen  10  catch best  90.1% mean  85.0%  f best 0.880  overall 0.917 (91.7%, 90 g)  sigma 0.067  66s
+[r8d] gen  11  catch best  89.1% mean  86.0%  f best 0.880  overall 0.917 (91.7%, 90 g)  sigma 0.067  67s
+[r8d] gen  12  catch best  89.6% mean  84.8%  f best 0.859  overall 0.917 (91.7%, 90 g)  sigma 0.067  66s
+[r8d] gen  13  catch best  87.0% mean  83.1%  f best 0.870  overall 0.917 (91.7%, 90 g)  sigma 0.066  67s
+[r8d] gen  14  catch best  88.5% mean  83.6%  f best 0.885  overall 0.917 (91.7%, 90 g)  sigma 0.066  66s
+[r8d] gen  15  catch best  91.7% mean  85.3%  f best 0.885  overall 0.917 (91.7%, 90 g)  sigma 0.064  68s
+[r8d] gen  16  catch best  90.6% mean  88.2%  f best 0.906  overall 0.917 (91.7%, 90 g)  sigma 0.063  67s
+[r8d] gen  17  catch best  87.5% mean  82.6%  f best 0.875  overall 0.917 (91.7%, 90 g)  sigma 0.062  67s
+[r8d] gen  18  catch best  89.1% mean  85.9%  f best 0.880  overall 0.917 (91.7%, 90 g)  sigma 0.061  66s
+[r8d] gen  19  catch best  92.2% mean  87.6%  f best 0.922  overall 0.922 (92.2%, 94 g)  sigma 0.060  66s
+[r8d] gen  20  catch best  85.9% mean  83.2%  f best 0.859  overall 0.922 (92.2%, 94 g)  sigma 0.060  67s
+[r8d] gen  21  catch best  94.8% mean  88.7%  f best 0.948  overall 0.948 (94.8%, 95 g)  sigma 0.059  67s
+[r8d] gen  22  catch best  90.6% mean  83.6%  f best 0.906  overall 0.948 (94.8%, 95 g)  sigma 0.059  66s
+[r8d] gen  23  catch best  91.7% mean  87.7%  f best 0.917  overall 0.948 (94.8%, 95 g)  sigma 0.058  66s
+[r8d] gen  24  catch best  88.5% mean  84.8%  f best 0.870  overall 0.948 (94.8%, 95 g)  sigma 0.058  66s
+[r8d] HOLDOUT cma_mean: catch 89.6%  mass 97 g
+[r8d] HOLDOUT best_sample: catch 87.5%  mass 95 g
+[r8d] HOLDOUT cma_mean: roughness 0.291
+[r8d] HOLDOUT best_sample: roughness 0.277

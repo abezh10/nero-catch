@@ -1,0 +1,12 @@
+[wide r7 03:42] start: loft designs near design/star/designs/r3_loft.json (spread 0.12), policy runs/rl/star_sc6_s/params_best.pkl, search sigma 0.08, starts jittered 0.12, normal print
+[wide r7 05:45] shape-conditioned policy done: [star_sc7_s]   120.1 min  step   41,287,680  EVAL catch  59.2%  reach  83.8%
+[wide r7 06:16] search a done: [r7a] HOLDOUT cma_mean: catch 90.3%  mass 206 g [r7a] HOLDOUT best_sample: catch 90.5%  mass 202 g 
+[wide r7 06:46] search b done: [r7b] start: random printable design, 0.113 rms from design/star/designs/r3_loft.json [r7b] HOLDOUT cma_mean: catch 0.0%  mass 99 g [r7b] HOLDOUT best_sample: catch 0.0%  mass 93 g 
+[wide r7 07:16] search c done: [r7c] start: random printable design, 0.097 rms from design/star/designs/r3_loft.json [r7c] HOLDOUT cma_mean: catch 88.6%  mass 193 g [r7c] HOLDOUT best_sample: catch 89.4%  mass 194 g 
+[wide r7 07:48] search d done: [r7d] start: random printable design, 0.088 rms from design/star/designs/r3_loft.json [r7d] HOLDOUT cma_mean: catch 90.9%  mass 203 g [r7d] HOLDOUT best_sample: catch 91.4%  mass 203 g 
+[wide r7 07:48] best two searches: d a
+[wide r7 08:31] specialist star_spec7d_s on design/star/designs/r7d_best.json done: [star_spec7d_s]    42.9 min  step   22,937,600  EVAL catch  91.0%  reach  93.6%
+[wide r7 09:14] specialist star_spec7a_s on design/star/designs/r7a_best.json done: [star_spec7a_s]    42.4 min  step   22,937,600  EVAL catch  90.0%  reach  91.7%
+[wide r7 09:57] specialist star_spec7_start_s on design/star/designs/r3_loft.json done: [star_spec7_start_s]    43.2 min  step   22,937,600  EVAL catch  86.6%  reach  92.2%
+[wide r7 10:25] head-to-head (control on START first): /home/abzhong/projects/nero-catch/runs/catch_records/star_spec7_start_s_r7_wide.npz: 2048 throws, caught 86.9% (policy params_best.pkl, seed 2024) /home/abzhong/projects/nero-catch/runs/catch_records/star_spec7d_s_r7_wide.npz: 2048 throws, caught 92.1% (policy params_best.pkl, seed 2024) /home/abzhong/projects/nero-catch/runs/catch_records/star_spec7a_s_r7_wide.npz: 2048 throws, caught 91.6% (policy params_best.pkl, seed 2024)    catch  A  86.9%   B  92.1%   (paired on 2048 identical throws: only A caught 56, only B caught 162, McNemar p = 3.9e-13)    catch  A  86.9%   B  91.6%   (paired on 2048 identical throws: only A caught 51, only B caught 147, McNemar p = 5.58e-12) 
+[wide r7 10:25] ALL DONE

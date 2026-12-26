@@ -88,6 +88,14 @@ training eval; the 2048-throw scores and calmness are in `runs/eval/changes.md`.
 | `star_sc5_s` | `star` near smoothed r3 (spread 0.15) | Round 5: smoother walls | `star_spec3_s` | 7.3% (step 0) | Stopped by hand at step 0: smoothing erased r3's real features (`runs/pipelines/chain_r5.log`). No `params_best.pkl` |
 | `star_sc6_s` | `star` loft near r3 (spread 0.05) | Round 6: leaning rings and free ring heights (68-number loft code), calm policy settings (`--obs v3 --aim exact --caps 1.0,0.5 --still 20`) | `star_caps_still_s` | 82.7% (step 0) | Stopped at 28.8M of 40M by Claude Code's low-memory reaper (a Blender render ran beside it; no `EXIT` line). Evals 80-81% after step 0. The round resumed from the 29.5M checkpoint (`SC_PARAMS`), so `params_best.pkl` (step 0) is not the one used |
 | `star_spec6_s` | `star` loft r6 | Specialist for the round-6 winner | `star_sc6_s` 29.5M | 88.1% (5.9M) | Finished (65M). On the same 2048 throws: 88.8% vs the calm policy on r3 88.1% (p = 0.38, `runs/eval/r6_vs_r3.out`; first reported as 87.4% before an input fix), less calm (peak cup speed 0.90 vs 0.77 m/s). r3 kept |
+| `star_sc7_s` | `star` loft near r3 (spread 0.12) | Round 7 (`launch/pipelines/wide_round.sh 7`): a judge for a wider search, cup mass as printed with the normal wall (`--star_print normal`), `--caps 1.0,0.5` | `star_sc6_s` | 61.2% (29.5M) | Finished (41M). Random cups this far from r3 are mostly poor, so the judge's own catch rate is low |
+| `star_spec7d_s` | `star` loft r7d | Specialist for round 7's best search (d, from a random printable start) | `star_sc7_s` | 91.7% (13.8M) | Finished (23M). On the same 2048 throws: 92.1% vs 86.9% for the r3 control (p = 4e-13, `runs/eval/r7_wide.out`) |
+| `star_spec7a_s` | `star` loft r7a | Specialist for round 7's search from r3 | `star_sc7_s` | 90.7% (9.2M) | Finished (23M). 91.6% vs 86.9% (p = 6e-12) |
+| `star_spec7_start_s` | `star` loft r3 | Round 7's control: r3 trained exactly like the winners | `star_sc7_s` | 86.6% (22.9M) | Finished (23M). 86.9% on the 2048 throws |
+| `star_sc8_s` | `star` loft near r3 (spread 0.12) | Round 8: round 7 with the thin wall's printed mass (`--star_print thin`) | `star_sc6_s` | 63.3% (29.5M) | Finished (41M) |
+| `star_spec8a_s` | `star` loft r8a | Specialist for round 8's search from r3 | `star_sc8_s` | 92.1% (9.2M) | Finished (23M). 92.9% vs 87.8% for the r3 control (p = 6e-15, `runs/eval/r8_wide.out`) |
+| `star_spec8d_s` | `star` loft r8d | Specialist for round 8's search d | `star_sc8_s` | 91.2% (18.4M) | Finished (23M). 91.1% vs 87.8% (p = 1e-7) |
+| `star_spec8_start_s` | `star` loft r3 | Round 8's control: r3 trained exactly like the winners | `star_sc8_s` | 86.9% (22.9M) | Finished (23M). 87.8% on the 2048 throws |
 
 ## Before the star cup
 

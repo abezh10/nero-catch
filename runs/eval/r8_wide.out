@@ -1,0 +1,39 @@
+/home/abzhong/projects/nero-catch/runs/catch_records/star_spec8d_s_r8_wide.npz: 2048 throws, caught 91.1% (policy params_best.pkl, seed 2024)
+/home/abzhong/projects/nero-catch/runs/catch_records/star_spec8_start_s_r8_wide.npz: 2048 throws, caught 87.8% (policy params_best.pkl, seed 2024)
+/home/abzhong/projects/nero-catch/runs/catch_records/star_spec8a_s_r8_wide.npz: 2048 throws, caught 92.9% (policy params_best.pkl, seed 2024)
+== star_spec8_start_s_r8_wide  vs  star_spec8a_s_r8_wide
+   A: params_best.pkl  env 'obs=v3,aim=exact,star_print=thin'
+   B: params_best.pkl  env 'obs=v3,aim=exact,star_print=thin'
+   catch  A  87.8%   B  92.9%   (paired on 2048 identical throws: only A caught 40, only B caught 144, McNemar p = 5.52e-15)
+   bounced out  A  4.5%  B  1.4%   never in  A  7.7%  B  5.7%
+   metric            A median  B median    A p90    B p90
+   path_ratio           2.442     2.331    4.845    4.591
+   path_ratio_1hz       1.259     1.181    2.145    1.942
+   settle_s             0.090     0.100    0.130    0.133
+   to_go_0p3_m          0.088     0.083    0.138    0.133
+   speed_peaks          4.000     5.000    6.000    6.000
+   moves                3.000     3.000    4.000    4.000
+   jerk_ratio          40.743    39.195  129.813  115.977
+   rot_ratio            4.975     5.253    7.988    8.569
+   peak_speed           0.788     0.739    1.062    1.014
+   speed_after_0p5      0.102     0.075    0.221    0.154
+   dact_rms             0.061     0.063    0.077    0.080
+   joint_path           7.060     6.973    8.226    8.136
+== star_spec8_start_s_r8_wide  vs  star_spec8d_s_r8_wide
+   A: params_best.pkl  env 'obs=v3,aim=exact,star_print=thin'
+   B: params_best.pkl  env 'obs=v3,aim=exact,star_print=thin'
+   catch  A  87.8%   B  91.1%   (paired on 2048 identical throws: only A caught 49, only B caught 117, McNemar p = 1.35e-07)
+   bounced out  A  4.5%  B  1.3%   never in  A  7.7%  B  7.6%
+   metric            A median  B median    A p90    B p90
+   path_ratio           2.442     2.405    4.845    4.790
+   path_ratio_1hz       1.259     1.231    2.145    2.100
+   settle_s             0.090     0.100    0.130    0.140
+   to_go_0p3_m          0.088     0.085    0.138    0.136
+   speed_peaks          4.000     5.000    6.000    6.000
+   moves                3.000     3.000    4.000    4.000
+   jerk_ratio          40.743    44.876  129.813  134.621
+   rot_ratio            4.975     5.780    7.988   10.039
+   peak_speed           0.788     0.838    1.062    1.048
+   speed_after_0p5      0.102     0.098    0.221    0.222
+   dact_rms             0.061     0.064    0.077    0.081
+   joint_path           7.060     6.728    8.226    7.914
