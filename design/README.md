@@ -14,8 +14,8 @@ Catcher (cup) design. The current design is the round-3 star cup.
 | Path | What |
 |---|---|
 | `star_build.py` | Design code -> MuJoCo scene (`--template`), random-design checks (`--check`), printable STL (`--export code.json name`), section plots. The geometry itself is in `catch/star_cup.py` |
-| `designs/` | Design codes of the search winners: `r1_best.json` (+ `r1_top1..3`), `r2_best.json`, **`r3_best.json` (current)**, `r4_best.json` (round 4, ribs; not better) |
-| `stl/` | Printable STLs in mm: **`star_r3_best_mm.stl` (current, 185 g printed)**, `star_r3_best_thin_mm.stl` (same cup, 0.9 mm wall, 84 g), `star_r2_best_mm.stl`, `star_r1_top1..3_mm.stl` |
+| `designs/` | Design codes of the search winners: `r1_best.json` (+ `r1_top1..3`), `r2_best.json`, **`r3_best.json` (current)**, `r4_best.json` (round 4, ribs; not better), `r6_best.json`, `r7a..d_best.json` and `r8a..d_best.json` (rounds 7 and 8: wider searches, printed mass, normal and thin wall; r7d and r8a beat r3 by about 5 points in head-to-heads) |
+| `stl/` | Printable STLs in mm: **`star_r3_best_mm.stl` (current, 185 g printed)**, `star_r3_best_thin_mm.stl` (same cup, 0.9 mm wall, 84 g), `star_r8a_best_thin_mm.stl` (round 8 winner, thin wall, 91 g), `star_r7d_best_mm.stl` (round 7 winner, 205 g), `star_r2_best_mm.stl`, `star_r1_top1..3_mm.stl` |
 | `figures/` | Sections of the round winners (`star_r123.png`, `star_r1_top.png`, `star_r1_vs_r2.png`, `star_random.png`), rib check (`rib_check.png`, `rib_sections.png`), r3 smoothing tests (`r3_smooth.png`, `r3_lowpass.png`) |
 
 The search itself is `scripts/design/star_search.py` (CMA-ES over the 57-number design code, scored by the trained policy).
