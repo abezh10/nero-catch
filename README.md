@@ -10,16 +10,18 @@ is scored by a trained policy that actually tries to catch with it.
 
 ## Current best (in sim)
 
-The best system so far is the round-3 star cup with the calm policy `star_live_s`. On 2048 test throws aimed the
-way a person aims (drag included) it catches **87.6%**, with the cup moving less than any earlier policy, and it keeps
-81.2% under the real loop's timing and dropouts (`--live_gaps`), 84.9% with the learned ball detector's error model. Every change and its before/after score:
-[`runs/eval/changes.md`](runs/eval/changes.md).
+The best system so far is the round-8 star cup, printed with a thin 0.9 mm wall, with the calm policy `star_live8a_s`
+(trained the same way as `star_live_s` on the round-3 cup). On 2048 test throws aimed the way a person aims (drag
+included) it catches **94.2%**, and it keeps 87.2% under the real loop's timing and dropouts (`--live_gaps`), 91.3%
+with the learned ball detector's error model. The r3 cup with `star_live_s` scores 87.6%, 81.2% and 84.9% on the same
+throws: the deeper cup lets far fewer balls bounce out (5.0% -> 1.5%). Every change and its before/after score:
+[`runs/eval/changes.md`](runs/eval/changes.md). The pictures below still show the r3 cup.
 
 | | |
 |---|---|
-| Catch rate | **87.6%** of 2048 throws at full realism; 81.2% with the live loop's wait, unseen throws, jitter and delays (84.9% with the learned detector's error model). The older `star_spec3_s` scored 86.3% on throws aimed with a drag shortcut, 79.8% on these |
-| Cup | Round-3 "star" cup, about 226 g printed: [`design/star/stl/star_r3_best_mm.stl`](design/star/stl/star_r3_best_mm.stl) |
-| Policy | [`runs/rl/star_live_s/params_best.pkl`](runs/rl/star_live_s/) (peak cup speed 0.63 m/s, still after the catch) |
+| Catch rate | **94.2%** of 2048 throws at full realism; 87.2% with the live loop's wait, unseen throws, jitter and delays (91.3% with the learned detector's error model). r3 with `star_live_s`: 87.6%, 81.2% and 84.9% |
+| Cup | Round-8 "star" cup, thin 0.9 mm wall, 91 g printed on a Bambu P1S in PLA (plus 15 g of support): [`design/star/stl/star_r8a_best_thin_mm.stl`](design/star/stl/star_r8a_best_thin_mm.stl) |
+| Policy | [`runs/rl/star_live8a_s/params_best.pkl`](runs/rl/star_live8a_s/) (peak cup speed 0.66 m/s, still after the catch) |
 | Cameras | Two 1080p webcams at 60 fps, 1.2 m apart, about 1.2 m behind the arm |
 
 <p align="center">
@@ -102,11 +104,11 @@ The complete copy, with every checkpoint, the AgileX URDF and all videos, is on 
 
 Simulation has levelled off, so the next steps are on the real rig:
 
-1. Print the r3 cup and drop a ball into it to check the simulated bounce.
+1. Print the r8a cup (thin wall) and drop a ball into it, to check the simulated bounce and how much the thin wall
+   flexes (the simulator treats it as rigid).
 2. Redo the arm system ID with the printed cup (`rig/arm/arm_response.py`, which moves the arm). The simulated arm was
-   fitted with a 110 g cup. r3 prints at about 185 g on the Bambu P1S in PLA (2 walls, 15% infill, as sliced by
-   OrcaSlicer with `scripts/design/slice_mass.py`), or about 84 g with the thin 0.9 mm wall
-   (`design/star/stl/star_r3_best_thin_mm.stl`).
+   fitted with a 110 g cup; r8a prints at 91 g on the Bambu P1S in PLA (2 walls, 15% infill, as sliced by OrcaSlicer
+   with `scripts/design/slice_mass.py`), and r3 at 185 g, or 84 g with the thin wall.
 3. Mount the webcams 1.2 m apart and calibrate them by following [`rig/cameras/README.md`](rig/cameras/README.md).
 4. Measure camera latency with an LED test, then build the live loop: cameras → detector → tracker → policy → arm at
    100 Hz.

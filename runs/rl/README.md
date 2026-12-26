@@ -32,7 +32,10 @@ matches the highest `eval/episode_caught` in `metrics.csv`. When comparing runs,
 
 The current best policy comes from a single chain of runs that started from scratch:
 `v2t_stereo_v2` -> `v2t_stereo_v2b` -> `v2t_stereo_v2c_s` -> `v2t_stereo_v2c_s_r` -> `e2_stereo_ft_s` -> `e2_60m_s`
--> `star_sc1_s` -> `star_sc2_s` -> `star_spec_s` -> `star_sc3_s` -> `star_spec3_s`.
+-> `star_sc1_s` -> `star_sc2_s` -> `star_spec_s` -> `star_sc3_s` -> `star_spec3_s` -> `star_aim_s` -> `star_caps_s`
+-> `star_caps_strong_s` -> `star_caps_still_s` -> `star_sc6_s` -> `star_sc8_s` -> `star_spec8a_s` -> `star_calm8a_s`
+-> `star_live8a_s` (the round-8 cup, thin wall). The table below covers the star-cup part up to round 3; the later
+steps are in the calm-policy and round tables further down.
 
 ## Current best line
 
@@ -42,7 +45,7 @@ The current best policy comes from a single chain of runs that started from scra
 | `star_sc2_s` | `star` near r1 (spread 0.08) | Round 2: designs near the round-1 winner, plus the soft-catch (cushion) reward | `star_sc1_s` (26.2M checkpoint) | 69.8% | Finished |
 | `star_spec_s` | `star` r2 | Specialist: one policy for the round-2 winner only | `star_sc2_s` | 85.6% | Finished |
 | `star_sc3_s` | `star` near r2 (spread 0.05) | Round 3: designs near the round-2 winner | `star_spec_s` | 84.4% | Finished |
-| `star_spec3_s` | `star` r3 | Specialist for the round-3 winner | `star_sc3_s` | 86.6% | **Current best policy.** Stopped at 29.5M on a plateau (`EXIT 143`; no note in the log, reason in commit 2e8199d) |
+| `star_spec3_s` | `star` r3 | Specialist for the round-3 winner | `star_sc3_s` | 86.6% | Best policy until the calm work. Stopped at 29.5M on a plateau (`EXIT 143`; no note in the log, reason in commit 2e8199d) |
 
 ## Calm-policy line (`docs/plans/calm_policy.md`)
 
@@ -96,6 +99,8 @@ training eval; the 2048-throw scores and calmness are in `runs/eval/changes.md`.
 | `star_spec8a_s` | `star` loft r8a | Specialist for round 8's search from r3 | `star_sc8_s` | 92.1% (9.2M) | Finished (23M). 92.9% vs 87.8% for the r3 control (p = 6e-15, `runs/eval/r8_wide.out`) |
 | `star_spec8d_s` | `star` loft r8d | Specialist for round 8's search d | `star_sc8_s` | 91.2% (18.4M) | Finished (23M). 91.1% vs 87.8% (p = 1e-7) |
 | `star_spec8_start_s` | `star` loft r3 | Round 8's control: r3 trained exactly like the winners | `star_sc8_s` | 86.9% (22.9M) | Finished (23M). 87.8% on the 2048 throws |
+| `star_calm8a_s` | `star` loft r8a, thin wall | Calm step 1 on the round-8 cup: hold-still cost (`--still 20`, ramped in over 6M steps), as `star_caps_still_s` on r3 | `star_spec8a_s` | 93.3% (19.7M) | Finished (24M) |
+| `star_live8a_s` | `star` loft r8a, thin wall | Calm step 2: the real loop's timing and dropouts (`--live_gaps`), as `star_live_s` on r3. **Current best** | `star_calm8a_s` | 87.9% (15.7M, live gaps) | Finished (24M). On the same 2048 throws: 94.2% vs 87.6% for `star_live_s` on r3 (p = 6e-23); 87.2% vs 81.2% with the live gaps, 91.3% vs 84.9% with the learned detector's model |
 
 ## Before the star cup
 
