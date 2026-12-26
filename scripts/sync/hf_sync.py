@@ -19,10 +19,10 @@ from huggingface_hub import CommitOperationCopy, CommitOperationDelete, HfApi, R
 ROOT = Path(__file__).resolve().parents[2]
 GITHUB = "https://github.com/abezh10/nero-catch"
 IGNORE = [".env", ".env.*", "**/.env", ".git/*", ".git", "**/.git/*", "**/__pycache__/*", "*.pyc", ".cache/*", "README.md",
-          ".gitignore", ".venv/*", ".venv-cad/*"]
+          ".gitignore", ".venv/*", ".venv-cad/*", ".venv-blenderproc/*"]
 # The Hub applies the repo's .gitignore server-side and silently drops matching files. The GitHub .gitignore excludes
 # checkpoints/videos/third_party on purpose, so the mirror gets its own that only keeps secrets out.
-HF_GITIGNORE = b"# Hugging Face mirror: complete copy, only secrets and environments are excluded\n.env\n.env.*\n__pycache__/\n*.pyc\n.venv/\n.venv-cad/\n"
+HF_GITIGNORE = b"# Hugging Face mirror: complete copy, only secrets and environments are excluded\n.env\n.env.*\n__pycache__/\n*.pyc\n.venv/\n.venv-cad/\n.venv-blenderproc/\n"
 
 
 def token():
