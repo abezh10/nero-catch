@@ -945,3 +945,79 @@
    dact_rms             0.047     0.046    0.060    0.064
    joint_path           8.110     7.607    9.888    9.176
 
+== star_live8a_s_r8a_exact  vs  star_live8a_s_r8a_exact_cor64
+   A: best: step 15,728,640 (eval 87.9%)  env 'obs=v3,aim=exact,star_print=thin'
+   B: best: step 15,728,640 (eval 87.9%)  env 'obs=v3,aim=exact,star_print=thin'
+   catch  A  94.2%   B  95.6%   (paired on 2048 identical throws: only A caught 1, only B caught 29, McNemar p = 5.77e-08)
+   bounced out  A  1.5%  B  0.2%   never in  A  4.2%  B  4.2%
+   metric            A median  B median    A p90    B p90
+   path_ratio           2.299     2.299    4.699    4.695
+   path_ratio_1hz       1.261     1.262    2.211    2.208
+   settle_s             0.110     0.110    0.140    0.140
+   to_go_0p3_m          0.075     0.074    0.121    0.121
+   speed_peaks          5.000     5.000    6.000    6.000
+   moves                3.000     3.000    4.000    4.000
+   jerk_ratio          35.496    35.856  102.224  106.185
+   rot_ratio            5.384     5.387   12.339   12.262
+   peak_speed           0.661     0.659    0.939    0.935
+   speed_after_0p5      0.034     0.028    0.075    0.063
+   dact_rms             0.066     0.066    0.084    0.084
+   joint_path           6.177     6.179    7.328    7.328
+
+== star_live8a_s_r8a_exact  vs  star_live8a_s_r8a_exact_cor71
+   A: best: step 15,728,640 (eval 87.9%)  env 'obs=v3,aim=exact,star_print=thin'
+   B: best: step 15,728,640 (eval 87.9%)  env 'obs=v3,aim=exact,star_print=thin'
+   catch  A  94.2%   B  95.3%   (paired on 2048 identical throws: only A caught 2, only B caught 24, McNemar p = 1.05e-05)
+   bounced out  A  1.5%  B  0.4%   never in  A  4.2%  B  4.3%
+   metric            A median  B median    A p90    B p90
+   path_ratio           2.299     2.298    4.699    4.700
+   path_ratio_1hz       1.261     1.262    2.211    2.208
+   settle_s             0.110     0.110    0.140    0.140
+   to_go_0p3_m          0.075     0.075    0.121    0.121
+   speed_peaks          5.000     5.000    6.000    6.000
+   moves                3.000     3.000    4.000    4.000
+   jerk_ratio          35.496    35.655  102.224  104.518
+   rot_ratio            5.384     5.387   12.339   12.262
+   peak_speed           0.661     0.660    0.939    0.937
+   speed_after_0p5      0.034     0.030    0.075    0.066
+   dact_rms             0.066     0.065    0.084    0.084
+   joint_path           6.177     6.176    7.328    7.323
+
+== star_live8a_s_r8a_exact  vs  star_live8a_s_r8a_exact_cor79
+   A: best: step 15,728,640 (eval 87.9%)  env 'obs=v3,aim=exact,star_print=thin'
+   B: best: step 15,728,640 (eval 87.9%)  env 'obs=v3,aim=exact,star_print=thin'
+   catch  A  94.2%   B  87.1%   (paired on 2048 identical throws: only A caught 153, only B caught 6, McNemar p = 5.81e-38)
+   bounced out  A  1.5%  B  8.7%   never in  A  4.2%  B  4.2%
+   metric            A median  B median    A p90    B p90
+   path_ratio           2.299     2.299    4.699    4.699
+   path_ratio_1hz       1.261     1.262    2.211    2.211
+   settle_s             0.110     0.110    0.140    0.140
+   to_go_0p3_m          0.075     0.075    0.121    0.121
+   speed_peaks          5.000     5.000    6.000    6.000
+   moves                3.000     3.000    4.000    4.000
+   jerk_ratio          35.496    34.974  102.224  101.168
+   rot_ratio            5.384     5.387   12.339   12.350
+   peak_speed           0.661     0.660    0.939    0.939
+   speed_after_0p5      0.034     0.043    0.075    0.095
+   dact_rms             0.066     0.066    0.084    0.084
+   joint_path           6.177     6.177    7.328    7.323
+
+== star_live8a_s_r8a_exact  vs  star_live8a_s_r8a_exact_cor87
+   A: best: step 15,728,640 (eval 87.9%)  env 'obs=v3,aim=exact,star_print=thin'
+   B: best: step 15,728,640 (eval 87.9%)  env 'obs=v3,aim=exact,star_print=thin'
+   catch  A  94.2%   B  62.7%   (paired on 2048 identical throws: only A caught 652, only B caught 7, McNemar p = 8.77e-183)
+   bounced out  A  1.5%  B 33.0%   never in  A  4.2%  B  4.2%
+   metric            A median  B median    A p90    B p90
+   path_ratio           2.299     2.298    4.699    4.700
+   path_ratio_1hz       1.261     1.262    2.211    2.211
+   settle_s             0.110     0.110    0.140    0.140
+   to_go_0p3_m          0.075     0.075    0.121    0.121
+   speed_peaks          5.000     5.000    6.000    6.000
+   moves                3.000     3.000    4.000    4.000
+   jerk_ratio          35.496    34.944  102.224  100.712
+   rot_ratio            5.384     5.386   12.339   12.313
+   peak_speed           0.661     0.660    0.939    0.939
+   speed_after_0p5      0.034     0.055    0.075    0.117
+   dact_rms             0.066     0.065    0.084    0.084
+   joint_path           6.177     6.176    7.328    7.314
+
