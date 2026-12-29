@@ -45,6 +45,7 @@ CD_NOM = 0.55
 SIGMA_A = 0.8                                # tracker process noise (m/s^2): unmodelled drag/spin
 SIG_PX_F, SIG_R_F = 3.0, 1.2                 # tracker's assumed detector noise (px), incl. residual calibration error
 SIG_T = 0.003                                # tracker's assumed timestamp uncertainty (s) after an LED latency test
+BALL_K, BALL_DAMP = 150000.0, 71.0              # "stiff" ball contact (MuJoCo direct solref): ~11 mm sink, COR ~0.75
 CAM_KEYS = ("c_cpos", "c_cR", "c_cf", "c_bpos", "c_bR", "c_bf", "c_lat", "c_lat_b", "c_exp", "c_ro", "c_ro_b",
             "c_phase", "c_sig_c", "c_sig_r", "c_rbias", "c_pdrop", "c_pout")   # per-camera parameters
 # Ball-detector error models (pick one with detector=...). Ranges are sampled per camera per throw and scaled by
@@ -280,7 +281,7 @@ class CatchCamMJX(CatchMJX):
         # passes through thin catcher walls (found 2026-11-23). "stiff": same COR (~0.75), ~11 mm sink, like a real ball.
         self.contact = contact
         if contact == "stiff":
-            m.geom_solref[self.ball_geom] = [-150000.0, -71.0]
+            m.geom_solref[self.ball_geom] = [-BALL_K, -BALL_DAMP]
             self.mx = mjx.put_model(m)
         self.sr0 = float(m.geom_solref[self.ball_geom, 1])
         self.mass_range = mass_range
