@@ -175,6 +175,9 @@ def main():
                     help="cam env: low-pass time constant (s) on the velocity command, 0 = off (e.g. 0.05)")
     ap.add_argument("--joint_vel_cost", type=float, default=0.0005,
                     help="cam env: cost per (rad/s)^2 of joint speed per step, summed over joints (e.g. 0.005)")
+    ap.add_argument("--ball_damp", default=None,
+                    help="cam env: ball contact damping drawn log-uniformly between these multiples of the nominal, "
+                         "'lo,hi' (default nominal +-20%%; 0.46,1.92 = drop-test COR 0.85-0.65)")
     ap.add_argument("--ready_pose", default="",
                     help="cam env: JSON with the start/wait pose 'q' (e.g. models/catch_ready_pose.json); default Q_READY")
     ap.add_argument("--lr_sched", default="none", choices=["none", "adaptive_kl"])
@@ -198,7 +201,7 @@ def main():
                   effort=a.effort, rot_effort=a.rot_effort, still=a.still, effort_ramp=a.effort_ramp / a.envs,
                   control=a.control, residual_scale=a.residual_scale, residual_penalty=a.residual_penalty,
                   live_gaps=a.live_gaps, act_tau=a.act_tau, joint_vel_cost=a.joint_vel_cost,
-                  ready_pose=a.ready_pose)
+                  ready_pose=a.ready_pose, ball_damp=None if a.ball_damp is None else [float(x) for x in a.ball_damp.split(",")])
         if a.catcher in ("star", "star_rib"):
             kw.update(star_spread=a.star_spread, star_smooth=a.star_smooth, star_family=a.star_family, star_print=a.star_print)
             if a.star_center:

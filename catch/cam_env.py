@@ -175,7 +175,7 @@ class CatchCamMJX(CatchMJX):
                  reward: str = "v1", aim: str = "shortcut", effort: float = 0.0, rot_effort: float = 0.0,
                  still: float = 0.0, effort_ramp: float = 0.0, control: str = "policy", residual_scale: float = 0.0,
                  residual_penalty: float = 0.0, live_gaps: bool = False, act_tau: float = 0.0,
-                 joint_vel_cost: float = 0.0005, ready_pose: str = "", **kw):
+                 joint_vel_cost: float = 0.0005, ready_pose: str = "", ball_damp=None, **kw):
         super().__init__(catcher, randomize=True, **kw)
         # reward "v1": intercept/align shaping against the true ball's drag-free path (CatchMJX._predict), which misses
         # where the ball really arrives by ~15 cm 1 s out; "v2": against the true path with drag and spin, fixed at reset.
@@ -197,6 +197,9 @@ class CatchCamMJX(CatchMJX):
         # act_tau: first-order low-pass (time constant in s, 0 = off) on the velocity command before it moves the joint
         # targets, on top of the arm controller's own smoothing (c_tau). The live loop must apply the same filter.
         self.act_tau = float(act_tau)
+        # ball contact damping per throw: None = nominal +-20%; (lo, hi) = log-uniform between these multiples of the
+        # nominal (stiff contact: 0.46-1.92 x 71 gives drop-test COR 0.85-0.65, scripts/physics/bounce_cal.py --stiff)
+        self.ball_damp = None if ball_damp is None else tuple(float(x) for x in np.log(np.asarray(ball_damp, float)))
         # joint_vel_cost: per (rad/s)^2 of joint speed, summed over the 7 joints, every step. Joint swings that cancel
         # at the cup cost nothing in effort/rot_effort but show up here.
         self.joint_vel_cost = float(joint_vel_cost)
@@ -649,7 +652,8 @@ class CatchCamMJX(CatchMJX):
 
         info = {"c_mc": U(kd[2], *self.mass_range), "c_mb": mb, "c_diff": d,
                 "c_kp": 1 + d * U(kd[3], -0.25, 0.25, (7,)), "c_kv": 1 + d * U(kd[4], -0.3, 0.4, (7,)),
-                "c_dd": 0.1 + d * U(kd[5], -0.05, 0.3, (7,)), "c_sr": self.sr0 * (1 + d * U(kd[6], -0.2, 0.2)),
+                "c_dd": 0.1 + d * U(kd[5], -0.05, 0.3, (7,)), "c_sr": (self.sr0 * (1 + d * U(kd[6], -0.2, 0.2)) if self.ball_damp is None
+                         else self.sr0 * jp.exp(d * U(kd[6], *self.ball_damp))),
                 "c_vscale": 1 - d * U(kd[7], 0.0, 0.15),
                 "c_adelay": jp.where(U(kd[10], 0.0, 1.0) < d, jax.random.randint(kd[8], (), 0, 4 if self.live_gaps else 3), 0),
                 "c_abuf": jp.zeros((4 if self.live_gaps else 3, 7)), "c_spin": spin, "c_cdrag": c_drag,
