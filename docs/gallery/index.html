@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nero catch gallery</title>
-<meta name="claude:search" content="Nero robot arm ball catching in simulation: every catch as video, calmer catching policy (CAPS), camera sim-to-real renders, smooth spline cup design">
+<meta name="claude:search" content="A results gallery for a simulated 7-joint robot arm that catches thrown tennis balls in a 3D-printed cup. Watch every benchmark catch as video, compare the cup designs, and read charts and a plain log of every change with its before and after catch rate.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root {
@@ -105,6 +105,10 @@ dialog video { display: block; width: 100%; height: auto; background: #111; }
 .pbar .mid { color: var(--ink2); text-align: center; flex: 1; }
 .frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px; background: var(--surface); }
 .frames img { width: 100%; height: auto; display: block; border-radius: 6px; }
+.log { list-style: none; padding: 0; max-width: 860px; margin: 8px 0; }
+.log li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 9px 0; border-bottom: 1px solid var(--line); margin: 0; }
+.log .tag { font-size: 0.8rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--chip); align-self: start; white-space: nowrap; color: var(--ink2); }
+.log .tag.kept { color: var(--good); } .log .tag.no { color: var(--warn); }
 footer { color: var(--ink2); font-size: 0.85rem; margin-top: 64px; border-top: 1px solid var(--line); padding-top: 16px; }
 footer p { max-width: none; }
 @media (max-width: 600px) { .frames { grid-template-columns: 1fr 1fr; } .clips { grid-template-columns: 1fr; } }
@@ -118,36 +122,38 @@ footer p { max-width: none; }
   <p>We're teaching a 7-joint AgileX Nero arm to catch an underhand-thrown tennis ball, from 3&ndash;5 m away, in a rigid
   3D-printed cup. Its only eyes are two ordinary webcams. Everything on this page is simulation: the policy learns with
   reinforcement learning on one GPU, and the cup's shape is searched in the same simulator with the policy in the loop.</p>
-  <p>The current policy, <code>star_live_s</code> on the round-3 star cup, catches <b>87.6%</b> of 2048 benchmark throws, and
-  moves a lot less than the one before it. With the real control loop's timing and dropouts it catches 81.2%, and 84.9% when
-  the ball detector makes the kind of errors our learned detector makes on realistic rendered frames.</p>
+  <p>The current system is the deeper round-8 cup, <b>r8a</b>, with its policy <code>star_live8a_s</code>. It catches <b>94.2%</b>
+  of 2048 benchmark throws, up from 87.6% with the round-3 cup, and moves as calmly. With the real control loop's timing and
+  dropouts it catches 87.2%, and 91.3% when the ball detector makes the kind of errors our learned detector makes on realistic
+  rendered frames. The cup prints at 91 g in PLA with a thin wall.</p>
   <nav>
-    <a href="#catches">Every catch</a><a href="#calm">A calmer arm</a><a href="#fixes">Bugs fixed</a>
-    <a href="#cameras">Cameras</a><a href="#cup">Smooth cup</a><a href="#how">How it works</a>
+    <a href="#catches">Every catch</a><a href="#deeper">A deeper cup</a><a href="#calm">A calmer arm</a><a href="#fixes">Bugs fixed</a>
+    <a href="#cameras">Cameras</a><a href="#cup">Smooth cup</a><a href="#changes">Every change</a><a href="#how">How it works</a>
     <a href="#story">History</a><a href="#next">Where it stands</a>
   </nav>
 </header>
 
 <div class="tiles">
-  <div class="tile"><div class="v">87.6%</div><div class="k">Benchmark</div>
-    <div class="s">2048 simulated throws, two webcams with noise, blur, delay and spin; <code>star_live_s</code>.</div></div>
-  <div class="tile"><div class="v">81.2%</div><div class="k">With the real loop's timing</div>
-    <div class="s">Up to 1 s wait before the throw, missed frames, 8&ndash;12 ms control steps, command delay.</div></div>
-  <div class="tile"><div class="v">84.9%</div><div class="k">Most realistic so far</div>
-    <div class="s">Real-loop timing plus the learned detector's errors, measured on rendered webcam frames.</div></div>
-  <div class="tile"><div class="v">0.63 m/s</div><div class="k">Peak cup speed</div>
-    <div class="s">Median per catch, down from 1.07. Still after the catch: 0.06 m/s, was 0.34.</div></div>
+  <div class="tile"><div class="v">94.2%</div><div class="k">Benchmark</div>
+    <div class="s">2048 simulated throws, two webcams with noise, blur, delay and spin. r3 cup: 87.6%.</div></div>
+  <div class="tile"><div class="v">87.2%</div><div class="k">With the real loop's timing</div>
+    <div class="s">Up to 1 s wait before the throw, missed frames, 8&ndash;12 ms control steps, command delay. r3: 81.2%.</div></div>
+  <div class="tile"><div class="v">91.3%</div><div class="k">Most realistic so far</div>
+    <div class="s">Real-loop timing plus the learned detector's errors, which are fewer than the simulator assumed. r3: 84.9%.</div></div>
+  <div class="tile"><div class="v">1.5%</div><div class="k">Bounce out</div>
+    <div class="s">Down from 5.0% with the r3 cup. Peak cup speed 0.66 m/s; still after the catch.</div></div>
 </div>
 <p class="src">From <code>runs/eval/changes.md</code>, which has every change with its before and after score. With 2048 throws a
 rate is good to about &plusmn;1 point. Numbers before 2026-12-15, including the old 86.3% headline, used throws aimed with a
 shortcut that left them about 0.29 m too high; aimed properly, the old best catches 79.8%.</p>
 
 <figure><video src="media/catches/throw_1.mp4" poster="media/catches/throw_1.jpg" autoplay controls muted loop playsinline preload="metadata"></video>
-<figcaption><b>Throw 1 of the benchmark.</b> Real time, then the arrival at 1/4 speed. Left: the whole throw. Right: a close-up
-that follows the cup. The cup is drawn as the smooth shape you'd print.</figcaption></figure>
+<figcaption><b>Throw 1 of the benchmark, r8a cup with <code>star_live8a_s</code>.</b> Real time, then the arrival at 1/4 speed.
+Left: the whole throw. Right: a close-up that follows the cup. The cup is drawn as the smooth shape you'd print.</figcaption></figure>
 
 <h2 id="catches">Every catch</h2>
-<p>These are the first 64 throws of the benchmark, not picked: everything the current policy does on them, caught or not.
+<p>These are the first 64 throws of the benchmark, not picked: everything the r8a cup and <code>star_live8a_s</code> do on them,
+caught or not.
 <b>Hover</b> over a clip to play it, <b>click</b> for a big player, and use <b>&larr; &rarr;</b> to step through.</p>
 <div class="chips" id="filters" role="group" aria-label="Filter clips by outcome"></div>
 <div class="clips" id="grid-main"></div>
@@ -158,15 +164,54 @@ inputs from the first detection on, and control steps vary between 8 and 12 ms.<
 <div class="clips" id="grid-live"></div>
 
 <h3>Waiting at the catch pose: why the ball bounces out</h3>
-<p>Three throws the current policy catches (throws <a href="#" data-open="throw_6.mp4">6</a>, <a href="#" data-open="throw_10.mp4">10</a>
-and <a href="#" data-open="throw_17.mp4">17</a> above), played by a policy that waits in the typical catch pose instead.
-It gets there with far less motion, but the ball hits a cup that isn't giving with it. <a href="#soft">More below.</a></p>
+<p>Three throws that <code>star_live_s</code> catches on the r3 cup, played on the same cup by a policy that waits in the typical
+catch pose instead. It gets there with far less motion, but the ball hits a cup that isn't giving with it.
+<a href="#soft">More below.</a></p>
 <div class="clips" id="grid-ready"></div>
+
+<h2 id="deeper">A deeper cup: rounds 7 and 8</h2>
+<p>The calm work (next section) showed that bounce-outs were something the arm couldn't fix on its own. So rounds 7 and 8 went
+back to the cup with a wider search. Both found deeper cups that catch about 5 points more than r3 with the same training.</p>
+<figure><img src="designs/deeper_cups.png" alt="Three cups at the same scale: r3, 197 mm tall; r7d, 224 mm; r8a, 227 mm" loading="lazy">
+<figcaption><b>r3 and the two round winners, same scale.</b> Both winners are about 3 cm taller (rim up to 224 and 227 mm, against
+197 mm), and their top ring sits at the search's height limit. Masses are as sliced for a Bambu P1S in PLA, support left out.
+STLs are in <code>design/star/stl/</code>.</figcaption></figure>
+
+<h3>What changed in the search</h3>
+<ul>
+  <li><b>A wider judge.</b> The policy that scores each cup trained on cups 2.4 times farther from r3 than round 6's judge did.</li>
+  <li><b>Four searches instead of one:</b> one from r3 and three from random printable cups, with twice the step size, 1600 designs
+  in all.</li>
+  <li><b>Real printed mass.</b> The old estimate added up the 216 collision tiles, which overlap, and put r3 at 239 g. Sliced in
+  OrcaSlicer it's 185 g. Under the old 250 g cap, deeper cups were ruled out before they were tried. Mass now comes from a formula
+  fitted to 21 sliced cups (within 4% of the slicer), the cap is 350 g, and mass only breaks near-ties.</li>
+  <li><b>A thin wall (round 8).</b> Spiral vase mode can't print these cups: the raised floor needs support, and Orca won't add
+  support in vase mode. A 0.9 mm wall, two printed lines, prints normally and saves nearly as much: r3 drops from 185 g to 84 g.
+  Round 8 gave the simulated arm the lighter cup.</li>
+</ul>
+
+<h3>Results</h3>
+<div class="chart" id="chart-rounds"></div>
+<p>Every winner beat its r3 control by 3&ndash;5 points, far outside chance (p &lt; 10<sup>&minus;6</sup> on the same 2048 throws).
+Most of the gain is bounce-outs: the taller wall keeps in balls that used to hop out. Then r8a went through the same two
+fine-tunes that made <code>star_live_s</code> on r3 (hold still after the catch, then the real loop's timing). The result,
+<code>star_live8a_s</code>, beats <code>star_live_s</code> by 6&ndash;7 points on all three benchmarks and moves about as much
+(peak 0.66 m/s against 0.63, 5 bursts each), while holding stiller after the catch (0.03 m/s against 0.06).</p>
+<p>The lighter cup isn't the reason: <code>star_live_s</code> on r3 at r3's real printed mass (185 g, not the simulator's old
+247 g) scores 88.3%, no real change from 87.6%. Two caveats. The simulator treats the 0.9 mm wall as rigid, so a drop test on
+the print should check that it doesn't flex or rattle. And the top ring hit its height limit in both rounds, so a deeper cup
+still might do better.</p>
+
+<h3>Same throws, old cup</h3>
+<p>Four benchmark throws that r3 with <code>star_live_s</code> bounces out and r8a catches (r8a's versions:
+<a href="#" data-open="throw_9.mp4">9</a>, <a href="#" data-open="throw_15.mp4">15</a>, <a href="#" data-open="throw_33.mp4">33</a>
+and <a href="#" data-open="throw_41.mp4">41</a> in the grid above). On the first 64 throws r8a drops 3 and r3 drops 11.</p>
+<div class="clips" id="grid-r3"></div>
 
 <h2 id="calm">A calmer arm</h2>
 <p>The goal: work out early where the ball will be, get there in one smooth move, then make small corrections. Where we
 started, the cup travelled twice the direct distance, had about 7 separate bursts of speed per catch, and was still moving
-after it had the ball.</p>
+after it had the ball. All of this was worked out on the r3 cup; the r8a cup then got the same final two fine-tunes.</p>
 
 <div class="chart" id="chart-steps"></div>
 
@@ -185,9 +230,10 @@ reward for catching. CAPS changes the network's updates directly, in every train
 one training run, scored on the same 2048 throws. Hover for details.</p>
 <div class="chart" id="chart-trade"></div>
 
-<p>The hollow point is a check, not a policy you could deploy: the current policy given the true ball position instead of the
-camera tracker. It catches 93.6%, and its commands jitter half as much. So the tracker's noise causes most of the misses and
-about half the jitter; the other half is the policy's own style.</p>
+<p>The hollow point is a check, not a policy you could deploy: <code>star_live_s</code> given the true ball position instead of
+the camera tracker. It catches 93.6%, and its commands jitter half as much. So the tracker's noise causes most of the misses and
+about half the jitter; the other half is the policy's own style. The deeper r8a cup, with the cameras, now catches a little more
+than that (94.2%).</p>
 
 <h3>Why the bursts: the joints, not the cup</h3>
 <p>The cup only moves about 16 cm per catch, but the joints turn 4.4 rad between them to get it there. The arm waits in a fixed
@@ -290,12 +336,80 @@ is the smooth surface through the same points; that's what the clips above show.
 lean and sit at its own height, joined into a smooth wall by splines.</p>
 <figure><img src="designs/loft_examples.png" alt="Four loft cups: r3 as a loft code, rings leaning toward the thrower, a hooked lip, and both, with cross-sections" loading="lazy">
 <figcaption><b>Loft cups.</b> Rings (blue) at different heights, joined up the wall. Bottom: the cut through the middle, ball at rest
-dashed. All four pass the print check (ball clearance, overhangs, lip depth, mass under 250 g).</figcaption></figure>
+dashed. All four pass the print check (ball clearance, overhangs, lip depth, mass).</figcaption></figure>
 <p>Round 6 searched this family around r3, with the calm policy as the judge. The winner scored 88.8% against 88.1% for r3,
-a tie (p = 0.38), and it barely leans: its ring offsets are &minus;5.6 to +0.8 mm of the 30 mm allowed. So r3 stays, and
-leaning rings aren't buying catches.</p>
+a tie (p = 0.38), and it barely leans: its ring offsets are &minus;5.6 to +0.8 mm of the 30 mm allowed. Leaning rings
+aren't buying catches. The wider rounds 7 and 8 in the same family did find a better cup, by going deeper
+(<a href="#deeper">above</a>).</p>
 <figure class="narrow"><img src="designs/r6_vs_r3_sections.png" alt="Cross-sections of the round-6 winner against the round-3 cup, nearly identical" loading="lazy">
 <figcaption><b>Round-6 winner against r3,</b> cut through the middle. Nearly the same cup.</figcaption></figure>
+
+<h2 id="changes">Every change, and what it did</h2>
+<p>Every row of <code>runs/eval/changes.md</code> in plain words, in order. Each score is on the same 2048 throws as the one it's
+compared with; differences under about 2 points are noise. The four bug fixes are <a href="#fixes">above</a>.</p>
+
+<h3>Making the benchmark honest</h3>
+<ol class="log">
+  <li><span><b>Inputs that allow for air drag</b> (where and when the ball will pass the cup). Same policy, new inputs unused:
+  86.7% against 86.6%. No change on its own; later training uses them.</span><span class="tag kept">kept</span></li>
+  <li><span><b>Throws aimed properly.</b> The old throws arrived 0.29 m too high and the policy had learned them. The old best fell
+  from 86.6% to 79.8% on the new throws, which became the benchmark.</span><span class="tag kept">kept</span></li>
+  <li><span><b>Retrained on the new throws</b> (<code>star_aim_s</code>): 88.6%.</span><span class="tag kept">kept</span></li>
+  <li><span><b>A reward measured against the ball's true path,</b> plus less exploration (<code>star_calm1_s</code>): 86.4%, 2.2 points
+  below the plain retrain, and no calmer.</span><span class="tag no">not kept</span></li>
+</ol>
+
+<h3>Calming the arm</h3>
+<ol class="log">
+  <li><span><b>Motion costs in the reward</b> (cup travel, turning, moving after the catch) at three strengths: 87.5, 86.7 and 86.8%.
+  Still 7 speed bursts; only the motion after the catch dropped.</span><span class="tag no">not kept</span></li>
+  <li><span><b>CAPS smoothness loss, weak</b> (0.1): 87.9%, commands 31% smoother, still 6 bursts.</span><span class="tag">step</span></li>
+  <li><span><b>CAPS at ten times the weight</b> (1.0): 88.0%, peak cup speed 1.06 to 0.75 m/s, 5 bursts. The change that worked.</span>
+  <span class="tag kept">kept</span></li>
+  <li><span><b>CAPS at three times again</b> (3.0): calmer (4 bursts) but 84.0%.</span><span class="tag no">not kept</span></li>
+  <li><span><b>A cost for moving after the catch:</b> the cup stops (0.37 to 0.07 m/s) at no catch cost, 88.0%.</span>
+  <span class="tag kept">kept</span></li>
+  <li><span><b>A hand-written catch planner, no learning:</b> one calm move, but it arrives late because the catch point still moves
+  about 26 cm after the tracker locks on. 15.3%, then 26.6% after improvements.</span><span class="tag no">not kept</span></li>
+  <li><span><b>The planner plus a small learned correction</b> (capped at 25% of joint speed): 25.0%. The late arrivals are too big
+  to correct.</span><span class="tag no">not kept</span></li>
+  <li><span><b>A low-pass filter on the commands</b> (50 and 100 ms): 82.1 and 77.9%. Each speed burst it removed cost about 5
+  points.</span><span class="tag no">not kept</span></li>
+  <li><span><b>Retuning how much the tracker trusts the cameras</b> (5 settings): the current setting is best.</span>
+  <span class="tag">no change</span></li>
+  <li><span><b>A cost on joint speed</b> (10&times; and 40&times;): 86.2 and 84.2%, joint motion barely changed.</span>
+  <span class="tag no">not kept</span></li>
+  <li><span><b>Waiting in the typical catch pose</b> (three versions, one with a reward for giving with the ball): about 82.5%.
+  A third less joint motion, but twice the bounce-outs (<a href="#soft">soft hands</a>).</span><span class="tag no">not kept</span></li>
+  <li><span><b>Control: the same extra training with nothing changed:</b> 87.7%. So the losses above come from the changes, not
+  from retraining.</span><span class="tag">check</span></li>
+</ol>
+
+<h3>The real loop and the cameras</h3>
+<ol class="log">
+  <li><span><b>The real loop's timing and dropouts,</b> calm policy untrained on them: 36.6%. With no ball inputs before the throw,
+  the arm drifted while it waited.</span><span class="tag">check</span></li>
+  <li><span><b>Trained with them</b> (<code>star_live_s</code>): 81.2% under the gaps, 87.6% on the normal benchmark, and calmer
+  (peak 0.63 m/s).</span><span class="tag kept">kept</span></li>
+  <li><span><b>Ball-detector errors measured on rendered webcam frames:</b> the colour detector costs 6&ndash;7 points; the learned
+  detector errs less than the simulator assumed (90.9% for the calm policy, 84.9% for <code>star_live_s</code> with the real loop's
+  timing).</span><span class="tag">check</span></li>
+  <li><span><b>The true ball position instead of the cameras:</b> 93.6%. The tracker's noise causes most misses.</span>
+  <span class="tag">check</span></li>
+</ol>
+
+<h3>The cup</h3>
+<ol class="log">
+  <li><span><b>Round 6, leaning rings</b> near r3: 88.8% against 88.1%, a tie, and the winner barely leans.</span>
+  <span class="tag no">not kept</span></li>
+  <li><span><b>Cup mass as sliced by OrcaSlicer,</b> cap raised to 350 g. On its own it changes nothing (<code>star_live_s</code>
+  on r3 at its printed mass: 88.3%), but it let deeper cups into the search.</span><span class="tag kept">kept</span></li>
+  <li><span><b>Round 7, wider search:</b> r7d 92.1% and r7a 91.6%, against 86.9% for r3 with the same training.</span>
+  <span class="tag">step</span></li>
+  <li><span><b>Round 8, thin 0.9 mm wall:</b> r8a 92.9% and r8d 91.1%, against 87.8% for r3.</span><span class="tag kept">kept</span></li>
+  <li><span><b>r8a through the calm fine-tunes</b> (<code>star_live8a_s</code>): 94.2%, 87.2% with the real loop's timing and 91.3%
+  with the learned detector's errors too. The current best.</span><span class="tag kept">kept</span></li>
+</ol>
 
 <h2 id="how">How it works</h2>
 <p>Every throw runs the loop at the top of this diagram. Every round of cup design runs the loop at the bottom.</p>
@@ -472,36 +586,34 @@ things worse; keep them 1.2 m apart.</p>
 stays in frame, but tracking blows up near the cup more often. From <code>runs/eval/baseline_sweep.out</code>.</figcaption></figure>
 
 <h2 id="next">Where it stands</h2>
-<p>The current policy, <code>star_live_s</code>, against the calmness targets from the plan:</p>
+<p>The current system, the r8a cup with <code>star_live8a_s</code>, against the targets from the calm-policy plan. "Before" is
+<code>star_aim_s</code> on r3, the last policy before the calm work.</p>
 <div class="wide-table"><table>
   <tr><th>Target</th><th>Before</th><th>Now</th><th></th></tr>
-  <tr><td>Catch rate at least 84%</td><td>88.6%</td><td>87.6%</td><td>met</td></tr>
-  <tr><td>Cup path at most 1.5&times; the direct distance (slow motion, 1 Hz)</td><td>1.5&times;</td><td>1.25&times;</td><td>met</td></tr>
-  <tr><td>Peak cup speed at most 0.8 m/s</td><td>1.06 m/s</td><td>0.63 m/s</td><td>met</td></tr>
-  <tr><td>Still after the catch</td><td>0.41 m/s</td><td>0.06 m/s</td><td>met</td></tr>
+  <tr><td>Catch rate at least 84%</td><td>88.6%</td><td>94.2%</td><td>met</td></tr>
+  <tr><td>Cup path at most 1.5&times; the direct distance (slow motion, 1 Hz)</td><td>1.5&times;</td><td>1.26&times;</td><td>met</td></tr>
+  <tr><td>Peak cup speed at most 0.8 m/s</td><td>1.06 m/s</td><td>0.66 m/s</td><td>met</td></tr>
+  <tr><td>Still after the catch</td><td>0.41 m/s</td><td>0.03 m/s</td><td>met</td></tr>
   <tr><td>At most 2 speed bursts per catch</td><td>7</td><td>5</td><td>not met</td></tr>
 </table></div>
 <p>The remaining bursts come from the joints reconfiguring out of the waiting pose, and removing them so far costs catches.
 Options from here:</p>
 <ol>
-  <li><b>Move on to the real rig (recommended).</b> The policy is close to the targets and catches well. The biggest unknown now
-  is the real cameras, and that needs the webcams mounted.</li>
-  <li><b>Test a soft liner in the cup.</b> Foam would absorb the impact that the arm's motion absorbs today, which could make the
-  calm waiting-pose policy work. First a 15-minute check in simulation: lower the ball's bounce off the cup and re-score.</li>
-  <li><b>Wait halfway between the old pose and the catch pose.</b> Probably part of the calm for part of the catch loss. One run,
-  about an hour.</li>
+  <li><b>Move on to the real rig (recommended).</b> Print r8a with the thin wall (<code>design/star/stl/star_r8a_best_thin_mm.stl</code>,
+  91 g plus 15 g of support under the floor) and drop-test it. Redo system ID with it; at 91 g it's close to the 110 g cup the arm
+  model was fitted with. Then mount the webcams 1.2 m apart and calibrate them, build the live loop (cameras &rarr; detector
+  &rarr; tracker &rarr; policy &rarr; arm at 100 Hz), and run an LED test for the real camera delay.</li>
+  <li><b>One more cup round with a higher height limit.</b> Both rounds pushed the top ring to its limit. About 4.5 GPU-hours.</li>
+  <li><b>A soft liner in the cup.</b> Less pressing now that only 1.5% of balls bounce out.</li>
 </ol>
-<p>On the rig: print the round-3 cup and drop-test it, redo system ID with the printed 239 g cup (the arm model was fitted with a
-110 g one), mount the webcams 1.2 m apart and calibrate them, then build the live loop (cameras &rarr; detector &rarr; tracker
-&rarr; policy &rarr; arm at 100 Hz) and an LED test for the real camera delay.</p>
 
 <footer>
 <p>All catch rates on this page are from simulation. The numbers come from <code>runs/eval/changes.md</code>, <code>README.md</code>,
 <code>design/README.md</code>, <code>runs/rl/README.md</code> and <code>runs/eval/</code>.</p>
 <p>Rebuild from the repository root: <code>bash docs/gallery/_build/catches.sh</code> (catch clips, CPU, about 10 minutes),
 <code>python docs/gallery/_build/camera_frames.py</code> (rendered webcam stills), <code>bash docs/gallery/_build/charts.sh</code>,
-<code>bash docs/gallery/_build/designs.sh</code> and <code>bash docs/gallery/_build/videos.sh</code> (older figures and videos).
-Updated 2026-12-23.</p>
+<code>bash docs/gallery/_build/designs.sh</code> (cup renders; <code>designs.sh deeper</code> for the round-7/8 figure) and
+<code>bash docs/gallery/_build/videos.sh</code> (older videos). Updated 2026-12-28.</p>
 </footer>
 </main>
 
@@ -521,9 +633,10 @@ Updated 2026-12-23.</p>
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const BADGE = { "caught": ["caught", "✓"], "bounced out": ["bounced", "↺"], "missed": ["missed", "✕"] };
   const groups = { main: CLIPS.filter(c => c.video.startsWith("throw_")), live: CLIPS.filter(c => c.video.startsWith("live_")),
-                   ready: CLIPS.filter(c => c.video.startsWith("ready_")) };
+                   ready: CLIPS.filter(c => c.video.startsWith("ready_")), r3: CLIPS.filter(c => c.video.startsWith("r3_")) };
   const meta = c => `${c.flight_s} s flight · ball ${c.ball_speed} m/s · cup moved ${c.cup_travel_cm} cm, peak ${c.peak_cup_speed} m/s`;
-  const title = c => (c.video.startsWith("live_") ? "Real-loop timing, throw " : c.video.startsWith("ready_") ? "Waiting-pose policy, throw " : "Throw ") + c.throw;
+  const PRE = { live_: "Real-loop timing, throw ", ready_: "Waiting-pose policy, r3 cup, throw ", r3_: "r3 cup, throw " };
+  const title = c => (PRE[c.video.slice(0, c.video.indexOf("_") + 1)] || "Throw ") + c.throw;
 
   // grid cards: hover plays the clip in place, click opens the big player
   function fill(key) {
@@ -601,19 +714,10 @@ Updated 2026-12-23.</p>
   const f = (v, d = 1) => v.toFixed(d);
   const ticks = (lo, hi, n) => Array.from({ length: n + 1 }, (_, i) => lo + (hi - lo) * i / n);
 
-  // 1. the changes in order: three small multiples on the same rows
-  (function () {
-    const S = [
-      ["Old best, old (too easy) throws", "star_spec3_s", 86.6, 1.07, 0.34, true],
-      ["Same policy, properly aimed throws", "star_spec3_s", 79.8, 1.06, 0.43],
-      ["Retrained on the aimed throws", "star_aim_s", 88.6, 1.06, 0.41],
-      ["+ CAPS smoothness loss", "star_caps_strong_s", 88.0, 0.75, 0.37],
-      ["+ hold still after the catch", "star_caps_still_s", 88.0, 0.75, 0.07],
-      ["+ trained with real-loop timing", "star_live_s", 87.6, 0.63, 0.06],
-    ];
-    const P = [["Catch rate", 100, v => f(v) + "%", 2], ["Peak cup speed (m/s)", 1.2, v => f(v, 2), 3], ["Cup speed after the catch (m/s)", 0.5, v => f(v, 2), 4]];
+  // small multiples of bars on shared rows: S rows [label, run, v1, v2, v3, faded], P panels [name, max, format, index]
+  function bars(id, S, P, cap, label) {
     const L = 250, PW = 200, G = 26, T = 46, RH = 32, W = L + 3 * PW + 2 * G + 40, H = T + S.length * RH + 8;
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Catch rate, peak cup speed and speed after the catch for each change, in order">`;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">`;
     P.forEach(([name, max, fmt, k], j) => {
       const x0 = L + j * (PW + G);
       s += `<text class="t" x="${x0}" y="20" style="font-size:13px">${name}</text>`;
@@ -626,9 +730,43 @@ Updated 2026-12-23.</p>
       });
     });
     S.forEach((r, i) => { s += `<text x="0" y="${T + i * RH + 10}" class="ink" ${r[5] ? 'style="font-style:italic"' : ""}>${r[0]}</text>`; });
-    s += "</svg>";
-    $("chart-steps").innerHTML = s + `<div class="cap"><b>The changes that stuck, in order,</b> each scored on the same 2048 throws
-      (the faded top row on the old throws). Catch held at 88% while peak speed fell 41% and the cup learned to stop.</div>`;
+    $(id).innerHTML = s + `</svg><div class="cap">${cap}</div>`;
+  }
+
+  // 1. the changes in order
+  (function () {
+    const S = [
+      ["Old best, old (too easy) throws", "star_spec3_s", 86.6, 1.07, 0.34, true],
+      ["Same policy, properly aimed throws", "star_spec3_s", 79.8, 1.06, 0.43],
+      ["Retrained on the aimed throws", "star_aim_s", 88.6, 1.06, 0.41],
+      ["+ CAPS smoothness loss", "star_caps_strong_s", 88.0, 0.75, 0.37],
+      ["+ hold still after the catch", "star_caps_still_s", 88.0, 0.75, 0.07],
+      ["+ trained with real-loop timing", "star_live_s", 87.6, 0.63, 0.06],
+      ["+ deeper round-8 cup (r8a)", "star_live8a_s", 94.2, 0.66, 0.03],
+    ];
+    bars("chart-steps", S, [["Catch rate", 100, v => f(v) + "%", 2], ["Peak cup speed (m/s)", 1.2, v => f(v, 2), 3], ["Cup speed after the catch (m/s)", 0.5, v => f(v, 2), 4]],
+      `<b>The changes that stuck, in order,</b> each scored on the same 2048 throws (the faded top row on the old throws). On r3,
+      catch held at 88% while peak speed fell 41% and the cup learned to stop; the deeper r8a cup then added 6.6 points.`,
+      "Catch rate, peak cup speed and speed after the catch for each change, in order");
+  })();
+
+  // 1b. cup rounds 7 and 8: each winner against r3 with the same training
+  (function () {
+    const S = [
+      ["Round 7: r3 (control)", "star_spec7_start_s", 86.9, 5.8, 7.3, true],
+      ["Round 7: r7a", "star_spec7a_s", 91.6, 1.5, 6.9],
+      ["Round 7: r7d", "star_spec7d_s", 92.1, 2.6, 5.3],
+      ["Round 8: r3 (control)", "star_spec8_start_s", 87.8, 4.5, 7.7, true],
+      ["Round 8: r8d", "star_spec8d_s", 91.1, 1.3, 7.6],
+      ["Round 8: r8a", "star_spec8a_s", 92.9, 1.4, 5.7],
+      ["Calm policy: r3", "star_live_s", 87.6, 5.0, 7.4, true],
+      ["Calm policy: r8a (current)", "star_live8a_s", 94.2, 1.5, 4.2],
+    ];
+    const pct = v => f(v) + "%";
+    bars("chart-rounds", S, [["Caught", 100, pct, 2], ["Bounced out", 8, pct, 3], ["Never reached the cup", 8, pct, 4]],
+      `<b>Each winner against r3 (faded) with the same training,</b> on the same 2048 throws. The three columns add up to 100%.
+      Round 7 used the normal wall's mass, round 8 the thin wall's.`,
+      "Catch, bounce-out and never-reached rates for the round 7 and 8 cups against r3");
   })();
 
   // 2. cup speed over one throw, before and after (crosshair tooltip)
@@ -650,13 +788,9 @@ Updated 2026-12-23.</p>
       <circle id="xb" r="4" style="fill:var(--s2);stroke:var(--surface);stroke-width:2;visibility:hidden"/><circle id="xa" r="4" style="fill:var(--s1);stroke:var(--surface);stroke-width:2;visibility:hidden"/>
       <rect id="xr" x="${ml}" y="${mt}" width="${iw}" height="${ih}" style="fill:transparent"/></g></svg>`;
     const box = $("chart-speed");
-    box.innerHTML = `<div class="legend"><span><i style="background:var(--s2)"></i>before calming (star_aim_s)</span><span><i style="background:var(--s1)"></i>after (star_live_s, current)</span></div>` + s +
-      `<div class="cap"><b>Cup speed on the same throw, before and after</b> (benchmark throw ${D.throw},
-      <a href="#" data-open="throw_${D.throw}.mp4">watch it</a>; both policies catch it). Before: a 1.3 m/s spike and 7 bursts.
-      After: half the peak, but still 5 bursts on top of one move.</div>`;
-    box.querySelector("[data-open]").addEventListener("click", e => {
-      e.preventDefault(); const c = groups.main.find(x => x.video === `throw_${D.throw}.mp4`); if (c) { filter = "all"; open("main", c); }
-    });
+    box.innerHTML = `<div class="legend"><span><i style="background:var(--s2)"></i>before calming (star_aim_s)</span><span><i style="background:var(--s1)"></i>after (star_live_s)</span></div>` + s +
+      `<div class="cap"><b>Cup speed on the same throw, before and after,</b> r3 cup (benchmark throw ${D.throw}; both policies
+      catch it). Before: a 1.3 m/s spike and 7 bursts. After: half the peak, but still 5 bursts on top of one move.</div>`;
     const svg = box.querySelector("svg"), xr = $("xr"), xh = $("xh"), xa = $("xa"), xb = $("xb");
     xr.addEventListener("pointermove", e => {
       const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
@@ -676,7 +810,8 @@ Updated 2026-12-23.</p>
     const E = [
       ["Retrained on aimed throws (before calming)", "star_aim_s", 88.6, 1.06, "7", "k", [-10, -12, "end", "before calming"]],
       ["CAPS + hold still", "star_caps_still_s", 88.0, 0.75, "5", "k"],
-      ["+ real-loop timing: current best", "star_live_s", 87.6, 0.63, "5", "k", [-12, -10, "end", "current best"]],
+      ["+ real-loop timing", "star_live_s", 87.6, 0.63, "5", "k", [-12, -10, "end", "r3 calm policy"]],
+      ["Same training on the deeper r8a cup: current best", "star_live8a_s", 94.2, 0.66, "5", "k", [-12, -8, "end", "r8a cup: current best"]],
       ["Reward against the true path", "star_calm1_s", 86.4, 1.07, "7", "d"],
       ["Motion costs, weight 2", "star_calm_w2_s", 87.5, 1.10, "7", "d"],
       ["Motion costs, weight 5", "star_calm_w5_s", 86.7, 1.08, "7", "d"],
@@ -712,9 +847,10 @@ Updated 2026-12-23.</p>
     });
     s += "</svg>";
     const rows = E.map(e => `<tr><td>${e[0]}</td><td><code>${e[1]}</code></td><td>${f(e[2])}%</td><td>${f(e[3], 2)}</td><td>${e[4]}</td></tr>`).join("");
-    $("chart-trade").innerHTML = `<div class="legend"><span><i style="background:var(--s1)"></i>kept: the path to the current policy</span>
+    $("chart-trade").innerHTML = `<div class="legend"><span><i style="background:var(--s1)"></i>kept: the path to the current system</span>
       <span><i style="background:var(--s2)"></i>tried, not kept</span><span><i class="ring"></i>check only</span></div>` + s +
-      `<div class="cap"><b>Calmer costs catches.</b> Up and to the left is better. Only the blue path stayed calm and above 87%.</div>
+      `<div class="cap"><b>Calmer costs catches.</b> Up and to the left is better. On r3 only the blue path stayed calm and above
+      87%; the deeper cup lifted the whole trade-off. Every point is on r3 except the top blue one.</div>
       <details><summary>Show as a table</summary><div class="wide-table"><table><tr><th>Run</th><th>Name</th><th>Catch</th><th>Peak speed (m/s)</th><th>Speed bursts</th></tr>${rows}</table></div></details>`;
   })();
 
