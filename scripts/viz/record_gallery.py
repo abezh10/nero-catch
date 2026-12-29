@@ -30,13 +30,13 @@ from watch_throws import draw_extras  # noqa: E402
 W, H, BAR, FPS, DT = 480, 360, 40, 50, 0.01
 
 
-def build_model(u):
+def build_model(u, thin=False):
     """The catch scene with the cup's smooth printable shape as a visual mesh; collision tiles hidden (group 3)."""
     scene, _ = star_build.write_model(u, "gallery")
     spec = mujoco.MjSpec.from_file(str(scene))
     for f in (ROOT / "models/nero_catcher_gallery.xml", scene):
         f.unlink(missing_ok=True)
-    solid = SC.mesh(jp.asarray(u))[1]
+    solid = SC.mesh(jp.asarray(u), wall_t=SC.THIN_T if thin else SC.WALL_T)[1]
     mesh = spec.add_mesh()
     mesh.name, mesh.uservert, mesh.userface = "cup_smooth", solid.vertices.astype(np.float32).ravel(), solid.faces.astype(np.int32).ravel()
     g = spec.body("cup").add_geom()
@@ -61,13 +61,14 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--prefix", default="throw_")
     ap.add_argument("--label", default="", help="text at the start of each clip's top bar")
+    ap.add_argument("--thin", action="store_true", help="draw the cup with the thin printed wall (SC.THIN_T)")
     a = ap.parse_args()
     ids = (list(range(int(a.throws.split("-")[0]), int(a.throws.split("-")[1]) + 1)) if "-" in a.throws
            else [int(t) for t in a.throws.split(",")])
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     z = np.load(a.record)
     rec = {k: z[k] for k in ("qpos", "bp", "bv", "cup_c", "caught", "inside", "alive")}
-    m = build_model(np.asarray(json.loads(Path(a.design).read_text())["u"], np.float32))
+    m = build_model(np.asarray(json.loads(Path(a.design).read_text())["u"], np.float32), a.thin)
     d = mujoco.MjData(m)
     adr, site = m.joint("ball").qposadr[0], m.site("cup_center").id
     r = mujoco.Renderer(m, H, W, max_geom=4000)

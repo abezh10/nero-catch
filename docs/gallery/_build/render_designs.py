@@ -1,8 +1,9 @@
 """Render every catcher design STL (MuJoCo offscreen, EGL) to docs/gallery/designs/render_<name>.png + a contact sheet,
 then the star-cup winners (rounds 1-3) side by side (designs/star_r3.png, + a copy of the star section figures) and the
-main cups in the order they were made, at one scale (designs/cup_lineage.png).
+main cups in the order they were made, at one scale (designs/cup_lineage.png), and the deeper round-7/8 cups next to
+r3 (designs/deeper_cups.png).
     MUJOCO_GL=egl python docs/gallery/_build/render_designs.py [extra_name=path.stl ...]
-    MUJOCO_GL=egl python docs/gallery/_build/render_designs.py star lineage     # only these figures
+    MUJOCO_GL=egl python docs/gallery/_build/render_designs.py star lineage deeper     # only these figures
 """
 import json
 import os
@@ -42,6 +43,9 @@ LINEAGE = [("v1 (by hand)", "design/manual/Nero_Catcher_Cup.stl", (0.55, 0.60, 0
            ("v3 (by hand, printed)", "design/manual/catcher_v3.stl", (0.92, 0.41, 0.20)),
            ("e2 (parametric search)", "design/legacy/stl/catcher_rigidE2_2_mm_merged.stl", (0.38, 0.31, 0.84)),
            ("star r3 (current)", "design/star/stl/star_r3_best_mm.stl", (0.11, 0.69, 0.48))]
+DEEPER = [("r3, 185 g printed", "design/star/stl/star_r3_best_mm.stl", (0.62, 0.64, 0.67)),     # masses: OrcaSlicer, no support
+          ("r7d, 205 g printed", "design/star/stl/star_r7d_best_mm.stl", (0.16, 0.47, 0.84)),
+          ("r8a (current), 91 g thin", "design/star/stl/star_r8a_best_thin_mm.stl", (0.11, 0.69, 0.48))]
 
 
 def slug(s):
@@ -101,23 +105,31 @@ def render_star():
     print("rendered star_r3.png, copied", STAR_FIGURES)
 
 
-def render_lineage():
-    """designs/cup_lineage.png: the main cups in the order they were made, same scale and viewpoint, large labels."""
-    extents = [float(trimesh.load(ROOT / p).extents.max()) for _, p, _ in LINEAGE]
+def render_row(cups, name, scale=0.8, elevation=-35):
+    """designs/<name>: the given (label, stl, rgb) cups side by side, same scale and viewpoint, large labels."""
+    extents = [float(trimesh.load(ROOT / p).extents.max()) for _, p, _ in cups]
     size = max(e * (0.001 if e > 2 else 1) for e in extents)     # mm -> m, as in render()
     with tempfile.TemporaryDirectory() as tmp:
-        panels = [render(label, str(ROOT / p), rgb, Path(tmp) / f"lineage_{k}.png", azimuth=-20, elevation=-35,
-                         scale_to=0.8 * size, font_size=34) for k, (label, p, rgb) in enumerate(LINEAGE)]
+        panels = [render(label, str(ROOT / p), rgb, Path(tmp) / f"row_{k}.png", azimuth=-20, elevation=elevation,
+                         scale_to=scale * size, font_size=34) for k, (label, p, rgb) in enumerate(cups)]
         sheet = Image.new("RGB", (len(panels) * W, H), (252, 252, 251))
         for k, p in enumerate(panels):
             sheet.paste(Image.open(p), (k * W, 0))
-    sheet.save(OUT / "cup_lineage.png")
-    print("rendered cup_lineage.png")
+    sheet.save(OUT / name)
+    print("rendered", name)
+
+
+def render_lineage():
+    render_row(LINEAGE, "cup_lineage.png")
+
+
+def render_deeper():
+    render_row(DEEPER, "deeper_cups.png", scale=0.85, elevation=-20)    # low view: shows the wall height
 
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    only = {"star": render_star, "lineage": render_lineage}
+    only = {"star": render_star, "lineage": render_lineage, "deeper": render_deeper}
     if args and all(a in only for a in args):
         for a in args:
             only[a]()
@@ -132,4 +144,4 @@ if __name__ == "__main__":
         sheet.paste(Image.open(o), ((i % cols) * W, (i // cols) * H))
     sheet.save(OUT / "all_designs.png")
     print("rendered", [o.name for o in outs])
-    render_star(); render_lineage()
+    render_star(); render_lineage(); render_deeper()
