@@ -101,6 +101,7 @@ training eval; the 2048-throw scores and calmness are in `runs/eval/changes.md`.
 | `star_spec8_start_s` | `star` loft r3 | Round 8's control: r3 trained exactly like the winners | `star_sc8_s` | 86.9% (22.9M) | Finished (23M). 87.8% on the 2048 throws |
 | `star_calm8a_s` | `star` loft r8a, thin wall | Calm step 1 on the round-8 cup: hold-still cost (`--still 20`, ramped in over 6M steps), as `star_caps_still_s` on r3 | `star_spec8a_s` | 93.3% (19.7M) | Finished (24M) |
 | `star_live8a_s` | `star` loft r8a, thin wall | Calm step 2: the real loop's timing and dropouts (`--live_gaps`), as `star_live_s` on r3. **Current best** | `star_calm8a_s` | 87.9% (15.7M, live gaps) | Finished (24M). On the same 2048 throws: 94.2% vs 87.6% for `star_live_s` on r3 (p = 6e-23); 87.2% vs 81.2% with the live gaps, 91.3% vs 84.9% with the learned detector's model |
+| `star_bounce8a_s` | `star` loft r8a, thin wall | `star_live8a_s` with the ball's bounce drawn from drop-test COR 0.65-0.85 (`--ball_damp 0.46,1.92`) instead of 0.74-0.78. Not adopted | `star_live8a_s` | 84.1% (27.5M, wide bounce + live gaps) | Finished (24M). On the same 2048 throws: 92.4% vs 94.2% at the nominal bounce (p = 0.001), 86.5% vs 87.1% at COR 0.79 (p = 0.55), 64.1% vs 62.7% at COR 0.87 (p = 0.35): no gain on lively balls |
 
 ## Before the star cup
 
